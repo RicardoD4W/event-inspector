@@ -163,5 +163,6 @@ export function addCustomEvent(
   };
 
   events.unshift(record);
+  syncEvents();
   return record;
 }

@@ -8,6 +8,10 @@
 import { useState, useCallback, useEffect } from "react";
 import type { EventRecord } from "../../domain/entities/EventRecord";
 import { getCssSelector } from "../../infrastructure/css-selector/CssSelector";
+import { ClearIcon } from "../../icons/clear.icon";
+import { ExitIcon } from "../../icons/exit.icon";
+import { ExpandIcon } from "../../icons/expand.icon";
+import { ContractIcon } from "../../icons/contract.icon";
 
 export interface PanelProps {
   events: EventRecord[];
@@ -146,45 +150,53 @@ const styles: Record<string, React.CSSProperties> = {
     background: THEME.bgLight,
     border: "none",
     color: THEME.fgMuted,
-    padding: "6px 12px",
+    padding: "6px 8px",
     borderRadius: "6px",
     cursor: "pointer",
     fontSize: "11px",
     fontWeight: 500,
     transition: `all ${TIMING.fast} ease`,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
   },
   btnClose: {
     background: THEME.accentRed,
     border: "none",
     color: THEME.fg,
-    padding: "6px 10px",
+    padding: "4px 8px",
     borderRadius: "6px",
     cursor: "pointer",
-    fontSize: "12px",
+    fontSize: "14px",
     fontWeight: 600,
     transition: `all ${TIMING.fast} ease`,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
   },
   btnOn: {
     background: THEME.accentGreen,
     border: "none",
     color: THEME.bgDark,
-    padding: "6px 12px",
+    padding: "4px 8px",
     borderRadius: "6px",
     cursor: "pointer",
     fontSize: "11px",
     fontWeight: 600,
     transition: `all ${TIMING.fast} ease`,
+    minWidth: "40px",
   },
   btnOff: {
     background: THEME.accentOrange,
     border: "none",
     color: THEME.bgDark,
-    padding: "6px 12px",
+    padding: "4px 8px",
     borderRadius: "6px",
     cursor: "pointer",
     fontSize: "11px",
     fontWeight: 600,
     transition: `all ${TIMING.fast} ease`,
+    minWidth: "40px",
   },
   backBtn: {
     background: THEME.accent,
@@ -201,12 +213,25 @@ const styles: Record<string, React.CSSProperties> = {
     background: THEME.bgLight,
     border: "none",
     color: THEME.fgMuted,
-    padding: "6px 12px",
+    padding: "4px 8px",
     borderRadius: "6px",
     cursor: "pointer",
-    fontSize: "11px",
+    fontSize: "14px",
     fontWeight: 600,
     transition: `all ${TIMING.fast} ${TIMING.easing}`,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  // Icon SVGs
+  icon: {
+    width: "18px",
+    height: "18px",
+  },
+  iconSmall: {
+    width: "14px",
+    height: "14px",
   },
 
   // Event List
@@ -806,7 +831,7 @@ export function Panel(props: PanelProps) {
 
   const [minimized, setMinimized] = useState(false);
   const [nativeCollapsed, setNativeCollapsed] = useState(false);
-  const [customCollapsed, setCustomCollapsed] = useState(true);
+  const [customCollapsed, setCustomCollapsed] = useState(false);
 
   const [selectedEvent, setSelectedEvent] = useState<EventRecord | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -926,7 +951,7 @@ export function Panel(props: PanelProps) {
       border-radius: 6px;
       pointer-events: none;
       user-select: none;
-      z-index: 2147483646;
+      z-index: 99999;
       opacity: 1;
     `;
     document.body.appendChild(ripple);
@@ -963,7 +988,7 @@ export function Panel(props: PanelProps) {
     requestAnimationFrame(animate);
   }, []);
 
-return (
+  return (
     <div
       style={{
         ...styles.host,
@@ -980,7 +1005,7 @@ return (
         }}
       >
         {/* Header - Draggable */}
-        <div 
+        <div
           style={{
             ...styles.header,
             cursor: isDragging ? "grabbing" : "grab",
@@ -993,7 +1018,7 @@ return (
           <div style={styles.actions}>
             {!isExpanded && (
               <button style={styles.btn} onClick={onClear}>
-                Clear
+                <ClearIcon style={styles.icon} />
               </button>
             )}
             <button
@@ -1018,7 +1043,7 @@ return (
                 }}
                 title={minimized ? "Expand" : "Minimize"}
               >
-                {minimized ? "+" : "_"}
+                {minimized ? <ExpandIcon style={styles.iconSmall} /> : <ContractIcon style={styles.iconSmall} />}
               </button>
             )}
             {/* Botón minimize - siempre visible cuando no está expandido */}
@@ -1038,12 +1063,12 @@ return (
                 }}
                 title={minimized ? "Expand" : "Minimize"}
               >
-                {minimized ? "+" : "_"}
+                {minimized ? <ExpandIcon style={styles.iconSmall} /> : <ContractIcon style={styles.iconSmall} />}
               </button>
             )}
             <button style={styles.btnClose} onClick={handleClose}>
-              ×
-            </button>
+                <ExitIcon style={styles.icon} />
+              </button>
           </div>
         </div>
 

@@ -2,7 +2,8 @@
  * Content Script Entry Point - Presentation Layer
  *
  * Entry point for the Chrome extension content script.
- * Injects the Event Inspector and panel.
+ * - Hooks for event capture: initialized on every page load
+ * - Panel: only created when user clicks the extension icon
  */
 
 import { createRoot } from "react-dom/client";
@@ -20,7 +21,6 @@ import {
   toggleCapture,
   clearEvents,
   addCustomEvent,
-  setPanelVisible,
   setPanelRoot,
   isCaptureEnabled,
   getEvents,
@@ -30,10 +30,10 @@ import type { EventRecord } from "../../domain/entities/EventRecord";
 
 const PANEL_CONTAINER_ID = "event-inspector-container";
 
-// Use window to persist across content script injections
-const getInitialized = () => (window as any).__panelInitialized__;
-const setInitialized = (val: boolean) => {
-  (window as any).__panelInitialized__ = val;
+// Use window to persist state across injections
+const getPanelActive = () => (window as any).__eventInspectorActive__;
+const setPanelActive = (val: boolean) => {
+  (window as any).__eventInspectorActive__ = val;
 };
 
 /**
@@ -78,33 +78,31 @@ function createPanel(): void {
   const container = document.createElement("div");
   container.id = PANEL_CONTAINER_ID;
   container.style.cssText =
-    "position:fixed;top:0;left:0;width:0;height:0;z-index:2147483647;pointer-events:none;";
+    "position:fixed;top:0;left:0;width:0;height:0;z-index:99999;pointer-events:none;";
   document.body.appendChild(container);
 
-setPanelRoot(container);
+  setPanelRoot(container);
 
   let root: any;
 
-  // Listen for close event from panel button - needs root to be accessible
+  // Listen for close event from panel button
   const handleClose = () => {
-    console.log('[ContentScript] Close event received');
     if (container && root) {
       root.unmount();
       clearEvents();
       setState({ events: [], paused: false });
       container.remove();
-      setInitialized(false);
+      setPanelActive(false);
       stopCapture();
-      console.log('[ContentScript] Panel destroyed');
     }
   };
   window.addEventListener("event-inspector-close", handleClose);
-  
+
   // Initialize store from event-capture
   setState({ events: getEvents(), paused: !isCaptureEnabled() });
 
   root = createRoot(container);
-  
+
   const panelProps = {
     onClear: () => {
       clearEvents();
@@ -113,96 +111,87 @@ setPanelRoot(container);
     onPauseToggle: () => {
       const newCaptureState = toggleCapture();
       setState({ paused: !newCaptureState });
-    }
+    },
   } as any;
-  
+
   root.render(<ReactPanel {...panelProps} />);
 
   // Start capture
   startCapture();
+
+  setPanelActive(true);
 }
 
 /**
  * Toggle panel visibility (called from extension icon click)
  */
-function togglePanelVisibility(): void {
+function togglePanel(): void {
   const container = document.getElementById(PANEL_CONTAINER_ID);
 
-  if (!getInitialized()) {
-    // First time - create panel
-    setInitialized(true);
-    createPanel();
-    return;
-  }
-
-  if (!container) {
-    // Panel was removed - recreate
-    setInitialized(true);
-    createPanel();
-    return;
-  }
-
-  // Panel exists - toggle between show and destroy
-  const isVisible = container.style.display !== "none";
-
-  if (isVisible) {
-    // Destroy - remove from DOM
+  if (getPanelActive() && container) {
+    // Panel exists - destroy it
     container.remove();
-    setInitialized(false);
-    setPanelVisible(false);
+    setPanelActive(false);
+    stopCapture();
   } else {
-    // Recreate panel
-    setInitialized(true);
+    // Create new panel
     createPanel();
   }
 }
 
 /**
- * Show panel on initial load
+ * Initialize event capture hooks (runs once per page)
+ * This runs automatically on every page load
  */
-function showPanel(): void {
-  const container = document.getElementById(PANEL_CONTAINER_ID);
-
-  if (getInitialized() && container) {
-    // Already exists and visible
-    setPanelVisible(true);
-    container.style.display = "block";
-    setState({ events: getEvents() });
+function initHooks(): void {
+  // Only initialize once per page
+  if ((window as any).__eventInspectorHooksReady__) {
     return;
   }
+  (window as any).__eventInspectorHooksReady__ = true;
 
-  // Create new panel
-  setInitialized(true);
-  createPanel();
-}
-
-/**
- * Main initialization - called when script is injected
- */
-function init(): void {
-  // Initialize interceptor for CustomEvent dispatch FIRST
   initInterceptor((event: CustomEvent, target: EventTarget) => {
     const element = target as Element;
     if (element instanceof Element) {
-      addCustomEvent(event.type, element, event.detail);
+      // Skip if it's from our panel
+      if (element.id !== PANEL_CONTAINER_ID) {
+        addCustomEvent(event.type, element, event.detail);
+      }
     }
   });
 
-  // Show panel on first load
-  showPanel();
+  console.log("[EventInspector] Hooks initialized");
 }
 
-// Run when DOM is ready
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", init);
-} else {
-  init();
-}
+// Initialize hooks immediately (before DOM ready)
+initHooks();
+
+// Listen for postMessage from page hook (page context → content context)
+window.addEventListener("message", (event: MessageEvent) => {
+  if (event.data?.type === '__EVENT_INSPECTOR_CUSTOM_EVENT__') {
+    const { eventType, targetSelector, detail, bubbles } = event.data;
+
+    // Reconstruct a minimal target-like object for the record
+    const record = {
+      name: eventType,
+      eventType: 'custom' as const,
+      target: targetSelector,
+      detail,
+      bubbles,
+    };
+
+    // Add to events via the store directly
+    const currentState = getState();
+    setState({
+      events: [{ ...record, id: `evt_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`, targetElement: document.body, timestamp: Date.now() }, ...currentState.events],
+    });
+  }
+});
 
 // Listen for messages from background script
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.action === "toggle") {
-    togglePanelVisibility();
+    togglePanel();
     sendResponse({ success: true });
   }
   return true;

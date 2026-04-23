@@ -123,11 +123,21 @@ async function main() {
     await buildContentScript()
     await buildBackground()
     copyManifest()
+    copyPageHook()
 
     console.log('\n✅ Build complete!\n')
   } catch (error) {
     console.error('\n❌ Build failed:', error)
     process.exit(1)
+  }
+}
+
+function copyPageHook() {
+  const src = resolve(ROOT, 'src/page-hook.js')
+  const dest = resolve(DIST, 'page-hook.js')
+  if (existsSync(src)) {
+    copyFileSync(src, dest)
+    console.log('✓ page-hook.js copied')
   }
 }
 
