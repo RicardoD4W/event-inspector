@@ -171,20 +171,29 @@ window.addEventListener("message", (event: MessageEvent) => {
   if (event.data?.type === '__EVENT_INSPECTOR_CUSTOM_EVENT__') {
     const { eventType, targetSelector, detail, bubbles } = event.data;
 
-    // Reconstruct a minimal target-like object for the record
-    const record = {
-      name: eventType,
-      eventType: 'custom' as const,
-      target: targetSelector,
-      detail,
-      bubbles,
-    };
+    // Find the actual element if possible
+    let targetElement: Element = document.body;
+    if (targetSelector) {
+      try {
+        const el = document.querySelector(targetSelector);
+        if (el) targetElement = el;
+      } catch (e) {
+        // Ignore selector parse errors
+      }
+    }
 
-    // Add to events via the store directly
-    const currentState = getState();
-    setState({
-      events: [{ ...record, id: `evt_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`, targetElement: document.body, timestamp: Date.now() }, ...currentState.events],
-    });
+    // Add via addCustomEvent to persist in the store
+    const record = addCustomEvent(eventType, targetElement, detail);
+    if (record) {
+      // Also update bubbles if provided
+      if (bubbles !== undefined) {
+        const state = getState();
+        const updatedEvents = state.events.map(e => 
+          e.id === record.id ? { ...e, bubbles } : e
+        );
+        setState({ events: updatedEvents });
+      }
+    }
   }
 });
 
