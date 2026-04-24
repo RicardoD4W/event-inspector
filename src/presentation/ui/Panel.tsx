@@ -254,6 +254,11 @@ const styles: Record<string, React.CSSProperties> = {
   group: {
     marginBottom: "4px",
   },
+  groupContent: {
+    paddingTop: "8px",
+    paddingLeft: "2%",
+    paddingRight: "2%",
+  },
   groupHeader: {
     display: "flex",
     alignItems: "center",
@@ -281,7 +286,7 @@ const styles: Record<string, React.CSSProperties> = {
 
   // Event Items
   eventItem: {
-    padding: "6px 10px",
+    padding: "6px 10px 6px 14px",
     borderRadius: "6px",
     background: THEME.bgLight,
     cursor: "pointer",
@@ -289,6 +294,7 @@ const styles: Record<string, React.CSSProperties> = {
     alignItems: "center",
     gap: "10px",
     transition: `all ${TIMING.fast} ease`,
+    minWidth: 0,
   },
   eventItemHover: {
     background: THEME.border,
@@ -299,6 +305,10 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: "12px",
     color: THEME.fg,
     flexShrink: 0,
+    maxWidth: "50%",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
   },
   eventTarget: {
     fontFamily: THEME.fontMono,
@@ -420,7 +430,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   metaRow: {
     display: "flex",
-    alignItems: "flex-start",
+    alignItems: "center",
     fontSize: "12px",
     gap: "8px",
   },
@@ -428,6 +438,7 @@ const styles: Record<string, React.CSSProperties> = {
     color: THEME.fgDim,
     minWidth: "60px",
     fontSize: "11px",
+    lineHeight: 1.4,
   },
   metaValue: {
     color: THEME.fgMuted,
@@ -441,6 +452,7 @@ const styles: Record<string, React.CSSProperties> = {
     borderRadius: "4px",
     wordBreak: "break-all",
     border: `1px solid ${THEME.border}`,
+    lineHeight: 1.4,
   },
 
   // Tree Section
@@ -805,15 +817,17 @@ function EventListView({
         <span style={styles.groupCount}>{events.length}</span>
       </div>
       {!collapsed && events.length > 0 && (
-        <VirtualScroll
-          items={events}
-          itemHeight={EVENT_ITEM_HEIGHT}
-          maxHeight={180}
-          renderItem={(event) => (
-            <EventListItem event={event} onClick={onEventClick} />
-          )}
-          emptyMessage={`No ${type} events`}
-        />
+        <div style={styles.groupContent}>
+          <VirtualScroll
+            items={events}
+            itemHeight={EVENT_ITEM_HEIGHT}
+            maxHeight={180}
+            renderItem={(event) => (
+              <EventListItem event={event} onClick={onEventClick} />
+            )}
+            emptyMessage={`No ${type} events`}
+          />
+        </div>
       )}
     </div>
   );
@@ -830,8 +844,8 @@ export function Panel(props: PanelProps) {
   const customEvents = events.filter((e) => e.eventType === "custom");
 
   const [minimized, setMinimized] = useState(false);
-  const [nativeCollapsed, setNativeCollapsed] = useState(false);
-  const [customCollapsed, setCustomCollapsed] = useState(false);
+  const [nativeCollapsed, setNativeCollapsed] = useState(true);
+  const [customCollapsed, setCustomCollapsed] = useState(true);
 
   const [selectedEvent, setSelectedEvent] = useState<EventRecord | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -1043,7 +1057,11 @@ export function Panel(props: PanelProps) {
                 }}
                 title={minimized ? "Expand" : "Minimize"}
               >
-                {minimized ? <ExpandIcon style={styles.iconSmall} /> : <ContractIcon style={styles.iconSmall} />}
+                {minimized ? (
+                  <ExpandIcon style={styles.iconSmall} />
+                ) : (
+                  <ContractIcon style={styles.iconSmall} />
+                )}
               </button>
             )}
             {/* Botón minimize - siempre visible cuando no está expandido */}
@@ -1063,12 +1081,16 @@ export function Panel(props: PanelProps) {
                 }}
                 title={minimized ? "Expand" : "Minimize"}
               >
-                {minimized ? <ExpandIcon style={styles.iconSmall} /> : <ContractIcon style={styles.iconSmall} />}
+                {minimized ? (
+                  <ExpandIcon style={styles.iconSmall} />
+                ) : (
+                  <ContractIcon style={styles.iconSmall} />
+                )}
               </button>
             )}
             <button style={styles.btnClose} onClick={handleClose}>
-                <ExitIcon style={styles.icon} />
-              </button>
+              <ExitIcon style={styles.icon} />
+            </button>
           </div>
         </div>
 

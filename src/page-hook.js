@@ -9,12 +9,14 @@
   if (window.__eventInspectorPageHook__) return;
   window.__eventInspectorPageHook__ = true;
 
+  var isCapturing = true;
   var originalDispatch = window.EventTarget.prototype.dispatchEvent;
 
   window.EventTarget.prototype.dispatchEvent = function(event) {
     var result = originalDispatch.call(this, event);
 
-    if (result && event instanceof window.CustomEvent) {
+    // Only capture if not paused
+    if (result && event instanceof window.CustomEvent && isCapturing) {
       // Notify content script via postMessage
       window.postMessage({
         type: '__EVENT_INSPECTOR_CUSTOM_EVENT__',
@@ -27,6 +29,14 @@
 
     return result;
   };
+
+  // Listen for control messages from content script
+  window.addEventListener('message', function(event) {
+    if (event.source !== window) return;
+    if (event.data?.type === '__EVENT_INSPECTOR_SET_CAPTURE__') {
+      isCapturing = event.data.enabled;
+    }
+  });
 
   function getSelector(target) {
     if (!target || !target.tagName) return String(target);

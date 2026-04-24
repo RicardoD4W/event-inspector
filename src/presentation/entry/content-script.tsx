@@ -111,6 +111,11 @@ function createPanel(): void {
     onPauseToggle: () => {
       const newCaptureState = toggleCapture();
       setState({ paused: !newCaptureState });
+      // Also notify page hook to pause/resume custom event capture
+      window.postMessage({
+        type: '__EVENT_INSPECTOR_SET_CAPTURE__',
+        enabled: newCaptureState,
+      }, '*');
     },
   } as any;
 
