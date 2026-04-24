@@ -103,7 +103,7 @@ const styles: Record<string, React.CSSProperties> = {
     display: "flex",
     flexDirection: "column",
     overflow: "hidden",
-    maxHeight: "400px",
+    maxHeight: "600px",
     opacity: 1,
     transform: "scale(1)",
     transition: `max-height ${TIMING.slow} ${TIMING.easing}, opacity ${TIMING.normal} ${TIMING.easing}, transform ${TIMING.slow} ${TIMING.easing}`,
@@ -113,7 +113,7 @@ const styles: Record<string, React.CSSProperties> = {
     opacity: 0,
   },
   panelCollapsingResize: {
-    maxHeight: "400px",
+    maxHeight: "600px",
     transform: "scale(0.95)",
   },
   panelExpanded: {
@@ -237,7 +237,7 @@ const styles: Record<string, React.CSSProperties> = {
   // Event List
   eventList: {
     maxHeight: "340px",
-    overflowY: "auto",
+    overflowY: "visible",
     padding: "12px",
     flex: 1,
     display: "flex",
@@ -821,7 +821,7 @@ function EventListView({
           <VirtualScroll
             items={events}
             itemHeight={EVENT_ITEM_HEIGHT}
-            maxHeight={180}
+            maxHeight={120}
             renderItem={(event) => (
               <EventListItem event={event} onClick={onEventClick} />
             )}
