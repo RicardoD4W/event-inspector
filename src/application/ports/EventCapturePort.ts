@@ -45,7 +45,9 @@ export interface EventCapturePort {
   addCustomEvent(
     name: string,
     targetElement: Element,
-    detail?: unknown
+    detail?: unknown,
+    displayTarget?: string,
+    composedPathSelectors?: string[]
   ): EventRecord;
   
   /**

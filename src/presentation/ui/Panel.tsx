@@ -622,6 +622,45 @@ function DomTree({ path }: { path: Element[] }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// ComposedPathTree Component - Renders path as string selectors
+// ─────────────────────────────────────────────────────────────────────────────
+
+function ComposedPathTree({ pathSelectors }: { pathSelectors?: string[] }) {
+  if (!pathSelectors || pathSelectors.length === 0) {
+    return <div style={styles.treeEmpty}>No path available</div>;
+  }
+
+  const reversedPath = [...pathSelectors].reverse();
+  const ITEM_HEIGHT = 20;
+
+  const renderNode = (selector: string, i: number) => {
+    const target = i === 0;
+
+    return (
+      <div style={{ ...styles.treeNode, paddingLeft: `${i * 14 + 8}px` }}>
+        <span style={styles.treeArrow}>├──</span>
+        <span style={target ? styles.treeSelectorTarget : styles.treeSelector}>
+          {selector}
+        </span>
+        {target && <span style={styles.targetBadge}>TARGET</span>}
+      </div>
+    );
+  };
+
+  return (
+    <div style={styles.domTree}>
+      <VirtualScroll
+        items={reversedPath}
+        itemHeight={ITEM_HEIGHT}
+        maxHeight={280}
+        renderItem={renderNode}
+        emptyMessage="No path available"
+      />
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // EventDetailView Component - Expanded detail view
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -740,7 +779,11 @@ function EventDetailView({
         {/* DOM Tree */}
         <div style={styles.treeSection}>
           <h4 style={styles.treeTitle}>Event Path</h4>
-          <DomTree path={event.composedPath || []} />
+          {event.composedPathSelectors && event.composedPathSelectors.length > 0 ? (
+            <ComposedPathTree pathSelectors={event.composedPathSelectors} />
+          ) : (
+            <DomTree path={event.composedPath || []} />
+          )}
         </div>
       </div>
     </div>

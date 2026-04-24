@@ -15,6 +15,7 @@ export interface EventRecord {
   detail?: unknown;
   bubbles?: boolean;
   composedPath?: Element[];  // DOM path from target to window
+  composedPathSelectors?: string[];  // Path as CSS selectors (for Shadow DOM)
 }
 
 export interface AppState {

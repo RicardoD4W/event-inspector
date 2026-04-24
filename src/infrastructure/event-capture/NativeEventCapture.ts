@@ -150,16 +150,19 @@ export function getEvents(): EventRecord[] {
 export function addCustomEvent(
   name: string,
   targetElement: Element,
-  detail?: unknown
+  detail?: unknown,
+  displayTarget?: string,
+  composedPathSelectors?: string[]
 ): EventRecord {
   const record: EventRecord = {
     id: generateEventId(),
     name,
     eventType: 'custom',
-    target: getCssSelector(targetElement),
+    target: displayTarget || getCssSelector(targetElement),
     targetElement,
     timestamp: Date.now(),
     detail,
+    composedPathSelectors,
   };
 
   events.unshift(record);

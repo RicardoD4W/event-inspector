@@ -112,10 +112,13 @@ function createPanel(): void {
       const newCaptureState = toggleCapture();
       setState({ paused: !newCaptureState });
       // Also notify page hook to pause/resume custom event capture
-      window.postMessage({
-        type: '__EVENT_INSPECTOR_SET_CAPTURE__',
-        enabled: newCaptureState,
-      }, '*');
+      window.postMessage(
+        {
+          type: "__EVENT_INSPECTOR_SET_CAPTURE__",
+          enabled: newCaptureState,
+        },
+        "*",
+      );
     },
   } as any;
 
@@ -174,30 +177,39 @@ initHooks();
 // Listen for postMessage from page hook (page context → content context)
 window.addEventListener("message", (event: MessageEvent) => {
   if (event.data?.type === '__EVENT_INSPECTOR_CUSTOM_EVENT__') {
-    const { eventType, targetSelector, detail, bubbles } = event.data;
+    const { eventType, targetPath, pathFull, detail, bubbles } = event.data;
 
-    // Find the actual element if possible
+    // Use the composed path directly as display string
+    // Elements in Shadow DOM aren't accessible, so we use path[0] as target display
+    let displayTarget = 'body';
     let targetElement: Element = document.body;
-    if (targetSelector) {
-      try {
-        const el = document.querySelector(targetSelector);
-        if (el) targetElement = el;
-      } catch (e) {
-        // Ignore selector parse errors
+    
+    if (targetPath && targetPath.length > 0) {
+      displayTarget = targetPath[0];
+      // For targetElement, we try to find in accessible DOM
+      for (const sel of targetPath as string[]) {
+        try {
+          const el = document.querySelector(sel);
+          if (el && el.isConnected) {
+            targetElement = el as Element;
+            break;
+          }
+        } catch {
+          // Ignore
+        }
       }
     }
 
-    // Add via addCustomEvent to persist in the store
-    const record = addCustomEvent(eventType, targetElement, detail);
-    if (record) {
-      // Also update bubbles if provided
-      if (bubbles !== undefined) {
-        const state = getState();
-        const updatedEvents = state.events.map(e => 
-          e.id === record.id ? { ...e, bubbles } : e
-        );
-        setState({ events: updatedEvents });
-      }
+    // Add via addCustomEvent - pass pathSelectors for the event detail view
+    const pathSelectors = pathFull || targetPath;
+    const record = addCustomEvent(eventType, targetElement, detail, displayTarget, pathSelectors);
+    
+    if (record && bubbles !== undefined) {
+      const state = getState();
+      const updatedEvents = state.events.map(e => 
+        e.id === record.id ? { ...e, bubbles } : e
+      );
+      setState({ events: updatedEvents });
     }
   }
 });
