@@ -14,6 +14,7 @@ export interface EventRecord {
   timestamp: number;
   detail?: unknown;
   bubbles?: boolean;
+  composed?: boolean;
   composedPath?: Element[];  // DOM path from target to window
   composedPathSelectors?: string[];  // Path as CSS selectors (for Shadow DOM)
 }

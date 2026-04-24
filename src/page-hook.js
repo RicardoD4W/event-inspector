@@ -60,9 +60,10 @@
           type: "__EVENT_INSPECTOR_CUSTOM_EVENT__",
           eventType: event.type,
           targetPath: pathSelectors,
-          pathFull: pathSelectors, // Rename to force cache refresh
+          pathFull: pathSelectors,
           detail: event.detail,
           bubbles: event.bubbles,
+          composed: event.composed,
         },
         "*",
       );

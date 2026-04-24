@@ -3,7 +3,7 @@
   "name": "Event Inspector",
   "version": "1.0.0",
   "description": "Capture and display all events fired on a page (native + custom). Click icon to activate.",
-  "permissions": ["activeTab", "scripting"],
+  "permissions": ["activeTab", "scripting", "storage"],
   "background": {
     "service_worker": "background.js",
     "type": "module"

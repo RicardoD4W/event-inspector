@@ -12,6 +12,7 @@ import { ClearIcon } from "../../icons/clear.icon";
 import { ExitIcon } from "../../icons/exit.icon";
 import { ExpandIcon } from "../../icons/expand.icon";
 import { ContractIcon } from "../../icons/contract.icon";
+import { RightArrowIcon } from "../../icons/right-arrow.icon";
 
 export interface PanelProps {
   events: EventRecord[];
@@ -453,6 +454,9 @@ const styles: Record<string, React.CSSProperties> = {
     wordBreak: "break-all",
     border: `1px solid ${THEME.border}`,
     lineHeight: 1.4,
+    maxHeight: "180px",
+    maxWidth: "300px",
+    overflow: "auto",
   },
 
   // Tree Section
@@ -472,6 +476,8 @@ const styles: Record<string, React.CSSProperties> = {
     fontFamily: THEME.fontMono,
     fontSize: "11px",
     lineHeight: 1.3,
+    overflowX: "auto",
+    overflowY: "hidden",
   },
   treeEmpty: {
     color: THEME.fgDim,
@@ -482,6 +488,7 @@ const styles: Record<string, React.CSSProperties> = {
   treeNode: {
     display: "flex",
     alignItems: "center",
+    whiteSpace: "nowrap",
   },
   treeArrow: {
     color: THEME.borderLight,
@@ -591,15 +598,23 @@ function DomTree({ path }: { path: Element[] }) {
   }
 
   const reversedPath = [...path].reverse();
-  const ITEM_HEIGHT = 20;
+  const ITEM_HEIGHT = 18;
 
   const renderNode = (el: Element, i: number) => {
     const selector = getCssSelector(el);
     const target = i === 0;
 
     return (
-      <div style={{ ...styles.treeNode, paddingLeft: `${i * 14 + 8}px` }}>
-        <span style={styles.treeArrow}>├──</span>
+      <div style={{ ...styles.treeNode, paddingLeft: `${i * 8}px` }}>
+        <span
+          style={{
+            ...styles.treeArrow,
+            display: "inline-flex",
+            alignItems: "center",
+          }}
+        >
+          <RightArrowIcon style={{ width: 12, height: 12 }} />
+        </span>
         <span style={target ? styles.treeSelectorTarget : styles.treeSelector}>
           {selector}
         </span>
@@ -613,7 +628,7 @@ function DomTree({ path }: { path: Element[] }) {
       <VirtualScroll
         items={reversedPath}
         itemHeight={ITEM_HEIGHT}
-        maxHeight={280}
+        maxHeight={200}
         renderItem={renderNode}
         emptyMessage="No path available"
       />
@@ -631,14 +646,22 @@ function ComposedPathTree({ pathSelectors }: { pathSelectors?: string[] }) {
   }
 
   const reversedPath = [...pathSelectors].reverse();
-  const ITEM_HEIGHT = 20;
+  const ITEM_HEIGHT = 18;
 
   const renderNode = (selector: string, i: number) => {
     const target = i === 0;
 
     return (
-      <div style={{ ...styles.treeNode, paddingLeft: `${i * 14 + 8}px` }}>
-        <span style={styles.treeArrow}>├──</span>
+      <div style={{ ...styles.treeNode, paddingLeft: `${i * 8}px` }}>
+        <span
+          style={{
+            ...styles.treeArrow,
+            display: "inline-flex",
+            alignItems: "center",
+          }}
+        >
+          <RightArrowIcon style={{ width: 12, height: 12 }} />
+        </span>
         <span style={target ? styles.treeSelectorTarget : styles.treeSelector}>
           {selector}
         </span>
@@ -652,7 +675,7 @@ function ComposedPathTree({ pathSelectors }: { pathSelectors?: string[] }) {
       <VirtualScroll
         items={reversedPath}
         itemHeight={ITEM_HEIGHT}
-        maxHeight={280}
+        maxHeight={200}
         renderItem={renderNode}
         emptyMessage="No path available"
       />
@@ -758,7 +781,8 @@ function EventDetailView({
             <span style={styles.metaLabel}>Time:</span>
             <span style={styles.metaValue}>{formatTime(event.timestamp)}</span>
           </div>
-          {event.bubbles !== undefined && (
+          {/* For custom events, always show bubbles */}
+          {event.eventType === "custom" && (
             <div style={styles.metaRow}>
               <span style={styles.metaLabel}>Bubbles:</span>
               <span style={styles.metaValue}>
@@ -766,11 +790,20 @@ function EventDetailView({
               </span>
             </div>
           )}
-          {event.detail !== undefined && (
+          {/* For custom events, show composed */}
+          {event.eventType === "custom" && (
+            <div style={styles.metaRow}>
+              <span style={styles.metaLabel}>Composed:</span>
+              <span style={styles.metaValue}>
+                {event.composed ? "Yes" : "No"}
+              </span>
+            </div>
+          )}
+          {event.eventType === "custom" && event.detail !== undefined && (
             <div style={styles.metaRow}>
               <span style={styles.metaLabel}>Detail:</span>
               <code style={styles.metaCode}>
-                {JSON.stringify(event.detail, null, 2)}
+                <pre>{JSON.stringify(event.detail, null, 2)}</pre>
               </code>
             </div>
           )}
@@ -779,7 +812,8 @@ function EventDetailView({
         {/* DOM Tree */}
         <div style={styles.treeSection}>
           <h4 style={styles.treeTitle}>Event Path</h4>
-          {event.composedPathSelectors && event.composedPathSelectors.length > 0 ? (
+          {event.composedPathSelectors &&
+          event.composedPathSelectors.length > 0 ? (
             <ComposedPathTree pathSelectors={event.composedPathSelectors} />
           ) : (
             <DomTree path={event.composedPath || []} />

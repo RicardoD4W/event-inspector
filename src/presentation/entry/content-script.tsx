@@ -22,7 +22,6 @@ import {
   clearEvents,
   addCustomEvent,
   setPanelRoot,
-  isCaptureEnabled,
   getEvents,
 } from "../../infrastructure/event-capture/NativeEventCapture";
 import { initInterceptor } from "../../infrastructure/event-capture/CustomEventInterceptor";
@@ -94,12 +93,28 @@ function createPanel(): void {
       container.remove();
       setPanelActive(false);
       stopCapture();
+      window.removeEventListener("event-inspector-close", handleClose);
+      window.removeEventListener("event-inspector-event-click", handleEventClick);
     }
   };
   window.addEventListener("event-inspector-close", handleClose);
 
-  // Initialize store from event-capture
-  setState({ events: getEvents(), paused: !isCaptureEnabled() });
+  const handleEventClick = ((e: CustomEvent) => {
+    if (e.detail?.targetElement) {
+      e.detail.targetElement.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+      const element = e.detail.targetElement as HTMLElement;
+      element.style.outline = "2px solid #FF9800";
+      element.style.outlineOffset = "2px";
+      setTimeout(() => {
+        element.style.outline = "";
+        element.style.outlineOffset = "";
+      }, 2000);
+    }
+  }) as EventListener;
+  window.addEventListener("event-inspector-event-click", handleEventClick);
 
   root = createRoot(container);
 
@@ -177,7 +192,7 @@ initHooks();
 // Listen for postMessage from page hook (page context → content context)
 window.addEventListener("message", (event: MessageEvent) => {
   if (event.data?.type === '__EVENT_INSPECTOR_CUSTOM_EVENT__') {
-    const { eventType, targetPath, pathFull, detail, bubbles } = event.data;
+    const { eventType, targetPath, pathFull, detail, bubbles, composed } = event.data;
 
     // Use the composed path directly as display string
     // Elements in Shadow DOM aren't accessible, so we use path[0] as target display
@@ -200,17 +215,9 @@ window.addEventListener("message", (event: MessageEvent) => {
       }
     }
 
-    // Add via addCustomEvent - pass pathSelectors for the event detail view
+    // Add via addCustomEvent - pass all fields for the event detail view
     const pathSelectors = pathFull || targetPath;
-    const record = addCustomEvent(eventType, targetElement, detail, displayTarget, pathSelectors);
-    
-    if (record && bubbles !== undefined) {
-      const state = getState();
-      const updatedEvents = state.events.map(e => 
-        e.id === record.id ? { ...e, bubbles } : e
-      );
-      setState({ events: updatedEvents });
-    }
+    addCustomEvent(eventType, targetElement, detail, displayTarget, pathSelectors, composed, bubbles);
   }
 });
 

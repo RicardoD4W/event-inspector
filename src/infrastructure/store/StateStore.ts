@@ -4,8 +4,8 @@
  * Simple store for state management following clean architecture
  */
 
-import type { AppState } from '../../domain/entities/EventRecord';
-import { getEvents } from '../event-capture/NativeEventCapture';
+import type { AppState } from "../../domain/entities/EventRecord";
+import { getEvents } from "../event-capture/NativeEventCapture";
 
 let state: AppState = {
   events: [],

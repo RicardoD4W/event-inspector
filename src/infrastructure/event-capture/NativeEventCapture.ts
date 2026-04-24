@@ -152,7 +152,9 @@ export function addCustomEvent(
   targetElement: Element,
   detail?: unknown,
   displayTarget?: string,
-  composedPathSelectors?: string[]
+  composedPathSelectors?: string[],
+  composed?: boolean,
+  bubbles?: boolean
 ): EventRecord {
   const record: EventRecord = {
     id: generateEventId(),
@@ -163,6 +165,8 @@ export function addCustomEvent(
     timestamp: Date.now(),
     detail,
     composedPathSelectors,
+    composed,
+    bubbles,
   };
 
   events.unshift(record);

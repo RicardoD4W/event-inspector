@@ -47,7 +47,9 @@ export interface EventCapturePort {
     targetElement: Element,
     detail?: unknown,
     displayTarget?: string,
-    composedPathSelectors?: string[]
+    composedPathSelectors?: string[],
+    composed?: boolean,
+    bubbles?: boolean
   ): EventRecord;
   
   /**
