@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Event Inspector · Events Lab</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #2e3440;
+        --bg-light: #3b4252;
+        --bg-dark: #1d2430;
+        --fg: #eceff4;
+        --fg-dim: #8899a6;
+        --accent: #88c0d0;
+        --green: #a3be8c;
+        --red: #bf616a;
+        --orange: #d08770;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      h1 { margin: 0 0 4px; font-size: 20px; color: var(--accent); }
+      p.lead { margin: 0 0 20px; color: var(--fg-dim); font-size: 13px; }
+      section {
+        background: var(--bg-light);
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--fg-dim); }
+      table { width: 100%; border-collapse: collapse; font-size: 12px; }
+      th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #4c566a55; }
+      th { color: var(--fg-dim); font-weight: 600; }
+      td.status { font-weight: 700; }
+      .pass { color: var(--green); }
+      .fail { color: var(--red); }
+      .known { color: var(--orange); }
+      button {
+        background: var(--bg-dark);
+        color: var(--fg);
+        border: none;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        margin: 0 6px 6px 0;
+      }
+      button:hover { background: #4c566a; }
+      code { font-family: "JetBrains Mono", Consolas, monospace; color: var(--accent); }
+      #summary { font-size: 14px; font-weight: 700; margin-top: 12px; }
+      iframe { width: 320px; height: 70px; border: 1px solid #4c566a; border-radius: 6px; background: var(--bg-dark); }
+    </style>
+  </head>
+  <body>
+    <h1>Event Inspector · Events Lab</h1>
+    <p class="lead">
+      Cada caso dispara un <code>CustomEvent</code> distinto y comprueba si el
+      <em>page hook</em> (el script que se inyecta en el contexto de la página) lo
+      captura. Sirve como mini test automático y como página de prueba manual con la
+      extensión cargada en Chrome.
+    </p>
+
+    <section>
+      <h2>Resultado del self-check</h2>
+      <div id="summary">ejecutando…</div>
+      <div style="margin-top: 10px">
+        <button id="run-all">Ejecutar todos los casos</button>
+        <button id="reset">Limpiar registro</button>
+      </div>
+      <table style="margin-top: 12px">
+        <thead>
+          <tr>
+            <th>Caso</th>
+            <th>Variante</th>
+            <th>Esperado</th>
+            <th>Resultado</th>
+          </tr>
+        </thead>
+        <tbody id="results"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Disparo manual</h2>
+      <p class="lead" style="color: var(--fg-dim); font-size: 12px">
+        Con la extensión cargada (click en el icono), dispara y mira el panel.
+      </p>
+      <div id="manual"></div>
+    </section>
+
+    <section>
+      <h2>Shadow DOM e iframe</h2>
+      <div id="shadow-open-mount"></div>
+      <div id="shadow-closed-mount"></div>
+      <iframe id="ifm" srcdoc="<body style='font-family:sans-serif'><button id='ibtn'>botón del iframe</button></body>"></iframe>
+      <div style="margin-top: 8px">
+        <button id="fire-iframe">Disparar evento dentro del iframe (same-origin)</button>
+      </div>
+    </section>
+
+    <!-- Page hook real, ejecutado en el contexto de la página (equivalente a world: MAIN) -->
+    <script src="/src/page-hook.js"></script>
+    <script>
+      const captured = [];
+
+      window.addEventListener("message", (event) => {
+        if (event.source !== window) return;
+        if (event.data?.type !== "__EVENT_INSPECTOR_CUSTOM_EVENT__") return;
+        captured.push({
+          eventType: event.data.eventType,
+          bubbles: event.data.bubbles,
+          composed: event.data.composed,
+          path: event.data.targetPath || [],
+        });
+      });
+
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      const cases = [
+        { id: "lab-bubble-composed", label: "document", variant: "bubbles:true · composed:true", expected: true,
+          fire: () => document.body.dispatchEvent(new CustomEvent("lab-bubble-composed", { bubbles: true, composed: true, detail: { a: 1 } })) },
+        { id: "lab-quiet", label: "document", variant: "bubbles:false · composed:false", expected: true,
+          fire: () => document.body.dispatchEvent(new CustomEvent("lab-quiet", { bubbles: false, composed: false, detail: { a: 2 } })) },
+        { id: "lab-quiet-composed", label: "document", variant: "bubbles:false · composed:true", expected: true,
+          fire: () => document.body.dispatchEvent(new CustomEvent("lab-quiet-composed", { bubbles: false, composed: true, detail: { a: 3 } })) },
+        { id: "lab-bubble-only", label: "document", variant: "bubbles:true · composed:false", expected: true,
+          fire: () => document.body.dispatchEvent(new CustomEvent("lab-bubble-only", { bubbles: true, composed: false, detail: { a: 4 } })) },
+        { id: "lab-stop", label: "document", variant: "bubbles:true + stopPropagation()", expected: true,
+          fire: () => { const h = (e) => e.stopPropagation(); document.body.addEventListener("lab-stop", h); document.body.dispatchEvent(new CustomEvent("lab-stop", { bubbles: true })); document.body.removeEventListener("lab-stop", h); } },
+        { id: "lab-on-document", label: "document", variant: "dispatch en document", expected: true,
+          fire: () => document.dispatchEvent(new CustomEvent("lab-on-document", { bubbles: true })) },
+        { id: "lab-on-window", label: "document", variant: "dispatch en window", expected: true,
+          fire: () => window.dispatchEvent(new CustomEvent("lab-on-window", { bubbles: true })) },
+        { id: "lab-nested", label: "document", variant: "dispatch en elemento anidado", expected: true,
+          fire: () => document.getElementById("lab-nested").dispatchEvent(new CustomEvent("lab-nested", { bubbles: true, detail: { deep: true } })) },
+        { id: "lab-shadow-open", label: "shadow DOM", variant: "shadow root abierto", expected: true,
+          fire: () => openShadow.getElementById("open-btn").dispatchEvent(new CustomEvent("lab-shadow-open", { bubbles: true, composed: true })) },
+        { id: "lab-shadow-closed", label: "shadow DOM", variant: "shadow root cerrado", expected: true,
+          fire: () => closedShadow.getElementById("closed-btn").dispatchEvent(new CustomEvent("lab-shadow-closed", { bubbles: true, composed: true })) },
+        { id: "lab-iframe", label: "iframe", variant: "same-origin, sin inyectar el hook", expected: false,
+          known: true,
+          fire: () => { const btn = document.getElementById("ifm").contentWindow.document.getElementById("ibtn"); btn.dispatchEvent(new CustomEvent("lab-iframe", { bubbles: true, composed: true })); } },
+      ];
+
+      const results = new Map();
+
+      const render = () => {
+        const tbody = document.getElementById("results");
+        tbody.innerHTML = "";
+        let passed = 0;
+        let failed = 0;
+        for (const c of cases) {
+          const r = results.get(c.id);
+          const ok = r && r.captured === c.expected;
+          if (ok) passed++;
+          else failed++;
+          const row = document.createElement("tr");
+          const status = r ? (ok ? "PASS" : c.known ? "GAP" : "FAIL") : "…";
+          const cls = r ? (ok ? "pass" : c.known ? "known" : "fail") : "";
+          const cells = [
+            c.label,
+            c.variant,
+            c.expected ? "capturado" : "no capturado",
+            status,
+          ];
+          cells.forEach((text, index) => {
+            const cell = document.createElement("td");
+            if (index === 1) {
+              const code = document.createElement("code");
+              code.textContent = text;
+              cell.appendChild(code);
+            } else {
+              cell.textContent = text;
+            }
+            if (index === 3) {
+              cell.className = "status " + cls;
+            }
+            row.appendChild(cell);
+          });
+          tbody.appendChild(row);
+        }
+        document.getElementById("summary").textContent =
+          passed + "/" + cases.length + " casos con el comportamiento esperado · " +
+          failed + " desviaciones";
+      };
+
+      const runCase = async (c) => {
+        const before = captured.length;
+        c.fire();
+        await sleep(60);
+        const hit = captured.slice(before).find((e) => e.eventType === c.id);
+        results.set(c.id, { captured: !!hit, detail: hit });
+        return hit;
+      };
+
+      const runAll = async () => {
+        results.clear();
+        render();
+        for (const c of cases) {
+          await runCase(c);
+          render();
+        }
+      };
+
+      document.getElementById("run-all").onclick = runAll;
+      document.getElementById("reset").onclick = () => {
+        captured.length = 0;
+        results.clear();
+        render();
+      };
+
+      // Shadow DOM abierto
+      const openHost = document.createElement("div");
+      document.getElementById("shadow-open-mount").appendChild(openHost);
+      const openShadow = openHost.attachShadow({ mode: "open" });
+      openShadow.innerHTML = '<button id="open-btn">Evento en shadow abierto</button>';
+
+      // Shadow DOM cerrado
+      const closedHost = document.createElement("div");
+      document.getElementById("shadow-closed-mount").appendChild(closedHost);
+      const closedShadow = closedHost.attachShadow({ mode: "closed" });
+      closedShadow.innerHTML = '<button id="closed-btn">Evento en shadow cerrado</button>';
+
+      // Elemento anidado
+      const nested = document.createElement("div");
+      nested.id = "lab-nested";
+      nested.innerHTML = "<span>elemento anidado</span>";
+      document.getElementById("shadow-open-mount").appendChild(nested);
+
+      // Botones manuales
+      const manual = document.getElementById("manual");
+      cases.forEach((c) => {
+        const b = document.createElement("button");
+        b.textContent = c.label + " · " + c.variant;
+        b.onclick = () => c.fire();
+        manual.appendChild(b);
+      });
+      const clickBtn = document.createElement("button");
+      clickBtn.textContent = "click nativo (botón)";
+      clickBtn.onclick = () => clickBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      manual.appendChild(clickBtn);
+
+      document.getElementById("fire-iframe").onclick = () => {
+        const btn = document.getElementById("ifm").contentWindow.document.getElementById("ibtn");
+        btn.dispatchEvent(new CustomEvent("lab-iframe-manual", { bubbles: true, composed: true }));
+      };
+
+      render();
+      runAll();
+    </script>
+  </body>
+</html>

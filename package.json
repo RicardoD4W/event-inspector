@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.json && node scripts/build.mjs",
     "preview": "vite preview",
-    "verify:harness": "node scripts/verify/serve.mjs"
+    "verify:harness": "node scripts/verify/serve.mjs",
+    "demo": "node scripts/verify/serve.mjs"
   },
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^16.0.3",

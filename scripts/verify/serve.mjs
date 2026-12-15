@@ -32,5 +32,7 @@ http
     fs.createReadStream(target).pipe(res);
   })
   .listen(PORT, "127.0.0.1", () => {
-    console.log(`Event Inspector harness: http://127.0.0.1:${PORT}/`);
+    console.log(`Event Inspector local server: http://127.0.0.1:${PORT}/`);
+    console.log(`  demo lab:   http://127.0.0.1:${PORT}/demo/events-lab.html`);
+    console.log(`  bundle check: http://127.0.0.1:${PORT}/scripts/verify/harness.html`);
   });
