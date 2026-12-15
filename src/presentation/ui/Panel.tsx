@@ -15,20 +15,18 @@ import { GearIcon } from "../../icons/gear.icon";
 import { SettingsPanel } from "./SettingsPanel";
 import { EventList } from "./pages/EventList/EventList";
 import { EventDetail } from "./pages/EventDetail/EventDetail";
+import { Header } from "./shared/Header";
 import { highlightTarget } from "./shared/highlightTarget";
+import { useNavigation } from "./hooks/useNavigation";
 import {
   loadConfig,
   saveHighlightColor,
   savePanelPosition,
 } from "../../infrastructure/store/ConfigStore";
 import type { EventCategory } from "../../domain/entities/AppConfig";
-import { THEME } from "./theme";
 import {
   hostStyles,
   panelStyles,
-  headerStyles,
-  buttonStyles,
-  iconStyles,
 } from "./styles/components";
 
 export interface PanelProps {
@@ -54,16 +52,24 @@ export function Panel(props: PanelProps) {
   const nativeEvents = events.filter((e) => e.eventType === "native");
   const customEvents = events.filter((e) => e.eventType === "custom");
 
-  const [minimized, setMinimized] = useState(false);
   const [nativeCollapsed, setNativeCollapsed] = useState(true);
   const [customCollapsed, setCustomCollapsed] = useState(true);
 
-  const [selectedEvent, setSelectedEvent] = useState<EventRecord | null>(null);
-  const [isExpanded, setIsExpanded] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
 
-  // Settings view
-  const [isSettings, setIsSettings] = useState(false);
+  const {
+    view,
+    selectedEvent,
+    minimized,
+    openDetail,
+    openSettings,
+    goBack,
+    toggleMinimize,
+  } = useNavigation();
+
+  const isDetail = view === "detail";
+  const isSettings = view === "settings";
+
   const [configLoaded, setConfigLoaded] = useState(false);
   const [enabledCategories, setEnabledCategories] = useState<EventCategory[]>(
     [],
@@ -130,10 +136,6 @@ export function Panel(props: PanelProps) {
     };
   }, [isDragging, handleMouseMove, handleMouseUp]);
 
-  const handleMinimize = useCallback(() => {
-    setMinimized((prev) => !prev);
-  }, []);
-
   const handleClose = useCallback(async () => {
     // Save position before closing
     await savePanelPosition(position);
@@ -144,33 +146,20 @@ export function Panel(props: PanelProps) {
     onPauseToggle();
   }, [onPauseToggle]);
 
-  const handleEventClick = useCallback((event: EventRecord) => {
-    setSelectedEvent(event);
-    setIsExpanded(true);
-  }, []);
+  const handleEventClick = useCallback(
+    (event: EventRecord) => {
+      openDetail(event);
+    },
+    [openDetail],
+  );
 
   const handleBack = useCallback(() => {
     setIsExiting(true);
     setTimeout(() => {
-      setIsExpanded(false);
       setIsExiting(false);
-      setSelectedEvent(null);
+      goBack();
     }, 200);
-  }, []);
-
-  // Toggle minimize - same state for both views
-  const handleDetailMinimize = useCallback(() => {
-    setMinimized((prev) => !prev);
-  }, []);
-
-  // Settings handlers
-  const handleOpenSettings = useCallback(() => {
-    setIsSettings(true);
-  }, []);
-
-  const handleBackFromSettings = useCallback(() => {
-    setIsSettings(false);
-  }, []);
+  }, [goBack]);
 
   const handleSaveHighlightColor = useCallback(async (color: string) => {
     setHighlightColor(color);
@@ -197,117 +186,34 @@ export function Panel(props: PanelProps) {
         ...hostStyles.host,
         left: position.x,
         top: position.y,
-        ...(isExpanded ? hostStyles.hostExpanded : {}),
+        ...(isDetail ? hostStyles.hostExpanded : {}),
       }}
     >
       <div
         style={{
           ...panelStyles.panel,
-          ...(isExpanded && !isExiting ? panelStyles.panelExpanded : {}),
+          ...(isDetail && !isExiting ? panelStyles.panelExpanded : {}),
           ...(isExiting ? panelStyles.panelCollapsingResize : {}),
         }}
       >
         {/* Header - Draggable */}
-        <div
-          style={{
-            ...headerStyles.header,
-            cursor: isDragging ? "grabbing" : "grab",
-          }}
+        <Header
+          view={view}
+          minimized={minimized}
+          isPaused={paused}
+          isDragging={isDragging}
           onMouseDown={handleMouseDown}
-        >
-          <h3 style={headerStyles.title}>
-            {isSettings
-              ? "⚙ Settings"
-              : isExpanded
-                ? "Event Detail 🔍"
-                : minimized
-                  ? "Event Inspector ⚡"
-                  : "⚡ Event Inspector"}
-          </h3>
-          <div style={headerStyles.actions}>
-            {!isExpanded && (
-              <button style={buttonStyles.btn} onClick={onClear}>
-                <ClearIcon style={iconStyles.icon} />
-              </button>
-            )}
-            <button
-              style={buttonStyles.btnToggle(!paused)}
-              onClick={handleToggleCapture}
-            >
-              {paused ? "Off" : "On"}
-            </button>
-            {isExpanded && (
-              <button
-                style={buttonStyles.minimizeBtn}
-                onClick={handleDetailMinimize}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = "scale(1.1)";
-                  e.currentTarget.style.boxShadow = `0 2px 8px ${THEME.shadow}`;
-                  e.currentTarget.style.background = THEME.border;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = "scale(1)";
-                  e.currentTarget.style.boxShadow = "none";
-                  e.currentTarget.style.background = THEME.bgLight;
-                }}
-                title={minimized ? "Expand" : "Minimize"}
-              >
-                {minimized ? (
-                  <ExpandIcon style={iconStyles.iconSmall} />
-                ) : (
-                  <ContractIcon style={iconStyles.iconSmall} />
-                )}
-              </button>
-            )}
-            {/* Botón minimize - visible cuando NO está expandido */}
-            {!isExpanded && (
-              <button
-                style={buttonStyles.minimizeBtn}
-                onClick={handleMinimize}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = "scale(1.1)";
-                  e.currentTarget.style.boxShadow = `0 2px 8px ${THEME.shadow}`;
-                  e.currentTarget.style.background = THEME.border;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = "scale(1)";
-                  e.currentTarget.style.boxShadow = "none";
-                  e.currentTarget.style.background = THEME.bgLight;
-                }}
-                title={minimized ? "Expand" : "Minimize"}
-              >
-                {minimized ? (
-                  <ExpandIcon style={iconStyles.iconSmall} />
-                ) : (
-                  <ContractIcon style={iconStyles.iconSmall} />
-                )}
-              </button>
-            )}
-            {/* Settings Button - solo cuando NO está en settings */}
-            {!isExpanded && !isSettings && (
-              <button
-                style={buttonStyles.minimizeBtn}
-                onClick={handleOpenSettings}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = "scale(1.1)";
-                  e.currentTarget.style.boxShadow = `0 2px 8px ${THEME.shadow}`;
-                  e.currentTarget.style.background = THEME.border;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = "scale(1)";
-                  e.currentTarget.style.boxShadow = "none";
-                  e.currentTarget.style.background = THEME.bgLight;
-                }}
-                title="Settings"
-              >
-                <GearIcon style={iconStyles.iconSmall} />
-              </button>
-            )}
-            <button style={buttonStyles.btnClose} onClick={handleClose}>
-              <ExitIcon style={iconStyles.icon} />
-            </button>
-          </div>
-        </div>
+          onClear={onClear}
+          onTogglePause={handleToggleCapture}
+          onToggleMinimize={toggleMinimize}
+          onOpenSettings={openSettings}
+          onClose={handleClose}
+          ClearIcon={ClearIcon}
+          ExitIcon={ExitIcon}
+          ExpandIcon={ExpandIcon}
+          ContractIcon={ContractIcon}
+          GearIcon={GearIcon}
+        />
 
         {/* Content */}
         {isSettings ? (
@@ -315,9 +221,9 @@ export function Panel(props: PanelProps) {
             enabledCategories={enabledCategories}
             highlightColor={highlightColor}
             onSaveHighlightColor={handleSaveHighlightColor}
-            onBack={handleBackFromSettings}
+            onBack={goBack}
           />
-        ) : !isExpanded ? (
+        ) : !isDetail ? (
           !minimized && (
             <EventList
               nativeEvents={nativeEvents}
