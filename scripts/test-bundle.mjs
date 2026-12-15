@@ -206,10 +206,28 @@ async function run() {
     (button) => button.title === "Back to events",
   );
   check("settings view shows the dashboard (home) button", !!homeButton);
-  homeButton?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(150);
+  const panelRoot = container.querySelector("h3").parentElement.parentElement;
+  const settingsRoot = panelRoot.lastElementChild;
+  check("settings animates in", settingsRoot.style.opacity === "1", settingsRoot.style.opacity);
+
+  const settingsBack = Array.from(container.querySelectorAll("button")).find((button) =>
+    button.textContent.includes("Back"),
+  );
+  settingsBack?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(60);
   check(
-    "the dashboard button returns to the list view",
+    "settings animates out before leaving",
+    settingsRoot.style.opacity === "0",
+    settingsRoot.style.opacity,
+  );
+  check(
+    "the title stays on settings while it animates out",
+    headerTitle() === "Settings",
+    headerTitle(),
+  );
+  await wait(250);
+  check(
+    "the animated exit returns to the list view",
     headerTitle() === "Event Inspector",
     headerTitle(),
   );
@@ -289,17 +307,6 @@ async function run() {
   closeButton?.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true }));
   await wait(60);
 
-  const settingsBack = Array.from(container.querySelectorAll("button")).find((button) =>
-    button.textContent.includes("Back"),
-  );
-  settingsBack?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(150);
-  check(
-    "settings back returns to the list view",
-    headerTitle() === "Event Inspector",
-    headerTitle(),
-  );
-
   const minimize = Array.from(container.querySelectorAll("button")).find(
     (button) => button.title === "Minimize",
   );
@@ -359,18 +366,18 @@ async function run() {
     headerTitle(),
   );
 
-  // Minimize in the detail view
-  const backToList = Array.from(container.querySelectorAll("button")).find((button) =>
+  const leaveSettings = Array.from(container.querySelectorAll("button")).find((button) =>
     button.textContent.includes("Back"),
   );
-  backToList?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(150);
+  leaveSettings?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(300);
   check(
-    "back to the list before the detail check",
+    "settings returns to the list view before the detail check",
     headerTitle() === "Event Inspector",
     headerTitle(),
   );
 
+  // Minimize in the detail view
   const customGroupBadge = Array.from(container.querySelectorAll("span")).find(
     (node) => node.textContent === "Custom",
   );

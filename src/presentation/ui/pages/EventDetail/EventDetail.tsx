@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { EventRecord } from "../../../../domain/entities/EventRecord";
 import {
   badgeStyles,
@@ -9,6 +9,7 @@ import {
 } from "../../styles/components";
 import { formatTime } from "../../shared/formatTime";
 import { THEME } from "../../theme";
+import { useViewTransition } from "../../hooks/useViewTransition";
 import { ComposedPathTree, DomTree } from "./EventPath";
 
 export interface EventDetailProps {
@@ -24,17 +25,8 @@ export function EventDetail({
   onTargetClick,
   isExiting,
 }: EventDetailProps) {
-  const [visible, setVisible] = useState(false);
   const [hovered, setHovered] = useState(false);
-
-  useEffect(() => {
-    if (isExiting) {
-      setVisible(false);
-    } else {
-      const timer = setTimeout(() => setVisible(true), 50);
-      return () => clearTimeout(timer);
-    }
-  }, [isExiting]);
+  const visible = useViewTransition();
 
   return (
     <div

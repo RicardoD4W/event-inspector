@@ -338,6 +338,23 @@ export const actionStyles = {
   },
 };
 
+// View enter/exit transition (shared by the detail and settings views)
+export const viewStyles = {
+  transition: `opacity ${TIMING.normal} ${TIMING.easing}, transform ${TIMING.normal} ${TIMING.easing}`,
+  enter: {
+    opacity: 0,
+    transform: "translateY(-12px)",
+  },
+  visible: {
+    opacity: 1,
+    transform: "translateY(0)",
+  },
+  exiting: {
+    opacity: 0,
+    transform: "translateY(-8px)",
+  },
+};
+
 // Detail view
 export const detailStyles = {
   detailHeader: {

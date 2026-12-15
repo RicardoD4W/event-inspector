@@ -14,31 +14,9 @@ import { EVENT_CATEGORIES } from "../../infrastructure/event-capture/EventCatego
 import type { EventCategoryDefinition } from "../../infrastructure/event-capture/EventCategories";
 import { saveCategories } from "../../infrastructure/store/ConfigStore";
 import { BackButton } from "./shared/BackButton";
-
-// Theme
-const THEME = {
-  bg: "#2E3440",
-  bgLight: "#3B4252",
-  bgDark: "#1D2430",
-  fg: "#ECEFF4",
-  fgMuted: "#D8DEE9",
-  fgDim: "#8899A6",
-  accent: "#88C0D0",
-  accentGreen: "#A3BE8C",
-  accentBlue: "#81A1C1",
-  accentOrange: "#D08770",
-  accentRed: "#BF616A",
-  border: "#4C566A",
-  borderLight: "#5E6578",
-  shadow: "rgba(0, 0, 0, 0.4)",
-  fontMono: "'JetBrains Mono', 'Fira Code', 'Consolas', monospace",
-  fontUI: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-};
-
-const TIMING = {
-  fast: "150ms",
-  normal: "250ms",
-};
+import { useViewTransition } from "./hooks/useViewTransition";
+import { viewStyles } from "./styles/components";
+import { THEME, TIMING } from "./theme";
 
 // Chevron icons
 function ChevronRightIcon() {
@@ -62,6 +40,7 @@ interface SettingsPanelProps {
   highlightColor: string;
   onSaveHighlightColor: (color: string) => void;
   onBack: () => void;
+  isExiting?: boolean;
 }
 
 interface CategoryRowProps {
@@ -233,7 +212,9 @@ export function SettingsPanel({
   highlightColor,
   onSaveHighlightColor,
   onBack,
+  isExiting = false,
 }: SettingsPanelProps) {
+  const visible = useViewTransition();
   // Build a set of all selected events based on enabled categories
   const [selectedEvents, setSelectedEvents] = useState<Set<string>>(new Set());
   const [color, setColor] = useState(highlightColor);
@@ -309,7 +290,17 @@ export function SettingsPanel({
   );
 
   return (
-    <div style={{ padding: "12px", display: "flex", flexDirection: "column", gap: "16px" }}>
+    <div
+      style={{
+        padding: "12px",
+        display: "flex",
+        flexDirection: "column",
+        gap: "16px",
+        transition: viewStyles.transition,
+        ...(visible && !isExiting ? viewStyles.visible : viewStyles.enter),
+        ...(isExiting ? viewStyles.exiting : {}),
+      }}
+    >
       {/* Back Button */}
       <BackButton onClick={onBack} size="medium" inline />
 

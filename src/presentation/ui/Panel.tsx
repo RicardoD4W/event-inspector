@@ -208,7 +208,7 @@ export function Panel(props: PanelProps) {
           onTogglePause={handleToggleCapture}
           onToggleMinimize={toggleMinimize}
           onOpenSettings={openSettings}
-          onGoHome={goBack}
+          onGoHome={handleBack}
           onClose={handleClose}
           ClearIcon={ClearIcon}
           ExitIcon={ExitIcon}
@@ -225,7 +225,8 @@ export function Panel(props: PanelProps) {
               enabledCategories={enabledCategories}
               highlightColor={highlightColor}
               onSaveHighlightColor={handleSaveHighlightColor}
-              onBack={goBack}
+              onBack={handleBack}
+              isExiting={isExiting}
             />
           ) : !isDetail ? (
             <EventList
