@@ -21,10 +21,10 @@ export interface HeaderProps {
   GearIcon: React.ComponentType<{ style?: CSSProperties }>;
 }
 
-function getTitle(view: View, minimized: boolean): string {
-  if (view === "detail") return minimized ? "Event Detail 🔍 ⚡" : "Event Detail 🔍";
-  if (view === "settings") return minimized ? "⚙ Settings ⚡" : "⚙ Settings";
-  return minimized ? "Event Inspector ⚡" : "⚡ Event Inspector";
+function getTitle(view: View): string {
+  if (view === "detail") return "Event Detail 🔍";
+  if (view === "settings") return "⚙ Settings";
+  return "⚡ Event Inspector";
 }
 
 export function Header({
@@ -52,10 +52,11 @@ export function Header({
       style={{
         ...headerStyles.header,
         cursor: isDragging ? "grabbing" : "grab",
+        borderBottom: minimized ? "none" : headerStyles.header.borderBottom,
       }}
       onMouseDown={onMouseDown}
     >
-      <h3 style={headerStyles.title}>{getTitle(view, minimized)}</h3>
+      <h3 style={headerStyles.title}>{getTitle(view)}</h3>
       <div style={headerStyles.actions}>
         {!isDetail && (
           <button style={buttonStyles.btn} onClick={onClear}>

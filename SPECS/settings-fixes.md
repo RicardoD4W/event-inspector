@@ -41,8 +41,12 @@
 ## Estado (verificado)
 
 - El boton de minimizar/contraer de la cabecera contrae **la vista actual** en las
-  tres vistas (lista, detalle y settings): queda solo la cabecera y el titulo lo
-  refleja (`Event Inspector ⚡`, `Event Detail 🔍 ⚡`, `⚙ Settings ⚡`).
+  tres vistas (lista, detalle y settings): queda solo la cabecera.
+- El **titulo no cambia** al contraer ni al expandir (`⚡ Event Inspector`,
+  `Event Detail 🔍`, `⚙ Settings`): el estado se comunica con el icono del boton
+  (contraer/expandir).
+- Al contraer, la cabecera pierde su `border-bottom`: sin contenido debajo, esa
+  linea se ve como un borde suelto en la base de la píldora.
 - Al cambiar de vista (abrir settings, abrir un evento, volver a la lista) el
   estado de collapse se reinicia: la vista nueva se muestra desplegada.
 - Cobertura automatica: `pnpm test` (39 checks en jsdom) verifica el colapso y

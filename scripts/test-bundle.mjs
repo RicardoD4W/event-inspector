@@ -219,13 +219,17 @@ async function run() {
   minimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await wait(150);
   check(
-    "minimize shows the full title",
-    headerTitle() === "Event Inspector ⚡",
+    "minimize keeps the section title",
+    headerTitle() === "⚡ Event Inspector",
     headerTitle(),
   );
   check(
     "minimized list hides the event list",
     !container.querySelector("div")?.textContent?.includes("Native"),
+  );
+  check(
+    "minimized panel drops the header bottom border",
+    window.getComputedStyle(container.querySelector("h3").parentElement).borderBottomWidth === "0px",
   );
   minimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await wait(150);
@@ -233,6 +237,10 @@ async function run() {
     "expanding restores the list view",
     headerTitle() === "⚡ Event Inspector",
     headerTitle(),
+  );
+  check(
+    "expanded panel keeps the header bottom border",
+    window.getComputedStyle(container.querySelector("h3").parentElement).borderBottomWidth === "1px",
   );
 
   // Minimize in the settings view: collapses the settings content too
@@ -248,8 +256,8 @@ async function run() {
   settingsMinimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await wait(150);
   check(
-    "minimize in settings shows the collapsed title",
-    headerTitle() === "⚙ Settings ⚡",
+    "minimize in settings keeps the section title",
+    headerTitle() === "⚙ Settings",
     headerTitle(),
   );
   check(
@@ -301,8 +309,8 @@ async function run() {
   detailMinimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await wait(150);
   check(
-    "minimize in detail shows the collapsed title",
-    headerTitle() === "Event Detail 🔍 ⚡",
+    "minimize in detail keeps the section title",
+    headerTitle() === "Event Detail 🔍",
     headerTitle(),
   );
   check(
