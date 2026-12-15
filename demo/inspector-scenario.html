@@ -128,16 +128,26 @@
       const grid = document.getElementById("grid");
 
       const toggle = () => listeners[0] && listeners[0]({ action: "toggle" }, {}, () => {});
-      const clear = () =>
-        window.dispatchEvent(new CustomEvent("event-inspector-clear-request", { bubbles: true }));
+
+      const panelButton = (index) => {
+        const container = document.getElementById("event-inspector-container");
+        const title = container && container.querySelector("h3");
+        const actions = title && title.parentElement?.querySelector("div");
+        return actions ? actions.querySelectorAll("button")[index] : null;
+      };
+
+      // El header del panel es: [limpiar, on/off, minimize, settings, cerrar]
+      const clear = () => panelButton(0)?.click();
+      const pause = () => panelButton(1)?.click();
 
       document.getElementById("toggle-panel").onclick = toggle;
-      document.getElementById("clear-events").onclick = clear;
+      document.getElementById("clear-events").onclick = () => {
+        clear();
+        status.textContent = "Estado: eventos limpiados";
+      };
       document.getElementById("pause").onclick = () => {
-        const on = Array.from(document.querySelectorAll("button")).find(
-          (b) => b.textContent === "On",
-        );
-        on && on.click();
+        pause();
+        status.textContent = "Estado: captura conmutada";
       };
 
       // Shadow DOM abierto
