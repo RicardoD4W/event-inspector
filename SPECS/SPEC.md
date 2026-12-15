@@ -1,0 +1,194 @@
+# Event Inspector — SPEC.md
+
+Generated: 2026-04-23
+Last Updated: 2026-04-23
+Status: `in-progress`
+
+---
+
+## Overview
+
+Chrome Extension que captura y muestra eventos DOM en tiempo real. Panel DevTools-style con paleta Nord-inspired.
+
+---
+
+## Changes
+
+### Change: `event-detail-panel` ✅ COMPLETED
+
+Ver archivo `DESIGN.md` para detalles.
+
+---
+
+### Change: `panel-polish` ✅ COMPLETED
+
+**Fecha:** 2026-04-23
+
+#### Tasks
+
+| # | Task | Status |
+|---|------|--------|
+| 1 | Remover borde de event items | ✅ |
+| 2 | Corregir sizing del Native group | ✅ |
+| 3 | Agregar animación expand/collapse al panel | ✅ |
+| 4 | Agregar botón `(-)` en EventDetailView | ✅ |
+| 5 | Agregar animación a botones `(-)` | ✅ |
+| 6 | Reducir spacing en Event Path tree | ✅ |
+
+---
+
+### Change: `frontend-design` ✅ COMPLETED
+
+**Fecha:** 2026-04-23
+
+#### Design Decisions
+
+| Aspecto | Valor |
+|---------|-------|
+| **Paleta** | Nord-inspired |
+| **Background** | `#2E3440` |
+| **Background Light** | `#3B4252` |
+| **Accent** | `#88C0D0` (cyan) |
+| **Native Badge** | `#A3BE8C` (green) |
+| **Custom Badge** | `#81A1C1` (blue) |
+| **Highlight** | `#D08770` (orange) |
+| **Danger** | `#BF616A` (red) |
+| **Font Mono** | JetBrains Mono, Fira Code |
+| **Font UI** | Inter, system-ui |
+| **Timing Fast** | 150ms |
+| **Timing Normal** | 250ms |
+| **Timing Slow** | 400ms |
+| **Easing** | cubic-bezier(0.16, 1, 0.3, 1) |
+
+#### Component Specifications
+
+| Component | Height | Padding | Notes |
+|-----------|--------|---------|-------|
+| EventItem | 32px | 6px 10px | Removido borde |
+| GroupHeader | auto | 6px 10px | 6px → alignment |
+| EVENT_ITEM_HEIGHT | 32px | - | Virtual scroll |
+| ITEM_HEIGHT (tree) | 22px | - | DomTree |
+| Tree lineHeight | 1.4 | - | Reducido de 1.8 |
+| Panel | 400px | - | expand: 620px |
+| VirtualScroll Native | 180px max | - | EventListView |
+| VirtualScroll Tree | 280px max | - | DomTree |
+
+#### Animations
+
+| Element | Animation | Trigger |
+|---------|-----------|---------|
+| Panel expand | max-height + opacity | isExpanded change |
+| Detail view enter | translateY + opacity | visible state |
+| Detail view exit | translateY + opacity | isExiting state |
+| Botón `-` hover | scale(1.1) + shadow | mouseEnter |
+| Botón Back hover | translateX(-2px) + shadow | mouseEnter |
+| Botón Back leave | translateX(0) | mouseLeave |
+| Event Summary hover | borderColor + boxShadow | mouseEnter |
+| Event Item hover | background change | mouseEnter |
+| Ripple outline | scale + fade | onTargetClick |
+| Collapse icon | rotate(90deg) | collapsed state |
+
+---
+
+## Architecture
+
+```
+src/
+├── domain/entities/EventRecord.ts      # Entity + factory
+├── infrastructure/
+│   ├── event-capture/
+│   │   ├── NativeEventCapture.ts      # addEventListener capture
+│   │   └── CustomEventInterceptor.ts  # Hook dispatchEvent
+│   ├── store/StateStore.ts            # Pub/sub state
+│   └── css-selector/CssSelector.ts     # Selector generator
+└── presentation/
+    ├── entry/content-script.tsx       # Entry point
+    └── ui/Panel.tsx                   # React Panel (todo en uno)
+```
+
+---
+
+## Data Model
+
+### EventRecord
+
+```typescript
+export interface EventRecord {
+  id: string;
+  name: string;
+  eventType: 'native' | 'custom';
+  target: string;           // CSS selector
+  targetElement: Element;   // Reference to element
+  timestamp: number;
+  detail?: unknown;         // Custom event detail
+  bubbles?: boolean;
+  composedPath?: Element[]; // DOM path from target to window
+}
+```
+
+---
+
+## Virtual Scroll Configuration
+
+| VirtualScroll | items | itemHeight | maxHeight |
+|--------------|-------|------------|-----------|
+| EventList Native | EventRecord[] | 32px | 180px |
+| EventList Custom | EventRecord[] | 32px | 180px |
+| DomTree | Element[] | 22px | 280px |
+
+---
+
+## State Management
+
+```typescript
+// Panel state
+const [selectedEvent, setSelectedEvent] = useState<EventRecord | null>(null);
+const [isExpanded, setIsExpanded] = useState(false);
+const [isExiting, setIsExiting] = useState(false);
+const [minimized, setMinimized] = useState(false);
+const [nativeCollapsed, setNativeCollapsed] = useState(false);
+const [customCollapsed, setCustomCollapsed] = useState(true);
+```
+
+---
+
+## File: src/presentation/ui/Panel.tsx
+
+### Components (all inline)
+
+- `VirtualScroll<T>` — Generic virtual scroll
+- `DomTree` — Event path visualization
+- `EventDetailView` — Expanded detail panel
+- `EventListItem` — Single event row with hover
+- `EventListView` — Group with virtual scroll
+- `Panel` — Main component
+
+### Styles
+
+All styles as inline React.CSSProperties with THEME constants.
+
+---
+
+## Pending Features
+
+- [ ] Filter events by type/name
+- [ ] Search events
+- [ ] Export events to JSON
+- [ ] Persist events across page navigation
+- [ ] Click tree nodes to highlight element
+- [ ] Copy event data to clipboard
+
+---
+
+## Test Scenarios
+
+| Scenario | Expected Result |
+|----------|-----------------|
+| Click event row | Panel expands with animation |
+| Click Back button | Panel collapses smoothly |
+| Click `-` button | Panel minimizes to count |
+| Click event summary | Ripple animation on target element |
+| Hover event item | Background changes |
+| Hover `-` button | Scale + shadow animation |
+| Long event list | Virtual scroll activates |
+| Long composedPath | Virtual scroll in tree |

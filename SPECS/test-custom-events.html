@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Test CustomEvents - Event Inspector</title>
+  <style>
+    body { font-family: sans-serif; background: #f9f9f9; }
+    section { margin-bottom: 24px; padding: 12px; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #0001; }
+    button { padding: 6px 18px; margin-right: 16px; }
+    .shadow, .shadow-closed { margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Test CustomEvents - Event Inspector</h1>
+  <section>
+    <h2>Bubbles / Composed</h2>
+    <button id="bubble-true">CustomEvent bubbles: true</button>
+    <button id="bubble-false">CustomEvent bubbles: false</button>
+    <button id="composed-true">CustomEvent composed: true</button>
+    <button id="bubble-composed">CustomEvent bubbles:true + composed:true</button>
+    <button id="detail">Evento con detail</button>
+  </section>
+
+  <section class="shadow">
+    <h2>Shadow DOM abierto</h2>
+    <div id="shadow-mount"></div>
+  </section>
+  <section class="shadow-closed">
+    <h2>Shadow DOM cerrado (Debe NO capturarse)</h2>
+    <div id="shadow-closed-mount"></div>
+  </section>
+
+  <section>
+    <h2>Iframe (same origin)</h2>
+    <iframe id="ifm" srcdoc="<body><button id='ibtn'>iframe btn</button></body>" style="width:400px; height:80px;"></iframe>
+    <button id="iframe-custom">Disparar evento en iframe</button>
+  </section>
+
+  <script>
+    // Botones básicos
+    document.getElementById('bubble-true').onclick = () =>
+      document.body.dispatchEvent(new CustomEvent('ev-bubble-true', { bubbles: true, detail: { foo: 1 }}));
+    document.getElementById('bubble-false').onclick = () =>
+      document.body.dispatchEvent(new CustomEvent('ev-bubble-false', { bubbles: false, detail: { foo: 2 }}));
+    document.getElementById('composed-true').onclick = () =>
+      document.body.dispatchEvent(new CustomEvent('ev-composed-true', { composed: true, detail: { bar: 'baz' }}));
+    document.getElementById('bubble-composed').onclick = () =>
+      document.body.dispatchEvent(new CustomEvent('ev-bub-comp', { bubbles: true, composed: true, detail: { ab: 3 } }));
+    document.getElementById('detail').onclick = () =>
+      document.body.dispatchEvent(new CustomEvent('ev-with-detail', { bubbles: true, detail: { str: 'abc', obj: { x: 1 } } }));
+
+    // Shadow DOM abierto
+    const shadowHost = document.createElement('div');
+    document.getElementById('shadow-mount').appendChild(shadowHost);
+    const openShadow = shadowHost.attachShadow({ mode: 'open' });
+    openShadow.innerHTML = `<button id="shadowbtn">Evento desde Shadow Root (open)</button>`;
+    openShadow.getElementById('shadowbtn').onclick = () =>
+      openShadow.dispatchEvent(new CustomEvent('ev-shadow-open', { detail: { from: 'shadow open' }, bubbles: true, composed: true }));
+
+    // Shadow DOM cerrado
+    const closedHost = document.createElement('div');
+    document.getElementById('shadow-closed-mount').appendChild(closedHost);
+    const closedShadow = closedHost.attachShadow({ mode: 'closed' });
+    closedShadow.innerHTML = `<button id='shadowclosedbtn'>Evento en Shadow Root (closed, NO debe verse)</button>`;
+    // No hay forma de acceder luego
+
+    // Iframe & evento
+    document.getElementById('iframe-custom').onclick = () => {
+      const ifm = document.getElementById('ifm');
+      const btn = ifm.contentDocument && ifm.contentDocument.getElementById('ibtn');
+      if (btn) {
+        btn.dispatchEvent(new CustomEvent('ev-iframe-btn', { detail: { yeah: true }, bubbles: true, composed: true }));
+      }
+    };
+  </script>
+</body>
+</html>

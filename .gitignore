@@ -26,6 +26,4 @@ dist-ssr
 
 .agents/*
 .atl/*
-AGENTS.md
-SPECS/*
 skills-lock.json
