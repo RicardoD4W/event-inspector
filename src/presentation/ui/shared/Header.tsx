@@ -22,9 +22,9 @@ export interface HeaderProps {
 }
 
 function getTitle(view: View): string {
-  if (view === "detail") return "Event Detail 🔍";
-  if (view === "settings") return "⚙ Settings";
-  return "⚡ Event Inspector";
+  if (view === "detail") return "Event Detail";
+  if (view === "settings") return "Settings";
+  return "Event Inspector";
 }
 
 export function Header({

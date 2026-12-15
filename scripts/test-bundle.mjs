@@ -131,7 +131,7 @@ async function run() {
 
   check(
     "header shows the list title",
-    headerTitle() === "⚡ Event Inspector",
+    headerTitle() === "Event Inspector",
     headerTitle(),
   );
 
@@ -169,7 +169,7 @@ async function run() {
   row?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await wait(200);
 
-  check("detail view opens", headerTitle() === "Event Detail 🔍", headerTitle());
+  check("detail view opens", headerTitle() === "Event Detail", headerTitle());
   const detailText = panelText();
   check("detail shows the event path section", /Event Path/.test(detailText));
   check(
@@ -186,7 +186,7 @@ async function run() {
   await wait(400);
   check(
     "back returns to the list view",
-    headerTitle() === "⚡ Event Inspector",
+    headerTitle() === "Event Inspector",
     headerTitle(),
   );
 
@@ -196,7 +196,7 @@ async function run() {
   check("settings button exists", !!gear);
   gear?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await wait(150);
-  check("settings view opens", headerTitle() === "⚙ Settings", headerTitle());
+  check("settings view opens", headerTitle() === "Settings", headerTitle());
   const minimizeInSettings = Array.from(container.querySelectorAll("button")).find(
     (button) => button.title === "Minimize",
   );
@@ -209,7 +209,7 @@ async function run() {
   await wait(150);
   check(
     "settings back returns to the list view",
-    headerTitle() === "⚡ Event Inspector",
+    headerTitle() === "Event Inspector",
     headerTitle(),
   );
 
@@ -220,7 +220,7 @@ async function run() {
   await wait(150);
   check(
     "minimize keeps the section title",
-    headerTitle() === "⚡ Event Inspector",
+    headerTitle() === "Event Inspector",
     headerTitle(),
   );
   check(
@@ -235,7 +235,7 @@ async function run() {
   await wait(150);
   check(
     "expanding restores the list view",
-    headerTitle() === "⚡ Event Inspector",
+    headerTitle() === "Event Inspector",
     headerTitle(),
   );
   check(
@@ -257,7 +257,7 @@ async function run() {
   await wait(150);
   check(
     "minimize in settings keeps the section title",
-    headerTitle() === "⚙ Settings",
+    headerTitle() === "Settings",
     headerTitle(),
   );
   check(
@@ -268,7 +268,7 @@ async function run() {
   await wait(150);
   check(
     "expanding restores the settings view",
-    headerTitle() === "⚙ Settings",
+    headerTitle() === "Settings",
     headerTitle(),
   );
 
@@ -280,7 +280,7 @@ async function run() {
   await wait(150);
   check(
     "back to the list before the detail check",
-    headerTitle() === "⚡ Event Inspector",
+    headerTitle() === "Event Inspector",
     headerTitle(),
   );
 
@@ -300,7 +300,7 @@ async function run() {
   check("detail row is available", !!detailRow);
   detailRow?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await wait(200);
-  check("detail view opens again", headerTitle() === "Event Detail 🔍", headerTitle());
+  check("detail view opens again", headerTitle() === "Event Detail", headerTitle());
 
   const detailMinimize = Array.from(container.querySelectorAll("button")).find(
     (button) => button.title === "Minimize",
@@ -310,7 +310,7 @@ async function run() {
   await wait(150);
   check(
     "minimize in detail keeps the section title",
-    headerTitle() === "Event Detail 🔍",
+    headerTitle() === "Event Detail",
     headerTitle(),
   );
   check(

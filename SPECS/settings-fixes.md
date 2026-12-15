@@ -6,9 +6,11 @@
 
 ## Requirements
 
-### 1. Título cuando minimized
-- Mostrar: **"Event Inspector ⚡"** (no solo "⚡")
-- Formato completo incluso cuando el panel está contraído
+### 1. Título del panel
+- Título completo siempre visible: **"Event Inspector"**, **"Event Detail"**, **"Settings"**
+- Sin emojis en los títulos
+- El título **no cambia** al contraer ni al expandir: el estado lo comunica el
+  icono del botón (contraer/expandir)
 
 ### 2. BackButton en Settings
 - NO debe ocupar todo el ancho
@@ -34,7 +36,7 @@
 
 ## Acceptance Criteria
 
-- [x] Title shows "Event Inspector ⚡" when minimized
+- [x] Title stays "Event Inspector" when minimized (no emoji)
 - [x] BackButton in Settings fits content only, not full width
 - [x] Settings has minimize button in header
 
@@ -42,9 +44,9 @@
 
 - El boton de minimizar/contraer de la cabecera contrae **la vista actual** en las
   tres vistas (lista, detalle y settings): queda solo la cabecera.
-- El **titulo no cambia** al contraer ni al expandir (`⚡ Event Inspector`,
-  `Event Detail 🔍`, `⚙ Settings`): el estado se comunica con el icono del boton
-  (contraer/expandir).
+- El **titulo no cambia** al contraer ni al expandir (`Event Inspector`,
+  `Event Detail`, `Settings`) y **no lleva emojis**: el estado se comunica con el
+  icono del boton (contraer/expandir).
 - Al contraer, la cabecera pierde su `border-bottom`: sin contenido debajo, esa
   linea se ve como un borde suelto en la base de la píldora.
 - Al cambiar de vista (abrir settings, abrir un evento, volver a la lista) el
