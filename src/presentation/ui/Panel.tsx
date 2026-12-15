@@ -21,6 +21,20 @@ import {
   savePanelPosition,
 } from "../../infrastructure/store/ConfigStore";
 import type { EventCategory } from "../../domain/entities/AppConfig";
+import { THEME, TIMING } from "./theme";
+import {
+  hostStyles,
+  panelStyles,
+  headerStyles,
+  buttonStyles,
+  iconStyles,
+  scrollStyles,
+  eventStyles,
+  badgeStyles,
+  groupStyles,
+  detailStyles,
+  treeStyles,
+} from "./styles/components";
 
 export interface PanelProps {
   events: EventRecord[];
@@ -41,498 +55,6 @@ const formatTime = (timestamp: number): string => {
     minute: "2-digit",
     second: "2-digit",
   });
-};
-
-// Nord-inspired palette
-const THEME = {
-  // Backgrounds
-  bg: "#2E3440",
-  bgLight: "#3B4252",
-  bgDark: "#1D2430",
-
-  // Foregrounds
-  fg: "#ECEFF4",
-  fgMuted: "#D8DEE9",
-  fgDim: "#8899A6",
-
-  // Accents
-  accent: "#88C0D0", // Cyan
-  accentGreen: "#A3BE8C", // Green (native)
-  accentBlue: "#81A1C1", // Blue (custom)
-  accentOrange: "#D08770", // Orange (highlight)
-  accentRed: "#BF616A", // Red (danger)
-
-  // Borders
-  border: "#4C566A",
-  borderLight: "#5E6578",
-
-  // Shadows
-  shadow: "rgba(0, 0, 0, 0.4)",
-
-  // Fonts
-  fontMono: "'JetBrains Mono', 'Fira Code', 'Consolas', monospace",
-  fontUI: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-};
-
-// Animation timings
-const TIMING = {
-  fast: "150ms",
-  normal: "250ms",
-  slow: "400ms",
-  easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-};
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Styles (CSS Custom Properties approach)
-// ─────────────────────────────────────────────────────────────────────────────
-
-const styles: Record<string, React.CSSProperties> = {
-  // Root
-  host: {
-    position: "fixed",
-    top: 20,
-    right: 20,
-    width: "400px",
-    zIndex: "2147483647",
-    fontFamily: THEME.fontUI,
-    fontSize: "13px",
-    pointerEvents: "auto",
-    transition: `width ${TIMING.slow} ${TIMING.easing}`,
-  },
-  hostExpanded: {
-    width: "440px",
-  },
-
-  // Panel
-  panel: {
-    background: THEME.bg,
-    color: THEME.fg,
-    borderRadius: "12px",
-    boxShadow: `0 8px 32px ${THEME.shadow}, 0 0 0 1px ${THEME.border}`,
-    display: "flex",
-    flexDirection: "column",
-    overflow: "hidden",
-    maxHeight: "600px",
-    opacity: 1,
-    transform: "scale(1)",
-    transition: `max-height ${TIMING.slow} ${TIMING.easing}, opacity ${TIMING.normal} ${TIMING.easing}, transform ${TIMING.slow} ${TIMING.easing}`,
-  },
-  panelCollapsing: {
-    maxHeight: "0px",
-    opacity: 0,
-  },
-  panelCollapsingResize: {
-    maxHeight: "600px",
-    transform: "scale(0.95)",
-  },
-  panelExpanded: {
-    maxHeight: "620px",
-    transform: "scale(1)",
-  },
-
-  // Header
-  header: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: "12px 16px",
-    background: THEME.bgDark,
-    borderBottom: `1px solid ${THEME.border}`,
-    flexShrink: 0,
-    cursor: "grab",
-    userSelect: "none",
-  },
-  title: {
-    margin: 0,
-    fontSize: "13px",
-    fontWeight: 600,
-    letterSpacing: "0.5px",
-    color: THEME.accent,
-  },
-  actions: {
-    display: "flex",
-    gap: "6px",
-  },
-
-  // Buttons
-  btn: {
-    background: THEME.bgLight,
-    border: "none",
-    color: THEME.fgMuted,
-    padding: "6px 8px",
-    borderRadius: "6px",
-    cursor: "pointer",
-    fontSize: "11px",
-    fontWeight: 500,
-    transition: `all ${TIMING.fast} ease`,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  btnClose: {
-    background: THEME.accentRed,
-    border: "none",
-    color: THEME.fg,
-    padding: "4px 8px",
-    borderRadius: "6px",
-    cursor: "pointer",
-    fontSize: "14px",
-    fontWeight: 600,
-    transition: `all ${TIMING.fast} ease`,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  btnOn: {
-    background: THEME.accentGreen,
-    border: "none",
-    color: THEME.bgDark,
-    padding: "4px 8px",
-    borderRadius: "6px",
-    cursor: "pointer",
-    fontSize: "11px",
-    fontWeight: 600,
-    transition: `all ${TIMING.fast} ease`,
-    minWidth: "40px",
-  },
-  btnOff: {
-    background: THEME.accentOrange,
-    border: "none",
-    color: THEME.bgDark,
-    padding: "4px 8px",
-    borderRadius: "6px",
-    cursor: "pointer",
-    fontSize: "11px",
-    fontWeight: 600,
-    transition: `all ${TIMING.fast} ease`,
-    minWidth: "40px",
-  },
-  backBtn: {
-    background: THEME.accent,
-    border: "none",
-    color: THEME.bgDark,
-    padding: "8px 16px",
-    borderRadius: "6px",
-    cursor: "pointer",
-    fontSize: "12px",
-    fontWeight: 600,
-    transition: `all ${TIMING.fast} ${TIMING.easing}`,
-  },
-  minimizeBtn: {
-    background: THEME.bgLight,
-    border: "none",
-    color: THEME.fgMuted,
-    padding: "4px 8px",
-    borderRadius: "6px",
-    cursor: "pointer",
-    fontSize: "14px",
-    fontWeight: 600,
-    transition: `all ${TIMING.fast} ${TIMING.easing}`,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  // Icon SVGs
-  icon: {
-    width: "18px",
-    height: "18px",
-  },
-  iconSmall: {
-    width: "14px",
-    height: "14px",
-  },
-
-  // Event List
-  eventList: {
-    maxHeight: "340px",
-    overflowY: "visible",
-    padding: "12px",
-    flex: 1,
-    display: "flex",
-    flexDirection: "column",
-    gap: "8px",
-  },
-  virtualScrollContainer: {
-    overflowY: "auto",
-    scrollbarWidth: "thin",
-    scrollbarColor: `${THEME.border} transparent`,
-  },
-
-  // Groups
-  group: {
-    marginBottom: "4px",
-  },
-  groupContent: {
-    paddingTop: "8px",
-    paddingLeft: "2%",
-    paddingRight: "2%",
-  },
-  groupHeader: {
-    display: "flex",
-    alignItems: "center",
-    padding: "6px 10px",
-    background: THEME.bgLight,
-    borderRadius: "6px",
-    cursor: "pointer",
-    userSelect: "none",
-    transition: `all ${TIMING.fast} ease`,
-    gap: "8px",
-  },
-  collapseIcon: {
-    fontSize: "10px",
-    color: THEME.fgDim,
-    transition: `transform ${TIMING.fast} ease`,
-  },
-  groupCount: {
-    marginLeft: "auto",
-    fontSize: "11px",
-    color: THEME.fgDim,
-    background: THEME.bgDark,
-    padding: "2px 8px",
-    borderRadius: "10px",
-  },
-
-  // Event Items
-  eventItem: {
-    padding: "6px 10px 6px 14px",
-    borderRadius: "6px",
-    background: THEME.bgLight,
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    transition: `all ${TIMING.fast} ease`,
-    minWidth: 0,
-  },
-  eventItemHover: {
-    background: THEME.border,
-  },
-  eventName: {
-    fontFamily: THEME.fontMono,
-    fontWeight: 600,
-    fontSize: "12px",
-    color: THEME.fg,
-    flexShrink: 0,
-    maxWidth: "50%",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-  },
-  eventTarget: {
-    fontFamily: THEME.fontMono,
-    fontSize: "11px",
-    color: THEME.fgDim,
-    flex: 1,
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-  },
-  eventTime: {
-    fontFamily: THEME.fontMono,
-    fontSize: "10px",
-    color: THEME.fgDim,
-    opacity: 0.7,
-    flexShrink: 0,
-  },
-
-  // Badges
-  badgeNative: {
-    background: THEME.accentGreen,
-    color: THEME.bgDark,
-    padding: "2px 8px",
-    borderRadius: "4px",
-    fontSize: "10px",
-    fontWeight: 700,
-    letterSpacing: "0.5px",
-    textTransform: "uppercase",
-  },
-  badgeCustom: {
-    background: THEME.accentBlue,
-    color: THEME.fg,
-    padding: "2px 8px",
-    borderRadius: "4px",
-    fontSize: "10px",
-    fontWeight: 700,
-    letterSpacing: "0.5px",
-    textTransform: "uppercase",
-  },
-
-  // Detail View
-  detailView: {
-    padding: "16px",
-    opacity: 0,
-    transform: "translateY(-12px)",
-    transition: `opacity ${TIMING.normal} ${TIMING.easing}, transform ${TIMING.normal} ${TIMING.easing}`,
-    maxHeight: "540px",
-    overflowY: "auto",
-    scrollbarWidth: "thin",
-    scrollbarColor: `${THEME.border} transparent`,
-  },
-  detailViewVisible: {
-    opacity: 1,
-    transform: "translateY(0)",
-  },
-  detailViewExiting: {
-    opacity: 0,
-    transform: "translateY(-8px)",
-    transition: `opacity ${TIMING.fast} ease, transform ${TIMING.fast} ease`,
-  },
-  detailViewMinimized: {
-    maxHeight: "0px",
-    overflow: "hidden",
-    visibility: "hidden",
-    opacity: 0,
-    padding: 0,
-    margin: 0,
-    border: "none",
-  },
-  detailViewMinimizedShow: {
-    maxHeight: "0px",
-    overflow: "hidden",
-    visibility: "visible",
-    opacity: 1,
-    padding: "0px",
-    margin: "0px",
-  },
-  detailHeader: {
-    marginBottom: "16px",
-  },
-
-  // Event Summary (clickable)
-  eventSummary: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    marginBottom: "16px",
-    padding: "12px",
-    background: THEME.bgLight,
-    borderRadius: "8px",
-    cursor: "pointer",
-    transition: `all ${TIMING.fast} ease`,
-    border: `1px solid ${THEME.border}`,
-    userSelect: "none",
-  },
-  eventSummaryHover: {
-    borderColor: THEME.accentOrange,
-    boxShadow: `0 0 12px ${THEME.accentOrange}33`,
-  },
-  detailEventName: {
-    fontFamily: THEME.fontMono,
-    fontSize: "18px",
-    fontWeight: 700,
-    color: THEME.fg,
-  },
-  highlightHint: {
-    marginLeft: "auto",
-    fontSize: "10px",
-    color: THEME.fgDim,
-    opacity: 0.7,
-  },
-
-  // Metadata
-  eventMeta: {
-    marginBottom: "16px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "8px",
-  },
-  metaRow: {
-    display: "flex",
-    alignItems: "center",
-    fontSize: "12px",
-    gap: "8px",
-  },
-  metaLabel: {
-    color: THEME.fgDim,
-    minWidth: "60px",
-    fontSize: "11px",
-    lineHeight: 1.4,
-  },
-  metaValue: {
-    color: THEME.fgMuted,
-  },
-  metaCode: {
-    fontFamily: THEME.fontMono,
-    fontSize: "11px",
-    color: THEME.accent,
-    background: THEME.bgDark,
-    padding: "3px 8px",
-    borderRadius: "4px",
-    wordBreak: "break-all",
-    border: `1px solid ${THEME.border}`,
-    lineHeight: 1.4,
-    maxHeight: "180px",
-    maxWidth: "300px",
-    overflow: "auto",
-  },
-
-  // Tree Section
-  treeSection: {
-    borderTop: `1px solid ${THEME.border}`,
-    paddingTop: "16px",
-  },
-  treeTitle: {
-    margin: "0 0 12px 0",
-    fontSize: "11px",
-    fontWeight: 600,
-    color: THEME.fgDim,
-    textTransform: "uppercase",
-    letterSpacing: "1px",
-  },
-  domTree: {
-    fontFamily: THEME.fontMono,
-    fontSize: "11px",
-    lineHeight: 1.3,
-    overflowX: "auto",
-    overflowY: "hidden",
-  },
-  treeEmpty: {
-    color: THEME.fgDim,
-    fontStyle: "italic",
-    padding: "8px",
-    fontSize: "12px",
-  },
-  treeNode: {
-    display: "flex",
-    alignItems: "center",
-    whiteSpace: "nowrap",
-  },
-  treeArrow: {
-    color: THEME.borderLight,
-    marginRight: "6px",
-    userSelect: "none",
-  },
-  treeSelector: {
-    color: THEME.fgMuted,
-  },
-  treeSelectorTarget: {
-    color: THEME.accentGreen,
-    fontWeight: 700,
-  },
-  targetBadge: {
-    marginLeft: "10px",
-    background: THEME.accentGreen,
-    color: THEME.bgDark,
-    padding: "2px 6px",
-    borderRadius: "3px",
-    fontSize: "9px",
-    fontWeight: 700,
-    letterSpacing: "0.5px",
-  },
-
-  // Minimized
-  minimizedCount: {
-    position: "absolute",
-    top: "8px",
-    right: "8px",
-    background: THEME.accentOrange,
-    color: THEME.bgDark,
-    padding: "2px 8px",
-    borderRadius: "10px",
-    fontSize: "10px",
-    fontWeight: 700,
-  },
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -566,14 +88,14 @@ function VirtualScroll<T>({
 
   if (!items.length) {
     return (
-      <div style={{ ...styles.treeEmpty, padding: "12px" }}>{emptyMessage}</div>
+      <div style={{ ...treeStyles.treeEmpty, padding: "12px" }}>{emptyMessage}</div>
     );
   }
 
   return (
     <div
       ref={containerRef}
-      style={styles.virtualScrollContainer}
+      style={scrollStyles.virtualScrollContainer}
       className="event-inspector-scroll"
     >
       <div style={{ height: items.length * itemHeight, position: "relative" }}>
@@ -602,7 +124,7 @@ function VirtualScroll<T>({
 
 function DomTree({ path }: { path: Element[] }) {
   if (!path || path.length === 0) {
-    return <div style={styles.treeEmpty}>No path available</div>;
+    return <div style={treeStyles.treeEmpty}>No path available</div>;
   }
 
   const reversedPath = [...path].reverse();
@@ -613,26 +135,26 @@ function DomTree({ path }: { path: Element[] }) {
     const target = i === 0;
 
     return (
-      <div style={{ ...styles.treeNode, paddingLeft: `${i * 8}px` }}>
+      <div style={{ ...treeStyles.treeNode, paddingLeft: `${i * 8}px` }}>
         <span
           style={{
-            ...styles.treeArrow,
+            ...treeStyles.treeArrow,
             display: "inline-flex",
             alignItems: "center",
           }}
         >
           <RightArrowIcon style={{ width: 12, height: 12 }} />
         </span>
-        <span style={target ? styles.treeSelectorTarget : styles.treeSelector}>
+        <span style={target ? treeStyles.treeSelectorTarget : treeStyles.treeSelector}>
           {selector}
         </span>
-        {target && <span style={styles.targetBadge}>TARGET</span>}
+        {target && <span style={treeStyles.targetBadge}>TARGET</span>}
       </div>
     );
   };
 
   return (
-    <div style={styles.domTree}>
+    <div style={treeStyles.domTree}>
       <VirtualScroll
         items={reversedPath}
         itemHeight={ITEM_HEIGHT}
@@ -650,7 +172,7 @@ function DomTree({ path }: { path: Element[] }) {
 
 function ComposedPathTree({ pathSelectors }: { pathSelectors?: string[] }) {
   if (!pathSelectors || pathSelectors.length === 0) {
-    return <div style={styles.treeEmpty}>No path available</div>;
+    return <div style={treeStyles.treeEmpty}>No path available</div>;
   }
 
   const reversedPath = [...pathSelectors].reverse();
@@ -660,26 +182,26 @@ function ComposedPathTree({ pathSelectors }: { pathSelectors?: string[] }) {
     const target = i === 0;
 
     return (
-      <div style={{ ...styles.treeNode, paddingLeft: `${i * 8}px` }}>
+      <div style={{ ...treeStyles.treeNode, paddingLeft: `${i * 8}px` }}>
         <span
           style={{
-            ...styles.treeArrow,
+            ...treeStyles.treeArrow,
             display: "inline-flex",
             alignItems: "center",
           }}
         >
           <RightArrowIcon style={{ width: 12, height: 12 }} />
         </span>
-        <span style={target ? styles.treeSelectorTarget : styles.treeSelector}>
+        <span style={target ? treeStyles.treeSelectorTarget : treeStyles.treeSelector}>
           {selector}
         </span>
-        {target && <span style={styles.targetBadge}>TARGET</span>}
+        {target && <span style={treeStyles.targetBadge}>TARGET</span>}
       </div>
     );
   };
 
   return (
-    <div style={styles.domTree}>
+    <div style={treeStyles.domTree}>
       <VirtualScroll
         items={reversedPath}
         itemHeight={ITEM_HEIGHT}
@@ -725,15 +247,15 @@ function EventDetailView({
   return (
     <div
       style={{
-        ...styles.detailView,
-        ...(visible ? styles.detailViewVisible : {}),
-        ...(isExiting ? styles.detailViewExiting : {}),
+        ...scrollStyles.detailView,
+        ...(visible ? scrollStyles.detailViewVisible : {}),
+        ...(isExiting ? scrollStyles.detailViewExiting : {}),
       }}
     >
       {/* Header */}
-      <div style={styles.detailHeader}>
+      <div style={detailStyles.detailHeader}>
         <button
-          style={styles.backBtn}
+          style={buttonStyles.backBtn}
           onClick={onBack}
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = "translateX(-2px)";
@@ -759,8 +281,8 @@ function EventDetailView({
         {/* Event Summary - Clickable */}
         <div
           style={{
-            ...styles.eventSummary,
-            ...(hovered ? styles.eventSummaryHover : {}),
+            ...detailStyles.eventSummary,
+            ...(hovered ? detailStyles.eventSummaryHover : {}),
           }}
           onClick={() => onTargetClick(event.targetElement)}
           onMouseEnter={() => setHovered(true)}
@@ -769,48 +291,48 @@ function EventDetailView({
           <span
             style={
               event.eventType === "native"
-                ? styles.badgeNative
-                : styles.badgeCustom
+                ? badgeStyles.badgeNative
+                : badgeStyles.badgeCustom
             }
           >
             {event.eventType}
           </span>
-          <span style={styles.detailEventName}>{event.name}</span>
-          <span style={styles.highlightHint}>👆 click to highlight</span>
+          <span style={detailStyles.detailEventName}>{event.name}</span>
+          <span style={detailStyles.highlightHint}>👆 click to highlight</span>
         </div>
 
         {/* Metadata */}
-        <div style={styles.eventMeta}>
-          <div style={styles.metaRow}>
-            <span style={styles.metaLabel}>Target:</span>
-            <code style={styles.metaCode}>{event.target}</code>
+        <div style={detailStyles.eventMeta}>
+          <div style={detailStyles.metaRow}>
+            <span style={detailStyles.metaLabel}>Target:</span>
+            <code style={detailStyles.metaCode}>{event.target}</code>
           </div>
-          <div style={styles.metaRow}>
-            <span style={styles.metaLabel}>Time:</span>
-            <span style={styles.metaValue}>{formatTime(event.timestamp)}</span>
+          <div style={detailStyles.metaRow}>
+            <span style={detailStyles.metaLabel}>Time:</span>
+            <span style={detailStyles.metaValue}>{formatTime(event.timestamp)}</span>
           </div>
           {/* For custom events, always show bubbles */}
           {event.eventType === "custom" && (
-            <div style={styles.metaRow}>
-              <span style={styles.metaLabel}>Bubbles:</span>
-              <span style={styles.metaValue}>
+            <div style={detailStyles.metaRow}>
+              <span style={detailStyles.metaLabel}>Bubbles:</span>
+              <span style={detailStyles.metaValue}>
                 {event.bubbles ? "Yes" : "No"}
               </span>
             </div>
           )}
           {/* For custom events, show composed */}
           {event.eventType === "custom" && (
-            <div style={styles.metaRow}>
-              <span style={styles.metaLabel}>Composed:</span>
-              <span style={styles.metaValue}>
+            <div style={detailStyles.metaRow}>
+              <span style={detailStyles.metaLabel}>Composed:</span>
+              <span style={detailStyles.metaValue}>
                 {event.composed ? "Yes" : "No"}
               </span>
             </div>
           )}
           {event.eventType === "custom" && event.detail !== undefined && (
-            <div style={styles.metaRow}>
-              <span style={styles.metaLabel}>Detail:</span>
-              <code style={styles.metaCode}>
+            <div style={detailStyles.metaRow}>
+              <span style={detailStyles.metaLabel}>Detail:</span>
+              <code style={detailStyles.metaCode}>
                 <pre>{JSON.stringify(event.detail, null, 2)}</pre>
               </code>
             </div>
@@ -818,8 +340,8 @@ function EventDetailView({
         </div>
 
         {/* DOM Tree */}
-        <div style={styles.treeSection}>
-          <h4 style={styles.treeTitle}>Event Path</h4>
+        <div style={treeStyles.treeSection}>
+          <h4 style={treeStyles.treeTitle}>Event Path</h4>
           {event.composedPathSelectors &&
           event.composedPathSelectors.length > 0 ? (
             <ComposedPathTree pathSelectors={event.composedPathSelectors} />
@@ -848,16 +370,16 @@ function EventListItem({
   return (
     <div
       style={{
-        ...styles.eventItem,
-        ...(hovered ? styles.eventItemHover : {}),
+        ...eventStyles.eventItem,
+        ...(hovered ? eventStyles.eventItemHover : {}),
       }}
       onClick={() => onClick(event)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <span style={styles.eventName}>{event.name}</span>
-      <span style={styles.eventTarget}>{event.target}</span>
-      <span style={styles.eventTime}>{formatTime(event.timestamp)}</span>
+      <span style={eventStyles.eventName}>{event.name}</span>
+      <span style={eventStyles.eventTarget}>{event.target}</span>
+      <span style={eventStyles.eventTime}>{formatTime(event.timestamp)}</span>
     </div>
   );
 }
@@ -884,25 +406,25 @@ function EventListView({
   type,
 }: EventListViewProps) {
   return (
-    <div style={styles.group}>
-      <div style={styles.groupHeader} onClick={onToggle}>
+    <div style={groupStyles.group}>
+      <div style={groupStyles.groupHeader} onClick={onToggle}>
         <span
           style={{
-            ...styles.collapseIcon,
+            ...groupStyles.collapseIcon,
             transform: collapsed ? "rotate(0deg)" : "rotate(90deg)",
           }}
         >
           ▶
         </span>
         <span
-          style={type === "native" ? styles.badgeNative : styles.badgeCustom}
+          style={type === "native" ? badgeStyles.badgeNative : badgeStyles.badgeCustom}
         >
           {type === "native" ? "Native" : "Custom"}
         </span>
-        <span style={styles.groupCount}>{events.length}</span>
+        <span style={groupStyles.groupCount}>{events.length}</span>
       </div>
       {!collapsed && events.length > 0 && (
-        <div style={styles.groupContent}>
+        <div style={groupStyles.groupContent}>
           <VirtualScroll
             items={events}
             itemHeight={EVENT_ITEM_HEIGHT}
@@ -1128,28 +650,28 @@ export function Panel(props: PanelProps) {
   return (
     <div
       style={{
-        ...styles.host,
+        ...hostStyles.host,
         left: position.x,
         top: position.y,
-        ...(isExpanded ? styles.hostExpanded : {}),
+        ...(isExpanded ? hostStyles.hostExpanded : {}),
       }}
     >
       <div
         style={{
-          ...styles.panel,
-          ...(isExpanded && !isExiting ? styles.panelExpanded : {}),
-          ...(isExiting ? styles.panelCollapsingResize : {}),
+          ...panelStyles.panel,
+          ...(isExpanded && !isExiting ? panelStyles.panelExpanded : {}),
+          ...(isExiting ? panelStyles.panelCollapsingResize : {}),
         }}
       >
         {/* Header - Draggable */}
         <div
           style={{
-            ...styles.header,
+            ...headerStyles.header,
             cursor: isDragging ? "grabbing" : "grab",
           }}
           onMouseDown={handleMouseDown}
         >
-          <h3 style={styles.title}>
+          <h3 style={headerStyles.title}>
             {isSettings
               ? "⚙ Settings"
               : isExpanded
@@ -1158,21 +680,21 @@ export function Panel(props: PanelProps) {
                   ? "Event Inspector ⚡"
                   : "⚡ Event Inspector"}
           </h3>
-          <div style={styles.actions}>
+          <div style={headerStyles.actions}>
             {!isExpanded && (
-              <button style={styles.btn} onClick={onClear}>
-                <ClearIcon style={styles.icon} />
+              <button style={buttonStyles.btn} onClick={onClear}>
+                <ClearIcon style={iconStyles.icon} />
               </button>
             )}
             <button
-              style={paused ? styles.btnOff : styles.btnOn}
+              style={buttonStyles.btnToggle(!paused)}
               onClick={handleToggleCapture}
             >
               {paused ? "Off" : "On"}
             </button>
             {isExpanded && (
               <button
-                style={styles.minimizeBtn}
+                style={buttonStyles.minimizeBtn}
                 onClick={handleDetailMinimize}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = "scale(1.1)";
@@ -1187,16 +709,16 @@ export function Panel(props: PanelProps) {
                 title={minimized ? "Expand" : "Minimize"}
               >
                 {minimized ? (
-                  <ExpandIcon style={styles.iconSmall} />
+                  <ExpandIcon style={iconStyles.iconSmall} />
                 ) : (
-                  <ContractIcon style={styles.iconSmall} />
+                  <ContractIcon style={iconStyles.iconSmall} />
                 )}
               </button>
             )}
             {/* Botón minimize - visible cuando NO está expandido */}
             {!isExpanded && (
               <button
-                style={styles.minimizeBtn}
+                style={buttonStyles.minimizeBtn}
                 onClick={handleMinimize}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = "scale(1.1)";
@@ -1211,16 +733,16 @@ export function Panel(props: PanelProps) {
                 title={minimized ? "Expand" : "Minimize"}
               >
                 {minimized ? (
-                  <ExpandIcon style={styles.iconSmall} />
+                  <ExpandIcon style={iconStyles.iconSmall} />
                 ) : (
-                  <ContractIcon style={styles.iconSmall} />
+                  <ContractIcon style={iconStyles.iconSmall} />
                 )}
               </button>
             )}
             {/* Settings Button - solo cuando NO está en settings */}
             {!isExpanded && !isSettings && (
               <button
-                style={styles.minimizeBtn}
+                style={buttonStyles.minimizeBtn}
                 onClick={handleOpenSettings}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = "scale(1.1)";
@@ -1234,11 +756,11 @@ export function Panel(props: PanelProps) {
                 }}
                 title="Settings"
               >
-                <GearIcon style={styles.iconSmall} />
+                <GearIcon style={iconStyles.iconSmall} />
               </button>
             )}
-            <button style={styles.btnClose} onClick={handleClose}>
-              <ExitIcon style={styles.icon} />
+            <button style={buttonStyles.btnClose} onClick={handleClose}>
+              <ExitIcon style={iconStyles.icon} />
             </button>
           </div>
         </div>
@@ -1253,7 +775,7 @@ export function Panel(props: PanelProps) {
           />
         ) : !isExpanded ? (
           !minimized && (
-            <div style={styles.eventList}>
+            <div style={scrollStyles.eventList}>
               <EventListView
                 events={nativeEvents}
                 collapsed={nativeCollapsed}
