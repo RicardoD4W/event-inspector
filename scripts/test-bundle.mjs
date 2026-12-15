@@ -155,8 +155,21 @@ async function run() {
     (node) => node.textContent === "Custom",
   );
   check("custom group badge exists", !!customBadge);
+  const groupToggle = container.querySelector('button[aria-controls="collapsible-group-custom"]');
+  check("event group exposes an accessible disclosure button", !!groupToggle);
+  check(
+    "collapsed group is marked as collapsed",
+    groupToggle?.getAttribute("aria-expanded") === "false",
+    groupToggle?.getAttribute("aria-expanded"),
+  );
   customBadge?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await wait(120);
+  check(
+    "expanding the group updates aria-expanded",
+    container
+      .querySelector('button[aria-controls="collapsible-group-custom"]')
+      ?.getAttribute("aria-expanded") === "true",
+  );
   check(
     "custom event name is rendered in the group",
     /lab-quiet-composed/.test(container.innerHTML),
@@ -201,6 +214,35 @@ async function run() {
     (button) => button.title === "Minimize",
   );
   check("settings view keeps the minimize button", !!minimizeInSettings);
+
+  const categoryToggle = container.querySelector(
+    'button[aria-controls="collapsible-category-document_events"]',
+  );
+  check("settings category exposes an accessible disclosure button", !!categoryToggle);
+  check(
+    "settings category starts collapsed",
+    categoryToggle?.getAttribute("aria-expanded") === "false",
+    categoryToggle?.getAttribute("aria-expanded"),
+  );
+  const categoryCheckbox = container.querySelector(
+    'input[type="checkbox"]',
+  );
+  categoryCheckbox?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(120);
+  check(
+    "checking a category does not expand it",
+    container
+      .querySelector('button[aria-controls="collapsible-category-document_events"]')
+      ?.getAttribute("aria-expanded") === "false",
+  );
+  categoryToggle?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(120);
+  check(
+    "the disclosure button expands the category",
+    container
+      .querySelector('button[aria-controls="collapsible-category-document_events"]')
+      ?.getAttribute("aria-expanded") === "true",
+  );
 
   const homeButton = Array.from(container.querySelectorAll("button")).find(
     (button) => button.title === "Back to events",

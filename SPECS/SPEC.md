@@ -211,3 +211,22 @@ All styles as inline React.CSSProperties with THEME constants.
 - Every action button exposes a `title` for accessibility and tooltips.
 - Titles of the panel sections never contain emojis and never change when the
   view is collapsed.
+
+---
+
+## Collapsible rows
+
+Both the event list groups (Native / Custom) and the settings categories use
+the same shared component: `src/presentation/ui/shared/CollapsibleRow.tsx`.
+
+| Element | Contract |
+|---------|----------|
+| Header | whole row toggles the section |
+| Chevron | real `<button>` with `aria-expanded` + `aria-controls`, shared SVG icon that rotates |
+| Content | mounted only when expanded, hidden with `display: none` otherwise |
+| Nested inputs | a checkbox inside the header stops propagation so it selects without expanding |
+
+- The chevron is a single shared SVG (`src/icons/chevron.icon.tsx`), never a
+  text glyph.
+- The component is presentation only: the expanded state and the toggle callback
+  are owned by the caller.

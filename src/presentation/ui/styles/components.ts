@@ -297,11 +297,6 @@ export const groupStyles = {
     transition: `all ${TIMING.fast} ease`,
     gap: "8px",
   },
-  collapseIcon: {
-    fontSize: "10px",
-    color: THEME.fgDim,
-    transition: `transform ${TIMING.fast} ease`,
-  },
   groupCount: {
     marginLeft: "auto",
     fontSize: "11px",
@@ -335,6 +330,30 @@ export const actionStyles = {
     hoverShadow: `0 2px 8px ${THEME.shadow}`,
     hoverFilter: "brightness(1.08)",
     activeFilter: "brightness(0.92)",
+  },
+};
+
+// Collapsible disclosure row (shared by the event list groups and the settings categories)
+export const collapsibleStyles = {
+  header: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+  },
+  chevronButton: {
+    display: "flex",
+    alignItems: "center",
+    background: "none",
+    border: "none",
+    padding: 0,
+    margin: 0,
+    color: THEME.fgDim,
+    cursor: "pointer",
+  },
+  content: {
+    paddingTop: "8px",
+    paddingLeft: "2%",
+    paddingRight: "2%",
   },
 };
 

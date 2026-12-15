@@ -14,26 +14,10 @@ import { EVENT_CATEGORIES } from "../../infrastructure/event-capture/EventCatego
 import type { EventCategoryDefinition } from "../../infrastructure/event-capture/EventCategories";
 import { saveCategories } from "../../infrastructure/store/ConfigStore";
 import { BackButton } from "./shared/BackButton";
+import { CollapsibleRow } from "./shared/CollapsibleRow";
 import { useViewTransition } from "./hooks/useViewTransition";
 import { viewStyles } from "./styles/components";
 import { THEME, TIMING } from "./theme";
-
-// Chevron icons
-function ChevronRightIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={THEME.fgDim} strokeWidth="2">
-      <path strokeLinecap="round" strokeLinejoin="round" d="m9 18 6-6-6-6" />
-    </svg>
-  );
-}
-
-function ChevronDownIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={THEME.fgDim} strokeWidth="2">
-      <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
 
 interface SettingsPanelProps {
   enabledCategories: EventCategory[];
@@ -68,107 +52,101 @@ function CategoryRow({
   const countLabel = `${selectedCount}/${totalEvents}`;
 
   return (
-    <div style={{ marginBottom: "2px" }}>
-      {/* Main row - always visible */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          padding: "8px 10px",
-          borderRadius: "4px",
-          cursor: "pointer",
-          background: isFullSelected ? THEME.bgLight : isPartialSelected ? THEME.bgDark : "transparent",
-          transition: `background ${TIMING.fast} ease`,
-        }}
-        onMouseEnter={(e) => {
-          if (!isFullSelected && !isPartialSelected) {
-            e.currentTarget.style.background = THEME.bgDark;
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!isFullSelected && !isPartialSelected) {
-            e.currentTarget.style.background = "transparent";
-          }
-        }}
-      >
-        {/* Chevron */}
-        <div
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsExpanded(!isExpanded);
-          }}
-          style={{ cursor: "pointer", display: "flex", alignItems: "center" }}
-        >
-          {isExpanded ? <ChevronDownIcon /> : <ChevronRightIcon />}
-        </div>
+    <CollapsibleRow
+      id={`category-${category.id}`}
+      expanded={isExpanded}
+      onToggle={() => setIsExpanded(!isExpanded)}
+      rowStyle={{ marginBottom: "2px" }}
+      headerStyle={{
+        padding: "8px 10px",
+        borderRadius: "4px",
+        cursor: "pointer",
+        background: isFullSelected
+          ? THEME.bgLight
+          : isPartialSelected
+            ? THEME.bgDark
+            : "transparent",
+        transition: `background ${TIMING.fast} ease`,
+      }}
+      onHeaderMouseEnter={(e) => {
+        if (!isFullSelected && !isPartialSelected) {
+          e.currentTarget.style.background = THEME.bgDark;
+        }
+      }}
+      onHeaderMouseLeave={(e) => {
+        if (!isFullSelected && !isPartialSelected) {
+          e.currentTarget.style.background = "transparent";
+        }
+      }}
+      header={
+        <>
+          {/* Category checkbox - indeterminate support */}
+          <input
+            type="checkbox"
+            checked={isFullSelected}
+            ref={(el) => {
+              if (el) el.indeterminate = isPartialSelected;
+            }}
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => onToggleCategory(category.id, e.target.checked)}
+            style={{
+              width: "16px",
+              height: "16px",
+              accentColor: THEME.accentGreen,
+              cursor: "pointer",
+            }}
+          />
 
-        {/* Category checkbox - indeterminate support */}
-        <input
-          type="checkbox"
-          checked={isFullSelected}
-          ref={(el) => {
-            if (el) el.indeterminate = isPartialSelected;
-          }}
-          onChange={(e) => onToggleCategory(category.id, e.target.checked)}
-          style={{
-            width: "16px",
-            height: "16px",
-            accentColor: THEME.accentGreen,
-            cursor: "pointer",
-          }}
-        />
+          {/* Category label */}
+          <span
+            style={{
+              flex: 1,
+              color: isFullSelected || isPartialSelected ? THEME.fg : THEME.fgDim,
+              fontSize: "12px",
+              fontWeight: isFullSelected ? 600 : 400,
+            }}
+          >
+            {category.label}
+          </span>
 
-        {/* Category label */}
-        <span
-          style={{
-            flex: 1,
-            color: isFullSelected || isPartialSelected ? THEME.fg : THEME.fgDim,
-            fontSize: "12px",
-            fontWeight: isFullSelected ? 600 : 400,
-          }}
-          onClick={() => setIsExpanded(!isExpanded)}
-        >
-          {category.label}
-        </span>
-
-        {/* Counter X/Y */}
-        <span
-          style={{
-            fontSize: "11px",
-            fontFamily: THEME.fontMono,
-            color: isFullSelected ? THEME.accentGreen : isPartialSelected ? THEME.accentOrange : THEME.fgDim,
-            fontWeight: isFullSelected ? 600 : 400,
-          }}
-        >
-          {countLabel}
-        </span>
-      </div>
-
-      {/* Individual events - shown when expanded */}
-      {isExpanded && (
-        <div
-          style={{
-            paddingLeft: "36px",
-            paddingTop: "4px",
-            paddingBottom: "8px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "4px",
-          }}
-        >
-          {category.events.map((eventName) => {
-            const isSelected = selectedEvents.has(eventName);
-            return (
-              <label
-                key={eventName}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  padding: "4px 8px",
-                  borderRadius: "4px",
-                  cursor: "pointer",
+          {/* Counter X/Y */}
+          <span
+            style={{
+              fontSize: "11px",
+              fontFamily: THEME.fontMono,
+              color: isFullSelected
+                ? THEME.accentGreen
+                : isPartialSelected
+                  ? THEME.accentOrange
+                  : THEME.fgDim,
+              fontWeight: isFullSelected ? 600 : 400,
+            }}
+          >
+            {countLabel}
+          </span>
+        </>
+      }
+      contentStyle={{
+        paddingLeft: "36px",
+        paddingTop: "4px",
+        paddingBottom: "8px",
+        display: "flex",
+        flexDirection: "column",
+        gap: "4px",
+      }}
+    >
+      {category.events.map((eventName) => {
+        const isSelected = selectedEvents.has(eventName);
+        return (
+          <label
+            key={eventName}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "4px 8px",
+              borderRadius: "4px",
+              cursor: "pointer",
                   transition: `background ${TIMING.fast} ease`,
                 }}
                 onMouseEnter={(e) => {
@@ -201,9 +179,7 @@ function CategoryRow({
               </label>
             );
           })}
-        </div>
-      )}
-    </div>
+    </CollapsibleRow>
   );
 }
 
