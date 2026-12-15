@@ -223,6 +223,92 @@ async function run() {
     headerTitle() === "Event Inspector ⚡",
     headerTitle(),
   );
+  check(
+    "minimized list hides the event list",
+    !container.querySelector("div")?.textContent?.includes("Native"),
+  );
+  minimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(150);
+  check(
+    "expanding restores the list view",
+    headerTitle() === "⚡ Event Inspector",
+    headerTitle(),
+  );
+
+  // Minimize in the settings view: collapses the settings content too
+  const gearForSettings = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.title === "Settings",
+  );
+  gearForSettings?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(150);
+  const settingsMinimize = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.title === "Minimize",
+  );
+  check("settings view exposes the minimize button", !!settingsMinimize);
+  settingsMinimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(150);
+  check(
+    "minimize in settings shows the collapsed title",
+    headerTitle() === "⚙ Settings ⚡",
+    headerTitle(),
+  );
+  check(
+    "minimized settings hides the settings content",
+    !/EVENT CATEGORIES/.test(container.textContent),
+  );
+  settingsMinimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(150);
+  check(
+    "expanding restores the settings view",
+    headerTitle() === "⚙ Settings",
+    headerTitle(),
+  );
+
+  // Minimize in the detail view
+  const backToList = Array.from(container.querySelectorAll("button")).find((button) =>
+    button.textContent.includes("Back"),
+  );
+  backToList?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(150);
+  check(
+    "back to the list before the detail check",
+    headerTitle() === "⚡ Event Inspector",
+    headerTitle(),
+  );
+
+  const customGroupBadge = Array.from(container.querySelectorAll("span")).find(
+    (node) => node.textContent === "Custom",
+  );
+  let detailRow = Array.from(container.querySelectorAll("span")).find(
+    (node) => node.textContent === "lab-quiet-composed",
+  );
+  if (!detailRow) {
+    customGroupBadge?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    await wait(150);
+    detailRow = Array.from(container.querySelectorAll("span")).find(
+      (node) => node.textContent === "lab-quiet-composed",
+    );
+  }
+  check("detail row is available", !!detailRow);
+  detailRow?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(200);
+  check("detail view opens again", headerTitle() === "Event Detail 🔍", headerTitle());
+
+  const detailMinimize = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.title === "Minimize",
+  );
+  check("detail view exposes the minimize button", !!detailMinimize);
+  detailMinimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(150);
+  check(
+    "minimize in detail shows the collapsed title",
+    headerTitle() === "Event Detail 🔍 ⚡",
+    headerTitle(),
+  );
+  check(
+    "minimized detail hides the detail content",
+    !/Event Path/.test(container.textContent),
+  );
 
   dom.window.close();
 

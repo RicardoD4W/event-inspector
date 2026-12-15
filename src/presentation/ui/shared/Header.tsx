@@ -22,8 +22,8 @@ export interface HeaderProps {
 }
 
 function getTitle(view: View, minimized: boolean): string {
-  if (view === "detail") return "Event Detail 🔍";
-  if (view === "settings") return "⚙ Settings";
+  if (view === "detail") return minimized ? "Event Detail 🔍 ⚡" : "Event Detail 🔍";
+  if (view === "settings") return minimized ? "⚙ Settings ⚡" : "⚙ Settings";
   return minimized ? "Event Inspector ⚡" : "⚡ Event Inspector";
 }
 

@@ -8,7 +8,7 @@ import {
   treeStyles,
 } from "../../styles/components";
 import { formatTime } from "../../shared/formatTime";
-import { THEME, TIMING } from "../../theme";
+import { THEME } from "../../theme";
 import { ComposedPathTree, DomTree } from "./EventPath";
 
 export interface EventDetailProps {
@@ -16,7 +16,6 @@ export interface EventDetailProps {
   onBack: () => void;
   onTargetClick: (element: Element) => void;
   isExiting?: boolean;
-  isMinimized?: boolean;
 }
 
 export function EventDetail({
@@ -24,7 +23,6 @@ export function EventDetail({
   onBack,
   onTargetClick,
   isExiting,
-  isMinimized = false,
 }: EventDetailProps) {
   const [visible, setVisible] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -63,13 +61,7 @@ export function EventDetail({
         </button>
       </div>
 
-      <div
-        style={{
-          overflow: isMinimized ? "hidden" : "auto",
-          maxHeight: isMinimized ? "0px" : "none",
-          transition: `max-height ${TIMING.normal} ${TIMING.easing}`,
-        }}
-      >
+      <div>
         <div
           style={{
             ...detailStyles.eventSummary,

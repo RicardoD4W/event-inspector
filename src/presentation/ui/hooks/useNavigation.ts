@@ -17,15 +17,18 @@ export function useNavigation(initialView: View = "list") {
   const openDetail = useCallback((event: EventRecord) => {
     setSelectedEvent(event);
     setView("detail");
+    setMinimized(false);
   }, []);
 
   const openSettings = useCallback(() => {
     setView("settings");
+    setMinimized(false);
   }, []);
 
   const goBack = useCallback(() => {
     setView("list");
     setSelectedEvent(null);
+    setMinimized(false);
   }, []);
 
   const toggleMinimize = useCallback(() => {

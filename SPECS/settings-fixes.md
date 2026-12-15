@@ -34,6 +34,16 @@
 
 ## Acceptance Criteria
 
-- [ ] Title shows "Event Inspector ⚡" when minimized
-- [ ] BackButton in Settings fits content only, not full width
-- [ ] Settings has minimize button in header
+- [x] Title shows "Event Inspector ⚡" when minimized
+- [x] BackButton in Settings fits content only, not full width
+- [x] Settings has minimize button in header
+
+## Estado (verificado)
+
+- El boton de minimizar/contraer de la cabecera contrae **la vista actual** en las
+  tres vistas (lista, detalle y settings): queda solo la cabecera y el titulo lo
+  refleja (`Event Inspector ⚡`, `Event Detail 🔍 ⚡`, `⚙ Settings ⚡`).
+- Al cambiar de vista (abrir settings, abrir un evento, volver a la lista) el
+  estado de collapse se reinicia: la vista nueva se muestra desplegada.
+- Cobertura automatica: `pnpm test` (39 checks en jsdom) verifica el colapso y
+  la expansion en las tres vistas.

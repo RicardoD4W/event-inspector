@@ -215,16 +215,16 @@ export function Panel(props: PanelProps) {
           GearIcon={GearIcon}
         />
 
-        {/* Content */}
-        {isSettings ? (
-          <SettingsPanel
-            enabledCategories={enabledCategories}
-            highlightColor={highlightColor}
-            onSaveHighlightColor={handleSaveHighlightColor}
-            onBack={goBack}
-          />
-        ) : !isDetail ? (
-          !minimized && (
+        {/* Content — el botón de la cabecera contrae la vista completa en las tres vistas */}
+        {!minimized &&
+          (isSettings ? (
+            <SettingsPanel
+              enabledCategories={enabledCategories}
+              highlightColor={highlightColor}
+              onSaveHighlightColor={handleSaveHighlightColor}
+              onBack={goBack}
+            />
+          ) : !isDetail ? (
             <EventList
               nativeEvents={nativeEvents}
               customEvents={customEvents}
@@ -234,16 +234,14 @@ export function Panel(props: PanelProps) {
               onToggleCustom={() => setCustomCollapsed(!customCollapsed)}
               onEventClick={handleEventClick}
             />
-          )
-        ) : selectedEvent ? (
-          <EventDetail
-            event={selectedEvent}
-            onBack={handleBack}
-            onTargetClick={highlightTarget}
-            isExiting={isExiting}
-            isMinimized={minimized}
-          />
-        ) : null}
+          ) : selectedEvent ? (
+            <EventDetail
+              event={selectedEvent}
+              onBack={handleBack}
+              onTargetClick={highlightTarget}
+              isExiting={isExiting}
+            />
+          ) : null)}
       </div>
     </div>
   );
