@@ -95,3 +95,28 @@ Chrome extensions NO comparten JavaScript context con la página.
 - Panel no carga si no hacés click en el icono (excepto hooks)
 - Custom events de la página necesitan page-hook.js inyectado
 - document.head no existe en document_start → usar document.documentElement
+---
+
+## Refactor Clean Architecture (UI)
+
+Fecha: 2026-04-24
+
+Estado: VERIFICADO
+
+| Comprobacion | Resultado |
+|---|---|
+| `pnpm build` (tsc + scripts/build.mjs) limpio | PASS |
+| Banco funcional del bundle compilado (`scripts/verify/harness.html`) | PASS |
+| Montaje del panel React | PASS |
+| Captura de evento nativo | PASS |
+| Captura de evento custom (hook de dispatchEvent) | PASS |
+| Captura por canal postMessage de `page-hook` | PASS |
+| Navegacion lista -> detalle -> lista | PASS |
+| Navegacion lista -> Settings -> lista | PASS |
+| Boton minimize en Settings (settings-fixes R3) | PASS |
+| Titulo completo al minimizar (settings-fixes R1) | PASS |
+| Errores de runtime en el banco | 0 |
+
+El tramo propio de la extension en Chrome (click en el icono ->
+`chrome.scripting.executeScript` con `world: "MAIN"`) sigue siendo verificacion
+manual: `chrome://extensions` -> Load unpacked -> `dist/`.
