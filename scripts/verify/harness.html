@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Event Inspector bundle harness</title>
+  </head>
+  <body style="font-family: system-ui; padding: 16px">
+    <h1>Event Inspector bundle harness</h1>
+    <button id="target">Target button</button>
+    <pre id="out">running...</pre>
+
+    <script>
+      window.__results = { steps: [], errors: [] };
+      window.addEventListener("error", (e) => window.__results.errors.push(String(e.message)));
+
+      const store = {};
+      window.chrome = {
+        runtime: {
+          onMessage: { addListener: (fn) => (window.__results.listener = fn) },
+        },
+        storage: {
+          local: {
+            get: (key, cb) => cb(store),
+            set: (obj, cb) => {
+              Object.assign(store, obj);
+              if (cb) cb();
+            },
+          },
+        },
+      };
+    </script>
+    <script src="/dist/content-script.js"></script>
+    <script>
+      (async () => {
+        const R = window.__results;
+        const step = (name, value) => R.steps.push({ name, value });
+
+        try {
+          await new Promise((r) => setTimeout(r, 100));
+          step("bundleLoaded", typeof R.listener === "function");
+
+          if (typeof R.listener !== "function") {
+            step("fatal", "no runtime listener registered");
+          } else {
+            R.listener({ action: "toggle" }, {}, () => {});
+            await new Promise((r) => setTimeout(r, 300));
+
+            const container = document.getElementById("event-inspector-container");
+            step("panelContainerMounted", !!container);
+            step("panelHasReactRoot", !!(container && container.firstChild));
+
+            document
+              .getElementById("target")
+              .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            await new Promise((r) => setTimeout(r, 200));
+            const afterClick = container ? container.textContent : "";
+            step("nativeCaptured", /Native\s*1/.test(afterClick));
+
+            document.body.dispatchEvent(
+              new CustomEvent("test-event", { bubbles: true, detail: { a: 1 } }),
+            );
+            await new Promise((r) => setTimeout(r, 200));
+            const afterCustom = container ? container.textContent : "";
+            step("customCaptured", /Custom\s*[1-9]/.test(afterCustom));
+
+            window.postMessage(
+              {
+                type: "__EVENT_INSPECTOR_CUSTOM_EVENT__",
+                eventType: "page-hook-event",
+                targetPath: ["body"],
+                pathFull: ["body"],
+                detail: { b: 2 },
+                bubbles: true,
+                composed: false,
+              },
+              "*",
+            );
+            await new Promise((r) => setTimeout(r, 200));
+            const customBadge = container
+              ? Array.from(container.querySelectorAll("span")).find(
+                  (n) => n.textContent === "Custom",
+                )
+              : null;
+            if (customBadge) customBadge.click();
+            await new Promise((r) => setTimeout(r, 200));
+            const afterHook = container ? container.innerHTML : "";
+            step("pageHookChannelWorks", /page-hook-event/i.test(afterHook));
+            step("customEventNameRendered", /test-event/i.test(afterHook));
+
+            const groups = Array.from(
+              container ? container.querySelectorAll("h3, span") : [],
+            )
+              .map((n) => n.textContent)
+              .filter(Boolean);
+            R.panelTextSample = (container ? container.textContent : "").slice(0, 400);
+            R.groups = groups.slice(0, 12);
+          }
+        } catch (err) {
+          R.errors.push(String((err && err.stack) || err));
+        }
+
+        document.getElementById("out").textContent = JSON.stringify(R, null, 2);
+        document.title = "DONE";
+      })();
+    </script>
+  </body>
+</html>
