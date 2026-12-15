@@ -1,4 +1,10 @@
-export function GearIcon() {
+import type { CSSProperties } from "react";
+
+interface IconProps {
+  style?: CSSProperties;
+}
+
+export function GearIcon({ style }: IconProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -6,7 +12,7 @@ export function GearIcon() {
       viewBox="0 0 24 24"
       strokeWidth={1.5}
       stroke="currentColor"
-      className="size-6"
+      style={style}
     >
       <path
         strokeLinecap="round"

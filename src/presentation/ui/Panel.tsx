@@ -13,6 +13,14 @@ import { ExitIcon } from "../../icons/exit.icon";
 import { ExpandIcon } from "../../icons/expand.icon";
 import { ContractIcon } from "../../icons/contract.icon";
 import { RightArrowIcon } from "../../icons/right-arrow.icon";
+import { GearIcon } from "../../icons/gear.icon";
+import { SettingsPanel } from "./SettingsPanel";
+import {
+  loadConfig,
+  saveHighlightColor,
+  savePanelPosition,
+} from "../../infrastructure/store/ConfigStore";
+import type { EventCategory } from "../../domain/entities/AppConfig";
 
 export interface PanelProps {
   events: EventRecord[];
@@ -928,6 +936,14 @@ export function Panel(props: PanelProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
 
+  // Settings view
+  const [isSettings, setIsSettings] = useState(false);
+  const [configLoaded, setConfigLoaded] = useState(false);
+  const [enabledCategories, setEnabledCategories] = useState<EventCategory[]>(
+    [],
+  );
+  const [highlightColor, setHighlightColor] = useState("#D08770");
+
   // Dragging state
   const [position, setPosition] = useState({
     x: window.innerWidth - 420 - 30,
@@ -992,9 +1008,11 @@ export function Panel(props: PanelProps) {
     setMinimized((prev) => !prev);
   }, []);
 
-  const handleClose = useCallback(() => {
+  const handleClose = useCallback(async () => {
+    // Save position before closing
+    await savePanelPosition(position);
     window.dispatchEvent(new CustomEvent("event-inspector-close"));
-  }, []);
+  }, [position]);
 
   const handleToggleCapture = useCallback(() => {
     onPauseToggle();
@@ -1018,6 +1036,34 @@ export function Panel(props: PanelProps) {
   const handleDetailMinimize = useCallback(() => {
     setMinimized((prev) => !prev);
   }, []);
+
+  // Settings handlers
+  const handleOpenSettings = useCallback(() => {
+    setIsSettings(true);
+  }, []);
+
+  const handleBackFromSettings = useCallback(() => {
+    setIsSettings(false);
+  }, []);
+
+  const handleSaveHighlightColor = useCallback(async (color: string) => {
+    setHighlightColor(color);
+    await saveHighlightColor(color);
+  }, []);
+
+  // Load config on mount
+  useEffect(() => {
+    if (configLoaded) return;
+
+    loadConfig().then((config) => {
+      setEnabledCategories(config.enabledCategories);
+      setHighlightColor(config.highlightColor);
+      if (config.panelPosition) {
+        setPosition(config.panelPosition);
+      }
+      setConfigLoaded(true);
+    });
+  }, [configLoaded]);
 
   const handleTargetClick = useCallback((element: Element) => {
     if (!element || !element.isConnected) return;
@@ -1104,7 +1150,13 @@ export function Panel(props: PanelProps) {
           onMouseDown={handleMouseDown}
         >
           <h3 style={styles.title}>
-            {isExpanded ? "Event Detail" : "⚡ Event Inspector"}
+            {isSettings
+              ? "⚙ Settings"
+              : isExpanded
+                ? "Event Detail 🔍"
+                : minimized
+                  ? "Event Inspector ⚡"
+                  : "⚡ Event Inspector"}
           </h3>
           <div style={styles.actions}>
             {!isExpanded && (
@@ -1141,7 +1193,7 @@ export function Panel(props: PanelProps) {
                 )}
               </button>
             )}
-            {/* Botón minimize - siempre visible cuando no está expandido */}
+            {/* Botón minimize - visible cuando NO está expandido */}
             {!isExpanded && (
               <button
                 style={styles.minimizeBtn}
@@ -1165,6 +1217,26 @@ export function Panel(props: PanelProps) {
                 )}
               </button>
             )}
+            {/* Settings Button - solo cuando NO está en settings */}
+            {!isExpanded && !isSettings && (
+              <button
+                style={styles.minimizeBtn}
+                onClick={handleOpenSettings}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = "scale(1.1)";
+                  e.currentTarget.style.boxShadow = `0 2px 8px ${THEME.shadow}`;
+                  e.currentTarget.style.background = THEME.border;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "scale(1)";
+                  e.currentTarget.style.boxShadow = "none";
+                  e.currentTarget.style.background = THEME.bgLight;
+                }}
+                title="Settings"
+              >
+                <GearIcon style={styles.iconSmall} />
+              </button>
+            )}
             <button style={styles.btnClose} onClick={handleClose}>
               <ExitIcon style={styles.icon} />
             </button>
@@ -1172,7 +1244,14 @@ export function Panel(props: PanelProps) {
         </div>
 
         {/* Content */}
-        {!isExpanded ? (
+        {isSettings ? (
+          <SettingsPanel
+            enabledCategories={enabledCategories}
+            highlightColor={highlightColor}
+            onSaveHighlightColor={handleSaveHighlightColor}
+            onBack={handleBackFromSettings}
+          />
+        ) : !isExpanded ? (
           !minimized && (
             <div style={styles.eventList}>
               <EventListView
