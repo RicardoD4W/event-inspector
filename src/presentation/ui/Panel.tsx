@@ -12,6 +12,7 @@ import { ExitIcon } from "../../icons/exit.icon";
 import { ExpandIcon } from "../../icons/expand.icon";
 import { ContractIcon } from "../../icons/contract.icon";
 import { GearIcon } from "../../icons/gear.icon";
+import { HomeIcon } from "../../icons/home.icon";
 import { SettingsPanel } from "./SettingsPanel";
 import { EventList } from "./pages/EventList/EventList";
 import { EventDetail } from "./pages/EventDetail/EventDetail";
@@ -207,12 +208,14 @@ export function Panel(props: PanelProps) {
           onTogglePause={handleToggleCapture}
           onToggleMinimize={toggleMinimize}
           onOpenSettings={openSettings}
+          onGoHome={goBack}
           onClose={handleClose}
           ClearIcon={ClearIcon}
           ExitIcon={ExitIcon}
           ExpandIcon={ExpandIcon}
           ContractIcon={ContractIcon}
           GearIcon={GearIcon}
+          HomeIcon={HomeIcon}
         />
 
         {/* Content — el botón de la cabecera contrae la vista completa en las tres vistas */}

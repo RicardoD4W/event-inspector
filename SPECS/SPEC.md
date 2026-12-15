@@ -192,3 +192,22 @@ All styles as inline React.CSSProperties with THEME constants.
 | Hover `-` button | Scale + shadow animation |
 | Long event list | Virtual scroll activates |
 | Long composedPath | Virtual scroll in tree |
+
+---
+
+## Header action buttons
+
+| Button | Feedback | Notes |
+|--------|----------|-------|
+| Clear events | hover + active | title `Clear events` |
+| Pause toggle (On/Off) | hover + active | |
+| Minimize / Expand | hover + active | icon swaps, title follows the state |
+| Settings (gear) | hover + active | only in the list view |
+| Dashboard (home) | hover + active | only in the settings view, returns to the event list |
+| Close | hover + active | destructive variant, own scale range |
+
+- Hover: slight scale up + brightness + shadow.
+- Active (pressed): scale down + darker brightness, no shadow.
+- Every action button exposes a `title` for accessibility and tooltips.
+- Titles of the panel sections never contain emojis and never change when the
+  view is collapsed.

@@ -1,6 +1,6 @@
+import { useState } from "react";
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
-import { buttonStyles, headerStyles, iconStyles } from "../styles/components";
-import { THEME } from "../theme";
+import { actionStyles, buttonStyles, headerStyles, iconStyles } from "../styles/components";
 import type { View } from "../hooks/useNavigation";
 
 export interface HeaderProps {
@@ -13,18 +13,76 @@ export interface HeaderProps {
   onTogglePause: () => void;
   onToggleMinimize: () => void;
   onOpenSettings: () => void;
+  onGoHome: () => void;
   onClose: () => void;
   ClearIcon: React.ComponentType<{ style?: CSSProperties }>;
   ExitIcon: React.ComponentType<{ style?: CSSProperties }>;
   ExpandIcon: React.ComponentType<{ style?: CSSProperties }>;
   ContractIcon: React.ComponentType<{ style?: CSSProperties }>;
   GearIcon: React.ComponentType<{ style?: CSSProperties }>;
+  HomeIcon: React.ComponentType<{ style?: CSSProperties }>;
 }
 
 function getTitle(view: View): string {
   if (view === "detail") return "Event Detail";
   if (view === "settings") return "Settings";
   return "Event Inspector";
+}
+
+type FeedbackVariant = "icon" | "close" | "toggle";
+
+interface ActionButtonProps {
+  style: CSSProperties;
+  variant: FeedbackVariant;
+  icon?: ReactNode;
+  label?: string;
+  title?: string;
+  onClick: () => void;
+}
+
+function ActionButton({
+  style,
+  variant,
+  icon,
+  label,
+  title,
+  onClick,
+}: ActionButtonProps) {
+  const [hovered, setHovered] = useState(false);
+  const [pressed, setPressed] = useState(false);
+
+  const tokens = actionStyles[variant];
+  const feedback: CSSProperties = pressed
+    ? {
+        transform: tokens.activeTransform,
+        filter: tokens.activeFilter,
+        boxShadow: "none",
+      }
+    : hovered
+      ? {
+          transform: tokens.hoverTransform,
+          filter: tokens.hoverFilter,
+          boxShadow: tokens.hoverShadow,
+        }
+      : { transform: "scale(1)", filter: "none", boxShadow: "none" };
+
+  return (
+    <button
+      style={{ ...style, ...feedback, transition: actionStyles.transition }}
+      onClick={onClick}
+      title={title}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => {
+        setHovered(false);
+        setPressed(false);
+      }}
+      onMouseDown={() => setPressed(true)}
+      onMouseUp={() => setPressed(false)}
+    >
+      {icon}
+      {label}
+    </button>
+  );
 }
 
 export function Header({
@@ -37,15 +95,18 @@ export function Header({
   onTogglePause,
   onToggleMinimize,
   onOpenSettings,
+  onGoHome,
   onClose,
   ClearIcon,
   ExitIcon,
   ExpandIcon,
   ContractIcon,
   GearIcon,
+  HomeIcon,
 }: HeaderProps) {
   const isDetail = view === "detail";
   const isList = view === "list";
+  const isSettings = view === "settings";
 
   return (
     <div
@@ -59,19 +120,25 @@ export function Header({
       <h3 style={headerStyles.title}>{getTitle(view)}</h3>
       <div style={headerStyles.actions}>
         {!isDetail && (
-          <button style={buttonStyles.btn} onClick={onClear}>
-            <ClearIcon style={iconStyles.icon} />
-          </button>
+          <ActionButton
+            style={buttonStyles.btn}
+            variant="icon"
+            icon={<ClearIcon style={iconStyles.icon} />}
+            title="Clear events"
+            onClick={onClear}
+          />
         )}
 
-        <button
+        <ActionButton
           style={buttonStyles.btnToggle(!isPaused)}
+          variant="toggle"
+          label={isPaused ? "Off" : "On"}
           onClick={onTogglePause}
-        >
-          {isPaused ? "Off" : "On"}
-        </button>
+        />
 
-        <IconButton
+        <ActionButton
+          style={buttonStyles.minimizeBtn}
+          variant="icon"
           icon={
             minimized ? (
               <ExpandIcon style={iconStyles.iconSmall} />
@@ -79,52 +146,38 @@ export function Header({
               <ContractIcon style={iconStyles.iconSmall} />
             )
           }
-          onClick={onToggleMinimize}
           title={minimized ? "Expand" : "Minimize"}
+          onClick={onToggleMinimize}
         />
 
         {isList && (
-          <IconButton
+          <ActionButton
+            style={buttonStyles.minimizeBtn}
+            variant="icon"
             icon={<GearIcon style={iconStyles.iconSmall} />}
-            onClick={onOpenSettings}
             title="Settings"
+            onClick={onOpenSettings}
           />
         )}
 
-        <button style={buttonStyles.btnClose} onClick={onClose}>
-          <ExitIcon style={iconStyles.icon} />
-        </button>
+        {isSettings && (
+          <ActionButton
+            style={buttonStyles.minimizeBtn}
+            variant="icon"
+            icon={<HomeIcon style={iconStyles.iconSmall} />}
+            title="Back to events"
+            onClick={onGoHome}
+          />
+        )}
+
+        <ActionButton
+          style={buttonStyles.btnClose}
+          variant="close"
+          icon={<ExitIcon style={iconStyles.icon} />}
+          title="Close"
+          onClick={onClose}
+        />
       </div>
     </div>
-  );
-}
-
-function IconButton({
-  icon,
-  onClick,
-  title,
-}: {
-  icon: ReactNode;
-  onClick: () => void;
-  title: string;
-}) {
-  return (
-    <button
-      style={buttonStyles.minimizeBtn}
-      onClick={onClick}
-      title={title}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = "scale(1.1)";
-        e.currentTarget.style.boxShadow = `0 2px 8px ${THEME.shadow}`;
-        e.currentTarget.style.background = THEME.border;
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = "scale(1)";
-        e.currentTarget.style.boxShadow = "none";
-        e.currentTarget.style.background = THEME.bgLight;
-      }}
-    >
-      {icon}
-    </button>
   );
 }

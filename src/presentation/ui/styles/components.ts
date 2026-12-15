@@ -312,6 +312,32 @@ export const groupStyles = {
   },
 } satisfies Record<string, CSSProperties>;
 
+// Interaction feedback for header action buttons
+export const actionStyles = {
+  transition: `transform ${TIMING.fast} ease, filter ${TIMING.fast} ease, box-shadow ${TIMING.fast} ease`,
+  icon: {
+    hoverTransform: "scale(1.08)",
+    activeTransform: "scale(0.92)",
+    hoverShadow: `0 2px 8px ${THEME.shadow}`,
+    hoverFilter: "brightness(1.15)",
+    activeFilter: "brightness(0.9)",
+  },
+  close: {
+    hoverTransform: "scale(1.06)",
+    activeTransform: "scale(0.9)",
+    hoverShadow: `0 2px 8px ${THEME.shadow}`,
+    hoverFilter: "brightness(1.12)",
+    activeFilter: "brightness(0.88)",
+  },
+  toggle: {
+    hoverTransform: "scale(1.04)",
+    activeTransform: "scale(0.96)",
+    hoverShadow: `0 2px 8px ${THEME.shadow}`,
+    hoverFilter: "brightness(1.08)",
+    activeFilter: "brightness(0.92)",
+  },
+};
+
 // Detail view
 export const detailStyles = {
   detailHeader: {

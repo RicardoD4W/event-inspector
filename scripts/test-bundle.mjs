@@ -202,6 +202,93 @@ async function run() {
   );
   check("settings view keeps the minimize button", !!minimizeInSettings);
 
+  const homeButton = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.title === "Back to events",
+  );
+  check("settings view shows the dashboard (home) button", !!homeButton);
+  homeButton?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(150);
+  check(
+    "the dashboard button returns to the list view",
+    headerTitle() === "Event Inspector",
+    headerTitle(),
+  );
+  check(
+    "list view does not show the dashboard button",
+    !Array.from(container.querySelectorAll("button")).some(
+      (button) => button.title === "Back to events",
+    ),
+  );
+
+  // Hover and active feedback on the header action buttons
+  const settingsButton = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.title === "Settings",
+  );
+  check("list view shows the settings button", !!settingsButton);
+  settingsButton?.dispatchEvent(new window.MouseEvent("mouseover", { bubbles: true }));
+  await wait(60);
+  check(
+    "hover feedback scales the action icon",
+    settingsButton.style.transform === "scale(1.08)",
+    settingsButton.style.transform,
+  );
+  settingsButton?.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true }));
+  await wait(60);
+  check(
+    "leaving resets the action icon",
+    settingsButton.style.transform === "scale(1)",
+    settingsButton.style.transform,
+  );
+  settingsButton?.dispatchEvent(new window.MouseEvent("mousedown", { bubbles: true }));
+  await wait(60);
+  check(
+    "active feedback presses the action icon",
+    settingsButton.style.transform === "scale(0.92)",
+    settingsButton.style.transform,
+  );
+  settingsButton?.dispatchEvent(new window.MouseEvent("mouseup", { bubbles: true }));
+  await wait(60);
+
+  const clearButton = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.title === "Clear events",
+  );
+  check("clear button has a title", !!clearButton);
+  clearButton?.dispatchEvent(new window.MouseEvent("mouseover", { bubbles: true }));
+  await wait(60);
+  check(
+    "clear button has hover feedback",
+    clearButton.style.transform === "scale(1.08)",
+    clearButton.style.transform,
+  );
+  clearButton?.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true }));
+  await wait(60);
+
+  const pauseButton = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.textContent === "On" || button.textContent === "Off",
+  );
+  pauseButton?.dispatchEvent(new window.MouseEvent("mouseover", { bubbles: true }));
+  await wait(60);
+  check(
+    "pause toggle has hover feedback",
+    pauseButton.style.transform === "scale(1.04)",
+    pauseButton.style.transform,
+  );
+  pauseButton?.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true }));
+  await wait(60);
+
+  const closeButton = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.title === "Close",
+  );
+  closeButton?.dispatchEvent(new window.MouseEvent("mouseover", { bubbles: true }));
+  await wait(60);
+  check(
+    "close button has hover feedback",
+    closeButton.style.transform === "scale(1.06)",
+    closeButton.style.transform,
+  );
+  closeButton?.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true }));
+  await wait(60);
+
   const settingsBack = Array.from(container.querySelectorAll("button")).find((button) =>
     button.textContent.includes("Back"),
   );
