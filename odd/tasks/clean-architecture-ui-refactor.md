@@ -30,11 +30,11 @@ proyecto.
 
 | ID | Specs | Tarea | Ruta | Commit |
 |---|---|---|---|---|
-| T1 | S2 | Triaje de SPECS: índice, archivo de specs completadas, versionado del directorio y de `AGENTS.md`, `PROGRESS.md` → `SPECS/VERIFICATION.md` | inline | `docs(specs): index specs, archive completed changes, version docs` |
-| T2 | S3, S7 | Centralizar theme y estilos: borrar `THEME`/`TIMING`/`styles` locales de `Panel.tsx` y mapear a `ui/theme.ts` + `ui/styles/components.ts` sin cambio de comportamiento | inline | `refactor(ui): centralize theme and component styles` |
-| T3 | S3 | Extraer `ui/pages/EventList/` y `ui/pages/EventDetail/` desde `Panel.tsx` | inline | `refactor(ui): extract event list and detail pages` |
-| T4 | S3, S4, S5 | Adoptar `ui/shared/Header.tsx` y `ui/hooks/useNavigation.ts` conservando los requisitos de Settings | inline | `refactor(ui): adopt shared header and navigation hook` |
-| T5 | S3 | Limpieza: borrar `src/infrastructure/event-capture/page-hook.ts` (código muerto), estilos no usados y el objeto `styles` vacío | inline | `chore(ui): remove dead page hook and unused styles` |
+| T1 | S2 | Triaje de SPECS: índice, archivo de specs completadas, versionado del directorio y de `AGENTS.md`, `PROGRESS.md` → `SPECS/VERIFICATION.md` | inline | `6454064` docs(specs): index specs, archive completed changes, version project docs |
+| T2 | S3, S7 | Centralizar theme y estilos: borrar `THEME`/`TIMING`/`styles` locales de `Panel.tsx` y mapear a `ui/theme.ts` + `ui/styles/components.ts` sin cambio de comportamiento | inline | `fe77f9b` refactor(ui): centralize theme and component styles |
+| T3 | S3 | Extraer `ui/pages/EventList/` y `ui/pages/EventDetail/` desde `Panel.tsx` | inline | `4827e9e` refactor(ui): extract event list and detail pages |
+| T4 | S3, S4, S5 | Adoptar `ui/shared/Header.tsx` y `ui/hooks/useNavigation.ts` conservando los requisitos de Settings | inline | `df33156` refactor(ui): adopt shared header and navigation hook |
+| T5 | S3 | Limpieza: borrar `src/infrastructure/event-capture/page-hook.ts` (código muerto), estilos no usados y el objeto `styles` vacío | inline | `7de70fa` chore(ui): remove dead page hook and duplicated theme |
 | T6 | S6, S7 | Verificación: build limpio, banco funcional del bundle compilado y actualización de `AGENTS.md` | inline | `docs(agents): refresh architecture notes after refactor` |
 
 ## Log
@@ -46,7 +46,7 @@ proyecto.
   versiones, con riesgo real de pérdida).
 - L3 (decisión): `PROGRESS.md` se renombra a `SPECS/VERIFICATION.md`; upstream
   ya lo había borrado (`2da1c30 Delete PROGRESS.md`) y el fichero local estaba
-  modificado en staging, lo que guarantees un conflicto al rebase.
+  modificado en staging, lo que garantiza un conflicto al rebase.
 - L4 (desviación documentada): `SPECS/clean-arch.md` prevé `pages/*/styles.ts`
   por página; se implementa una fuente única de estilos
   (`ui/styles/components.ts`) para no reintroducir la duplicación que el
@@ -55,3 +55,16 @@ proyecto.
   detrás de `origin/master`, un bloque de trabajo en staging (feature de
   Settings) y el refactor Clean Architecture en ficheros sin versionar.
   Rama de trabajo: `refactor/clean-architecture-ui`.
+- L6 (ejecución): T1-T5 ejecutados y verificados con `pnpm build` (exit 0) y
+  `scripts/verify/harness.html` (banco funcional del bundle compilado, ahora
+  versionado en el repo). `Panel.tsx` baja de 1285 a 250 líneas.
+- L7 (desviación): la delegación de T4 a un subagente no fue posible
+  (`Writer bootstrap requires the original safe project root`); T4 se ejecutó
+  en línea.
+- L8 (limpieza): `src/infrastructure/event-capture/page-hook.ts` era una copia
+  muerta del hook real (`src/page-hook.js`, el que copia el build); se elimina.
+  `PROGRESS_CLEAN_ARCH.md` queda sustituido por este documento.
+- L9 (verificación T6): banco funcional en verde (montaje del panel, captura
+  nativa y custom, canal de `page-hook`, navegación lista → detalle → lista,
+  lista → Settings → lista, minimize con título completo) y build limpio desde
+  cero sin errores de TypeScript.

@@ -56,8 +56,11 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 
 - `vite.config.ts` — Vite config with chrome120 target
 - `scripts/build.mjs` — Custom build orchestrator
+- `scripts/verify/harness.html` — Functional check of the built bundle (panel mount, capture, navigation)
 - `SPECS/SPEC.md` — Spec with acceptance criteria
-- `PROGRESS.md` — Implementation verification status
+- `SPECS/README.md` — Index of specs (active vs archived)
+- `SPECS/VERIFICATION.md` — Verification status
+- `odd/tasks/clean-architecture-ui-refactor.md` — Tracker of the Clean Architecture refactor
 - [.agents/model-assignments.md](./.agents/model-assignments.md) — Model assignments for SDD phases
 - [.atl/skill-registry.md](./.atl/skill-registry.md) — Project skill registry
 
