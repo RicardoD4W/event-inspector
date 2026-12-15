@@ -7,33 +7,28 @@
 
 import { useState, useCallback, useEffect } from "react";
 import type { EventRecord } from "../../domain/entities/EventRecord";
-import { getCssSelector } from "../../infrastructure/css-selector/CssSelector";
 import { ClearIcon } from "../../icons/clear.icon";
 import { ExitIcon } from "../../icons/exit.icon";
 import { ExpandIcon } from "../../icons/expand.icon";
 import { ContractIcon } from "../../icons/contract.icon";
-import { RightArrowIcon } from "../../icons/right-arrow.icon";
 import { GearIcon } from "../../icons/gear.icon";
 import { SettingsPanel } from "./SettingsPanel";
+import { EventList } from "./pages/EventList/EventList";
+import { EventDetail } from "./pages/EventDetail/EventDetail";
+import { highlightTarget } from "./shared/highlightTarget";
 import {
   loadConfig,
   saveHighlightColor,
   savePanelPosition,
 } from "../../infrastructure/store/ConfigStore";
 import type { EventCategory } from "../../domain/entities/AppConfig";
-import { THEME, TIMING } from "./theme";
+import { THEME } from "./theme";
 import {
   hostStyles,
   panelStyles,
   headerStyles,
   buttonStyles,
   iconStyles,
-  scrollStyles,
-  eventStyles,
-  badgeStyles,
-  groupStyles,
-  detailStyles,
-  treeStyles,
 } from "./styles/components";
 
 export interface PanelProps {
@@ -48,397 +43,6 @@ export interface PanelProps {
 // Constants & Theme
 // ─────────────────────────────────────────────────────────────────────────────
 
-const formatTime = (timestamp: number): string => {
-  return new Date(timestamp).toLocaleTimeString("en-US", {
-    hour12: false,
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
-};
-
-// ─────────────────────────────────────────────────────────────────────────────
-// VirtualScroll Component - Generic with smooth scrolling
-// ─────────────────────────────────────────────────────────────────────────────
-
-interface VirtualScrollProps<T> {
-  items: T[];
-  itemHeight: number;
-  maxHeight?: number;
-  renderItem: (item: T, index: number) => React.ReactNode;
-  emptyMessage?: string;
-}
-
-function VirtualScroll<T>({
-  items,
-  itemHeight,
-  maxHeight = 300,
-  renderItem,
-  emptyMessage = "No items",
-}: VirtualScrollProps<T>) {
-  const containerRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      if (node) {
-        node.style.overflowY = "auto";
-        node.style.maxHeight = `${maxHeight}px`;
-      }
-    },
-    [maxHeight],
-  );
-
-  if (!items.length) {
-    return (
-      <div style={{ ...treeStyles.treeEmpty, padding: "12px" }}>{emptyMessage}</div>
-    );
-  }
-
-  return (
-    <div
-      ref={containerRef}
-      style={scrollStyles.virtualScrollContainer}
-      className="event-inspector-scroll"
-    >
-      <div style={{ height: items.length * itemHeight, position: "relative" }}>
-        {items.map((item, i) => (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              top: i * itemHeight,
-              left: 0,
-              right: 0,
-              height: itemHeight,
-            }}
-          >
-            {renderItem(item, i)}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// DomTree Component - Renders the event propagation path
-// ─────────────────────────────────────────────────────────────────────────────
-
-function DomTree({ path }: { path: Element[] }) {
-  if (!path || path.length === 0) {
-    return <div style={treeStyles.treeEmpty}>No path available</div>;
-  }
-
-  const reversedPath = [...path].reverse();
-  const ITEM_HEIGHT = 18;
-
-  const renderNode = (el: Element, i: number) => {
-    const selector = getCssSelector(el);
-    const target = i === 0;
-
-    return (
-      <div style={{ ...treeStyles.treeNode, paddingLeft: `${i * 8}px` }}>
-        <span
-          style={{
-            ...treeStyles.treeArrow,
-            display: "inline-flex",
-            alignItems: "center",
-          }}
-        >
-          <RightArrowIcon style={{ width: 12, height: 12 }} />
-        </span>
-        <span style={target ? treeStyles.treeSelectorTarget : treeStyles.treeSelector}>
-          {selector}
-        </span>
-        {target && <span style={treeStyles.targetBadge}>TARGET</span>}
-      </div>
-    );
-  };
-
-  return (
-    <div style={treeStyles.domTree}>
-      <VirtualScroll
-        items={reversedPath}
-        itemHeight={ITEM_HEIGHT}
-        maxHeight={200}
-        renderItem={renderNode}
-        emptyMessage="No path available"
-      />
-    </div>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// ComposedPathTree Component - Renders path as string selectors
-// ─────────────────────────────────────────────────────────────────────────────
-
-function ComposedPathTree({ pathSelectors }: { pathSelectors?: string[] }) {
-  if (!pathSelectors || pathSelectors.length === 0) {
-    return <div style={treeStyles.treeEmpty}>No path available</div>;
-  }
-
-  const reversedPath = [...pathSelectors].reverse();
-  const ITEM_HEIGHT = 18;
-
-  const renderNode = (selector: string, i: number) => {
-    const target = i === 0;
-
-    return (
-      <div style={{ ...treeStyles.treeNode, paddingLeft: `${i * 8}px` }}>
-        <span
-          style={{
-            ...treeStyles.treeArrow,
-            display: "inline-flex",
-            alignItems: "center",
-          }}
-        >
-          <RightArrowIcon style={{ width: 12, height: 12 }} />
-        </span>
-        <span style={target ? treeStyles.treeSelectorTarget : treeStyles.treeSelector}>
-          {selector}
-        </span>
-        {target && <span style={treeStyles.targetBadge}>TARGET</span>}
-      </div>
-    );
-  };
-
-  return (
-    <div style={treeStyles.domTree}>
-      <VirtualScroll
-        items={reversedPath}
-        itemHeight={ITEM_HEIGHT}
-        maxHeight={200}
-        renderItem={renderNode}
-        emptyMessage="No path available"
-      />
-    </div>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// EventDetailView Component - Expanded detail view
-// ─────────────────────────────────────────────────────────────────────────────
-
-interface EventDetailViewProps {
-  event: EventRecord;
-  onBack: () => void;
-  onTargetClick: (element: Element) => void;
-  isExiting?: boolean;
-  isMinimized?: boolean;
-}
-
-function EventDetailView({
-  event,
-  onBack,
-  onTargetClick,
-  isExiting,
-  isMinimized = false,
-}: EventDetailViewProps) {
-  const [visible, setVisible] = useState(false);
-  const [hovered, setHovered] = useState(false);
-
-  useEffect(() => {
-    if (isExiting) {
-      setVisible(false);
-    } else {
-      const timer = setTimeout(() => setVisible(true), 50);
-      return () => clearTimeout(timer);
-    }
-  }, [isExiting]);
-
-  return (
-    <div
-      style={{
-        ...scrollStyles.detailView,
-        ...(visible ? scrollStyles.detailViewVisible : {}),
-        ...(isExiting ? scrollStyles.detailViewExiting : {}),
-      }}
-    >
-      {/* Header */}
-      <div style={detailStyles.detailHeader}>
-        <button
-          style={buttonStyles.backBtn}
-          onClick={onBack}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = "translateX(-2px)";
-            e.currentTarget.style.boxShadow = `0 4px 12px ${THEME.shadow}`;
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = "translateX(0)";
-            e.currentTarget.style.boxShadow = "none";
-          }}
-        >
-          ← Back
-        </button>
-      </div>
-
-      {/* Content - this collapses when minimized */}
-      <div
-        style={{
-          overflow: isMinimized ? "hidden" : "auto",
-          maxHeight: isMinimized ? "0px" : "none",
-          transition: `max-height ${TIMING.normal} ${TIMING.easing}`,
-        }}
-      >
-        {/* Event Summary - Clickable */}
-        <div
-          style={{
-            ...detailStyles.eventSummary,
-            ...(hovered ? detailStyles.eventSummaryHover : {}),
-          }}
-          onClick={() => onTargetClick(event.targetElement)}
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-        >
-          <span
-            style={
-              event.eventType === "native"
-                ? badgeStyles.badgeNative
-                : badgeStyles.badgeCustom
-            }
-          >
-            {event.eventType}
-          </span>
-          <span style={detailStyles.detailEventName}>{event.name}</span>
-          <span style={detailStyles.highlightHint}>👆 click to highlight</span>
-        </div>
-
-        {/* Metadata */}
-        <div style={detailStyles.eventMeta}>
-          <div style={detailStyles.metaRow}>
-            <span style={detailStyles.metaLabel}>Target:</span>
-            <code style={detailStyles.metaCode}>{event.target}</code>
-          </div>
-          <div style={detailStyles.metaRow}>
-            <span style={detailStyles.metaLabel}>Time:</span>
-            <span style={detailStyles.metaValue}>{formatTime(event.timestamp)}</span>
-          </div>
-          {/* For custom events, always show bubbles */}
-          {event.eventType === "custom" && (
-            <div style={detailStyles.metaRow}>
-              <span style={detailStyles.metaLabel}>Bubbles:</span>
-              <span style={detailStyles.metaValue}>
-                {event.bubbles ? "Yes" : "No"}
-              </span>
-            </div>
-          )}
-          {/* For custom events, show composed */}
-          {event.eventType === "custom" && (
-            <div style={detailStyles.metaRow}>
-              <span style={detailStyles.metaLabel}>Composed:</span>
-              <span style={detailStyles.metaValue}>
-                {event.composed ? "Yes" : "No"}
-              </span>
-            </div>
-          )}
-          {event.eventType === "custom" && event.detail !== undefined && (
-            <div style={detailStyles.metaRow}>
-              <span style={detailStyles.metaLabel}>Detail:</span>
-              <code style={detailStyles.metaCode}>
-                <pre>{JSON.stringify(event.detail, null, 2)}</pre>
-              </code>
-            </div>
-          )}
-        </div>
-
-        {/* DOM Tree */}
-        <div style={treeStyles.treeSection}>
-          <h4 style={treeStyles.treeTitle}>Event Path</h4>
-          {event.composedPathSelectors &&
-          event.composedPathSelectors.length > 0 ? (
-            <ComposedPathTree pathSelectors={event.composedPathSelectors} />
-          ) : (
-            <DomTree path={event.composedPath || []} />
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// EventListItem Component - Single event with hover states
-// ─────────────────────────────────────────────────────────────────────────────
-
-function EventListItem({
-  event,
-  onClick,
-}: {
-  event: EventRecord;
-  onClick: (e: EventRecord) => void;
-}) {
-  const [hovered, setHovered] = useState(false);
-
-  return (
-    <div
-      style={{
-        ...eventStyles.eventItem,
-        ...(hovered ? eventStyles.eventItemHover : {}),
-      }}
-      onClick={() => onClick(event)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      <span style={eventStyles.eventName}>{event.name}</span>
-      <span style={eventStyles.eventTarget}>{event.target}</span>
-      <span style={eventStyles.eventTime}>{formatTime(event.timestamp)}</span>
-    </div>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// EventListView Component - Event group with virtual scroll
-// ─────────────────────────────────────────────────────────────────────────────
-
-const EVENT_ITEM_HEIGHT = 32;
-
-interface EventListViewProps {
-  events: EventRecord[];
-  collapsed: boolean;
-  onToggle: () => void;
-  onEventClick: (event: EventRecord) => void;
-  type: "native" | "custom";
-}
-
-function EventListView({
-  events,
-  collapsed,
-  onToggle,
-  onEventClick,
-  type,
-}: EventListViewProps) {
-  return (
-    <div style={groupStyles.group}>
-      <div style={groupStyles.groupHeader} onClick={onToggle}>
-        <span
-          style={{
-            ...groupStyles.collapseIcon,
-            transform: collapsed ? "rotate(0deg)" : "rotate(90deg)",
-          }}
-        >
-          ▶
-        </span>
-        <span
-          style={type === "native" ? badgeStyles.badgeNative : badgeStyles.badgeCustom}
-        >
-          {type === "native" ? "Native" : "Custom"}
-        </span>
-        <span style={groupStyles.groupCount}>{events.length}</span>
-      </div>
-      {!collapsed && events.length > 0 && (
-        <div style={groupStyles.groupContent}>
-          <VirtualScroll
-            items={events}
-            itemHeight={EVENT_ITEM_HEIGHT}
-            maxHeight={120}
-            renderItem={(event) => (
-              <EventListItem event={event} onClick={onEventClick} />
-            )}
-            emptyMessage={`No ${type} events`}
-          />
-        </div>
-      )}
-    </div>
-  );
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Main Panel Component
@@ -587,66 +191,6 @@ export function Panel(props: PanelProps) {
     });
   }, [configLoaded]);
 
-  const handleTargetClick = useCallback((element: Element) => {
-    if (!element || !element.isConnected) return;
-
-    const el = element as HTMLElement;
-
-    // Scroll into view
-    el.scrollIntoView({ behavior: "smooth", block: "center" });
-
-    // Ripple outline animation - shrinks from small to element size
-    const rect = el.getBoundingClientRect();
-    const startScale = 1.15; // Start 15% larger than element
-
-    const ripple = document.createElement("div");
-    ripple.style.cssText = `
-      position: fixed;
-      left: ${rect.left - (rect.width * (startScale - 1)) / 2}px;
-      top: ${rect.top - (rect.height * (startScale - 1)) / 2}px;
-      width: ${rect.width * startScale}px;
-      height: ${rect.height * startScale}px;
-      border: 3px solid ${THEME.accentOrange};
-      border-radius: 6px;
-      pointer-events: none;
-      user-select: none;
-      z-index: 99999;
-      opacity: 1;
-    `;
-    document.body.appendChild(ripple);
-
-    const startTime = performance.now();
-    const duration = 400;
-
-    const animate = (currentTime: number) => {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-
-      const scale = startScale - (startScale - 1) * eased;
-      const currentWidth = rect.width * scale;
-      const currentHeight = rect.height * scale;
-
-      ripple.style.width = `${currentWidth}px`;
-      ripple.style.height = `${currentHeight}px`;
-      ripple.style.left = `${rect.left - (currentWidth - rect.width) / 2}px`;
-      ripple.style.top = `${rect.top - (currentHeight - rect.height) / 2}px`;
-      ripple.style.opacity =
-        progress > 0.6 ? String(1 - (progress - 0.6) / 0.4) : "1";
-
-      if (progress >= 1) {
-        ripple.style.opacity = "0";
-        ripple.style.transition = "opacity 0.2s ease-out";
-        setTimeout(() => ripple.remove(), 200);
-        return;
-      }
-
-      requestAnimationFrame(animate);
-    };
-
-    requestAnimationFrame(animate);
-  }, []);
-
   return (
     <div
       style={{
@@ -775,28 +319,21 @@ export function Panel(props: PanelProps) {
           />
         ) : !isExpanded ? (
           !minimized && (
-            <div style={scrollStyles.eventList}>
-              <EventListView
-                events={nativeEvents}
-                collapsed={nativeCollapsed}
-                onToggle={() => setNativeCollapsed(!nativeCollapsed)}
-                onEventClick={handleEventClick}
-                type="native"
-              />
-              <EventListView
-                events={customEvents}
-                collapsed={customCollapsed}
-                onToggle={() => setCustomCollapsed(!customCollapsed)}
-                onEventClick={handleEventClick}
-                type="custom"
-              />
-            </div>
+            <EventList
+              nativeEvents={nativeEvents}
+              customEvents={customEvents}
+              nativeCollapsed={nativeCollapsed}
+              customCollapsed={customCollapsed}
+              onToggleNative={() => setNativeCollapsed(!nativeCollapsed)}
+              onToggleCustom={() => setCustomCollapsed(!customCollapsed)}
+              onEventClick={handleEventClick}
+            />
           )
         ) : selectedEvent ? (
-          <EventDetailView
+          <EventDetail
             event={selectedEvent}
             onBack={handleBack}
-            onTargetClick={handleTargetClick}
+            onTargetClick={highlightTarget}
             isExiting={isExiting}
             isMinimized={minimized}
           />
