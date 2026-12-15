@@ -55,6 +55,7 @@
             await new Promise((r) => setTimeout(r, 200));
             const afterClick = container ? container.textContent : "";
             step("nativeCaptured", /Native\s*1/.test(afterClick));
+            step("titleAfterNative", document.querySelector("#event-inspector-container h3")?.textContent);
 
             document.body.dispatchEvent(
               new CustomEvent("test-event", { bubbles: true, detail: { a: 1 } }),
@@ -86,6 +87,11 @@
             const afterHook = container ? container.innerHTML : "";
             step("pageHookChannelWorks", /page-hook-event/i.test(afterHook));
             step("customEventNameRendered", /test-event/i.test(afterHook));
+            step("titleAtEnd", document.querySelector("#event-inspector-container h3")?.textContent);
+            step(
+              "badgeFound",
+              customBadge ? customBadge.outerHTML.slice(0, 120) : "none",
+            );
 
             const groups = Array.from(
               container ? container.querySelectorAll("h3, span") : [],
