@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Event Inspector · Escenario</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #2e3440;
+        --bg-light: #3b4252;
+        --bg-dark: #1d2430;
+        --fg: #eceff4;
+        --fg-dim: #8899a6;
+        --accent: #88c0d0;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 24px 500px 40px 24px;
+        font-family: system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        min-height: 100vh;
+      }
+      h1 { margin: 0 0 4px; font-size: 20px; color: var(--accent); }
+      p.lead { margin: 0 0 18px; color: var(--fg-dim); font-size: 13px; max-width: 60ch; }
+      section {
+        background: var(--bg-light);
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      h2 { margin: 0 0 12px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--fg-dim); }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+      button.scenario {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: var(--bg-dark);
+        color: var(--fg);
+        border: 1px solid #4c566a;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      button.scenario:hover { border-color: var(--accent); background: #333d4d; }
+      button.scenario strong { display: block; font-size: 12px; margin-bottom: 3px; color: var(--accent); }
+      button.scenario span { color: var(--fg-dim); font-size: 11px; }
+      code { font-family: "JetBrains Mono", Consolas, monospace; color: var(--accent); }
+      .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+      .toolbar button {
+        background: var(--bg-dark);
+        color: var(--fg);
+        border: 1px solid #4c566a;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .toolbar button:hover { border-color: var(--accent); }
+      #status { font-size: 12px; color: var(--fg-dim); margin-top: 8px; }
+      iframe { width: 100%; height: 70px; border: 1px solid #4c566a; border-radius: 6px; background: var(--bg-dark); }
+    </style>
+  </head>
+  <body>
+    <h1>Event Inspector · Escenario</h1>
+    <p class="lead">
+      El panel del inspector aparece desplegado a la derecha. Cada botón dispara un
+      evento con una característica distinta: al pulsarlo, el evento se captura y lo
+      verás aparecer en el panel, en la sección <code>Custom</code> (o
+      <code>Native</code> para el click).
+    </p>
+
+    <section>
+      <h2>Controles del panel</h2>
+      <div class="toolbar">
+        <button id="toggle-panel">Mostrar / ocultar panel</button>
+        <button id="clear-events">Limpiar eventos</button>
+        <button id="pause">Pausar / reanudar captura</button>
+      </div>
+      <div id="status">Estado: —</div>
+    </section>
+
+    <section>
+      <h2>Escenario</h2>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section>
+      <h2>Contexto auxiliar</h2>
+      <div id="shadow-mount"></div>
+      <iframe id="ifm" srcdoc="<body style='font-family:sans-serif;font-size:12px'><button id='ibtn'>botón del iframe</button></body>"></iframe>
+    </section>
+
+    <script>
+      const store = {};
+      const listeners = [];
+
+      window.chrome = {
+        runtime: {
+          onMessage: { addListener: (fn) => listeners.push(fn) },
+        },
+        storage: {
+          local: {
+            get: (key, cb) => cb(store),
+            set: (obj, cb) => {
+              Object.assign(store, obj);
+              if (cb) cb();
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Page hook real: se ejecuta en el contexto de la página, igual que world: "MAIN" -->
+    <script src="/dist/page-hook.js"></script>
+    <script>
+      // El content script corre en el mismo contexto en esta demo: marcamos el
+      // prototipo como ya hookeado para que su interceptor no capture dos veces.
+      EventTarget.prototype.dispatchEvent.__eventInspectorHooked__ = true;
+    </script>
+    <!-- Bundle real de la extensión -->
+    <script src="/dist/content-script.js"></script>
+
+    <script>
+      const status = document.getElementById("status");
+      const grid = document.getElementById("grid");
+
+      const toggle = () => listeners[0] && listeners[0]({ action: "toggle" }, {}, () => {});
+      const clear = () =>
+        window.dispatchEvent(new CustomEvent("event-inspector-clear-request", { bubbles: true }));
+
+      document.getElementById("toggle-panel").onclick = toggle;
+      document.getElementById("clear-events").onclick = clear;
+      document.getElementById("pause").onclick = () => {
+        const on = Array.from(document.querySelectorAll("button")).find(
+          (b) => b.textContent === "On",
+        );
+        on && on.click();
+      };
+
+      // Shadow DOM abierto
+      const openHost = document.createElement("div");
+      document.getElementById("shadow-mount").appendChild(openHost);
+      const openShadow = openHost.attachShadow({ mode: "open" });
+      openShadow.innerHTML = '<button id="open-btn">shadow abierto</button>';
+
+      // Shadow DOM cerrado
+      const closedHost = document.createElement("div");
+      document.getElementById("shadow-closed-mount")?.remove();
+      const closedMount = document.createElement("div");
+      document.getElementById("shadow-mount").appendChild(closedMount);
+      const closedShadow = closedMount.attachShadow({ mode: "closed" });
+      closedShadow.innerHTML = '<button id="closed-btn">shadow cerrado</button>';
+
+      const scenarios = [
+        {
+          title: "CustomEvent con burbujeo",
+          hint: "bubbles: true · composed: true",
+          fire: () =>
+            document.body.dispatchEvent(
+              new CustomEvent("esc-bubbles", { bubbles: true, composed: true, detail: { caso: "bubbles" } }),
+            ),
+        },
+        {
+          title: "CustomEvent sin burbujeo",
+          hint: "bubbles: false · composed: false",
+          fire: () =>
+            document.body.dispatchEvent(
+              new CustomEvent("esc-sin-burbujeo", { bubbles: false, composed: false, detail: { caso: "sin burbujeo" } }),
+            ),
+        },
+        {
+          title: "Compuesto sin burbujeo",
+          hint: "bubbles: false · composed: true",
+          fire: () =>
+            document.body.dispatchEvent(
+              new CustomEvent("esc-compuesto", { bubbles: false, composed: true, detail: { caso: "compuesto" } }),
+            ),
+        },
+        {
+          title: "Con payload detail",
+          hint: "detail: { user, action, ts }",
+          fire: () =>
+            document.body.dispatchEvent(
+              new CustomEvent("esc-detail", {
+                bubbles: true,
+                detail: { user: "ada", action: "checkout", ts: Date.now() },
+              }),
+            ),
+        },
+        {
+          title: "Con stopPropagation()",
+          hint: "el listener que lo para no evita la captura",
+          fire: () => {
+            const stopper = (e) => e.stopPropagation();
+            document.body.addEventListener("esc-stop", stopper);
+            document.body.dispatchEvent(new CustomEvent("esc-stop", { bubbles: true }));
+            document.body.removeEventListener("esc-stop", stopper);
+          },
+        },
+        {
+          title: "Dispatch en document",
+          hint: "document.dispatchEvent(...)",
+          fire: () => document.dispatchEvent(new CustomEvent("esc-document", { bubbles: true })),
+        },
+        {
+          title: "Dispatch en window",
+          hint: "window.dispatchEvent(...)",
+          fire: () => window.dispatchEvent(new CustomEvent("esc-window", { bubbles: true })),
+        },
+        {
+          title: "Desde Shadow DOM abierto",
+          hint: "dentro de un shadow root open",
+          fire: () =>
+            openShadow
+              .getElementById("open-btn")
+              .dispatchEvent(new CustomEvent("esc-shadow-open", { bubbles: true, composed: true })),
+        },
+        {
+          title: "Desde Shadow DOM cerrado",
+          hint: "dentro de un shadow root closed",
+          fire: () =>
+            closedShadow
+              .getElementById("closed-btn")
+              .dispatchEvent(new CustomEvent("esc-shadow-closed", { bubbles: true, composed: true })),
+        },
+        {
+          title: "Desde un iframe same-origin",
+          hint: "otro document: no se captura (GAP conocido)",
+          fire: () => {
+            const btn = document.getElementById("ifm").contentWindow.document.getElementById("ibtn");
+            btn.dispatchEvent(new CustomEvent("esc-iframe", { bubbles: true, composed: true }));
+          },
+        },
+        {
+          title: "Click nativo",
+          hint: "aparece en la sección Native",
+          fire: () => {
+            const btn = document.createElement("button");
+            btn.textContent = "click";
+            btn.onclick = () => btn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            document.getElementById("shadow-mount").appendChild(btn);
+            btn.click();
+          },
+        },
+        {
+          title: "Evento en elemento anidado",
+          hint: "composedPath con varios niveles",
+          fire: () => {
+            const wrap = document.createElement("div");
+            wrap.id = "esc-nested";
+            wrap.innerHTML = "<section><article><span>profundo</span></article></section>";
+            document.getElementById("shadow-mount").appendChild(wrap);
+            wrap.querySelector("span").dispatchEvent(
+              new CustomEvent("esc-anidado", { bubbles: true, composed: true, detail: { nivel: 4 } }),
+            );
+          },
+        },
+      ];
+
+      scenarios.forEach((scenario) => {
+        const button = document.createElement("button");
+        button.className = "scenario";
+        const strong = document.createElement("strong");
+        strong.textContent = scenario.title;
+        const span = document.createElement("span");
+        span.textContent = scenario.hint;
+        button.append(strong, span);
+        button.onclick = () => {
+          scenario.fire();
+          status.textContent = "Estado: disparado «" + scenario.title + "» — míralo en el panel";
+        };
+        grid.appendChild(button);
+      });
+
+      // Despliega el panel al cargar la página (equivale al click en el icono).
+      window.addEventListener("load", () => {
+        setTimeout(toggle, 150);
+        status.textContent = "Estado: panel desplegado";
+      });
+    </script>
+  </body>
+</html>

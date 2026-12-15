@@ -1,0 +1,241 @@
+/**
+ * Bundle tests for Event Inspector.
+ *
+ * Runs the real built bundle (dist/content-script.js + the real page hook)
+ * inside jsdom with a stubbed chrome API and asserts the behavior the panel
+ * promises: mount, native capture, custom capture (with bubbles/composed
+ * metadata) and navigation between list, detail and settings.
+ *
+ * Usage: node scripts/test-bundle.mjs   (run `pnpm build` first)
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { JSDOM, VirtualConsole } from "jsdom";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DIST = path.join(ROOT, "dist");
+
+const results = [];
+let failures = 0;
+
+function check(name, condition, detail = "") {
+  results.push({ name, ok: !!condition, detail });
+  if (!condition) failures++;
+  console.log(`${condition ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`);
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function readDist(file) {
+  const target = path.join(DIST, file);
+  if (!fs.existsSync(target)) return null;
+  return fs.readFileSync(target, "utf8");
+}
+
+async function run() {
+  console.log("\nEvent Inspector — bundle tests\n");
+
+  const manifestRaw = readDist("manifest.json");
+  check("dist/manifest.json exists", manifestRaw !== null);
+  const manifest = manifestRaw ? JSON.parse(manifestRaw) : {};
+  check("manifest is v3", manifest.manifest_version === 3);
+  check(
+    "manifest declares scripting and storage permissions",
+    Array.isArray(manifest.permissions) &&
+      manifest.permissions.includes("scripting") &&
+      manifest.permissions.includes("storage"),
+    JSON.stringify(manifest.permissions),
+  );
+  check(
+    "manifest background is a module service worker",
+    manifest.background?.type === "module" && !!manifest.background?.service_worker,
+  );
+
+  for (const file of ["bootstrap.js", "content-script.js", "background.js", "page-hook.js"]) {
+    const content = readDist(file);
+    check(`dist/${file} exists and is not empty`, !!content && content.length > 0);
+  }
+
+  const bundle = readDist("content-script.js");
+  const pageHook = readDist("page-hook.js");
+  if (!bundle || !pageHook) {
+    console.log("\nBuild the extension first: pnpm build\n");
+    process.exit(1);
+  }
+
+  const virtualConsole = new VirtualConsole();
+  virtualConsole.on("jsdomError", () => {});
+  virtualConsole.on("error", () => {});
+
+  const dom = new JSDOM(
+    `<!DOCTYPE html><html><body>
+      <button id="target">target</button>
+      <div id="nested"><span>deep</span></div>
+    </body></html>`,
+    {
+      runScripts: "dangerously",
+      pretendToBeVisual: true,
+      url: "https://example.test/",
+      virtualConsole,
+    },
+  );
+
+  const { window } = dom;
+  const store = {};
+  const listeners = [];
+
+  window.chrome = {
+    runtime: {
+      onMessage: {
+        addListener: (fn) => listeners.push(fn),
+      },
+    },
+    storage: {
+      local: {
+        get: (key, cb) => cb(store),
+        set: (obj, cb) => {
+          Object.assign(store, obj);
+          if (cb) cb();
+        },
+      },
+    },
+  };
+
+  // Page hook first (it owns dispatchEvent in the page context), then mark the
+  // prototype as hooked so the content-context interceptor does not capture the
+  // same events twice — same situation as the real extension (isolated world).
+  window.eval(pageHook);
+  window.EventTarget.prototype.dispatchEvent.__eventInspectorHooked__ = true;
+  window.eval(bundle);
+
+  await wait(50);
+
+  check("content script registered a runtime listener", listeners.length === 1);
+  if (listeners.length !== 1) {
+    console.log("\n1 failure(s)\n");
+    process.exit(1);
+  }
+
+  listeners[0]({ action: "toggle" }, {}, () => {});
+  await wait(200);
+
+  const container = window.document.getElementById("event-inspector-container");
+  check("panel container is mounted", !!container);
+  check("panel renders a React root", !!container && !!container.firstChild);
+
+  const panelText = () => (container ? container.textContent : "");
+  const headerTitle = () =>
+    container ? container.querySelector("h3")?.textContent ?? "" : "";
+
+  check(
+    "header shows the list title",
+    headerTitle() === "⚡ Event Inspector",
+    headerTitle(),
+  );
+
+  window.document
+    .getElementById("target")
+    .dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(120);
+  check("native click is captured", /Native\s*1/.test(panelText()), panelText().slice(0, 60));
+
+  window.document.getElementById("nested").dispatchEvent(
+    new window.CustomEvent("lab-quiet-composed", {
+      bubbles: false,
+      composed: true,
+      detail: { a: 1 },
+    }),
+  );
+  await wait(120);
+  check("custom event is captured", /Custom\s*1/.test(panelText()), panelText().slice(0, 80));
+
+  const customBadge = Array.from(container.querySelectorAll("span")).find(
+    (node) => node.textContent === "Custom",
+  );
+  check("custom group badge exists", !!customBadge);
+  customBadge?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(120);
+  check(
+    "custom event name is rendered in the group",
+    /lab-quiet-composed/.test(container.innerHTML),
+  );
+
+  const row = Array.from(container.querySelectorAll("span")).find(
+    (node) => node.textContent === "lab-quiet-composed",
+  );
+  check("custom event row exists", !!row);
+  row?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(200);
+
+  check("detail view opens", headerTitle() === "Event Detail 🔍", headerTitle());
+  const detailText = panelText();
+  check("detail shows the event path section", /Event Path/.test(detailText));
+  check(
+    "detail keeps bubbles/composed metadata from the page hook",
+    /Bubbles:\s*No/.test(detailText) && /Composed:\s*Yes/.test(detailText),
+    detailText.replace(/\s+/g, " ").slice(0, 120),
+  );
+
+  const backButton = Array.from(container.querySelectorAll("button")).find((button) =>
+    button.textContent.includes("Back"),
+  );
+  check("detail view has a back button", !!backButton);
+  backButton?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(400);
+  check(
+    "back returns to the list view",
+    headerTitle() === "⚡ Event Inspector",
+    headerTitle(),
+  );
+
+  const gear = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.title === "Settings",
+  );
+  check("settings button exists", !!gear);
+  gear?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(150);
+  check("settings view opens", headerTitle() === "⚙ Settings", headerTitle());
+  const minimizeInSettings = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.title === "Minimize",
+  );
+  check("settings view keeps the minimize button", !!minimizeInSettings);
+
+  const settingsBack = Array.from(container.querySelectorAll("button")).find((button) =>
+    button.textContent.includes("Back"),
+  );
+  settingsBack?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(150);
+  check(
+    "settings back returns to the list view",
+    headerTitle() === "⚡ Event Inspector",
+    headerTitle(),
+  );
+
+  const minimize = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.title === "Minimize",
+  );
+  minimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(150);
+  check(
+    "minimize shows the full title",
+    headerTitle() === "Event Inspector ⚡",
+    headerTitle(),
+  );
+
+  dom.window.close();
+
+  const passed = results.filter((r) => r.ok).length;
+  console.log(`\n${passed}/${results.length} checks passed`);
+  if (failures > 0) {
+    console.log(`${failures} failure(s)\n`);
+    process.exit(1);
+  }
+  console.log("All bundle tests passed\n");
+}
+
+run().catch((error) => {
+  console.error("\nBundle tests crashed:", error);
+  process.exit(1);
+});

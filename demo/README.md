@@ -1,23 +1,36 @@
 # Events Lab — demo local y mini test
 
-Página de laboratorio que dispara todas las variantes de evento y **comprueba
-automáticamente** cuáles captura el *page hook* (el script inyectado en el
-contexto de la página, equivalente a `world: "MAIN"`).
+## Páginas
 
-## Cómo ejecutarla
+| Página | Para qué sirve |
+|---|---|
+| `demo/inspector-scenario.html` | **Escenario interactivo**: el panel del inspector aparece desplegado y hay un botón por cada variante de evento. Al pulsar un botón, el evento se captura y se ve en el panel en vivo. |
+| `demo/events-lab.html` | **Self-check automático**: dispara las 11 variantes y marca PASS/FAIL por caso. |
+
+## Comandos
 
 ```bash
-pnpm build        # genera dist/
-pnpm demo         # sirve el proyecto en http://127.0.0.1:8177
+pnpm build   # compila la extensión a dist/
+pnpm dev     # build + servidor local + rebuild automático al tocar src/
+pnpm test    # build + tests del bundle compilado (jsdom)
+pnpm demo    # solo el servidor local
 ```
 
-Abre `http://127.0.0.1:8177/demo/events-lab.html`.
+Con `pnpm dev` o `pnpm demo` el servidor escucha en `http://127.0.0.1:8177`:
+
+- escenario: `http://127.0.0.1:8177/demo/inspector-scenario.html`
+- self-check: `http://127.0.0.1:8177/demo/events-lab.html`
+- chequeo del bundle: `http://127.0.0.1:8177/scripts/verify/harness.html`
 
 - **Sin extensión**: la página ejecuta ella misma `src/page-hook.js` en el
   contexto de la página y muestra el resultado del self-check.
 - **Con la extensión cargada** (`chrome://extensions` → Load unpacked → `dist/`,
   click en el icono): los mismos eventos aparecen en el panel, agrupados en
   `Native` y `Custom`.
+
+El escenario (`demo/inspector-scenario.html`) funciona sin instalar nada: monta
+el bundle real (`dist/content-script.js`) con una API `chrome` simulada, despliega
+el panel y permite disparar cada caso con un botón.
 
 ## Matriz de casos
 

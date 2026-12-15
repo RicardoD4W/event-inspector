@@ -8,10 +8,14 @@ Chrome Extension (Manifest V3) — `/dist` folder loads via `chrome://extensions
 
 ```bash
 pnpm build   # Custom build: bootstrap → content-script → background → copy manifest
-pnpm dev     # vite dev server ( useless for extension testing )
+pnpm dev     # build + local server (http://127.0.0.1:8177) + automatic rebuild on src/ changes
+pnpm test    # build + bundle tests in jsdom (panel mount, capture, navigation)
+pnpm demo    # local server only (demo scenario, events lab, bundle harness)
 ```
 
-The actual build is in `scripts/build.mjs`, not just `vite build`.
+The actual build is in `scripts/build.mjs`, not just `vite build`. There is no
+`vite dev` / `vite preview` flow: a Chrome extension is not a web app, so `dev`
+serves the project locally and rebuilds `dist/` on every change.
 
 ## How to Test
 
@@ -21,6 +25,15 @@ The actual build is in `scripts/build.mjs`, not just `vite build`.
 4. Click "Load unpacked" → select `dist/`
 5. Click extension icon → panel appears
 6. Click page elements or fire events → events captured
+
+For a faster, non-Chrome check of the built bundle: `pnpm test` runs the real
+`dist/content-script.js` inside jsdom and asserts panel mount, native/custom
+capture, bubbles/composed metadata and every navigation transition.
+
+For a manual look: `pnpm dev` and open
+http://127.0.0.1:8177/demo/inspector-scenario.html — the inspector panel is
+deployed and each button fires an event with a different characteristic
+(`demo/events-lab.html` runs the same matrix as an automatic self-check).
 
 ## Architecture
 
@@ -56,7 +69,11 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 
 - `vite.config.ts` — Vite config with chrome120 target
 - `scripts/build.mjs` — Custom build orchestrator
-- `scripts/verify/harness.html` — Functional check of the built bundle (panel mount, capture, navigation)
+- `scripts/dev.mjs` — Dev loop: build + local server + watch
+- `scripts/test-bundle.mjs` — Bundle tests (jsdom) behind `pnpm test`
+- `scripts/verify/harness.html` — Browser-side check of the built bundle
+- `demo/inspector-scenario.html` — Interactive scenario: panel deployed + one button per event variant
+- `demo/events-lab.html` — Automatic self-check of the capture matrix
 - `SPECS/SPEC.md` — Spec with acceptance criteria
 - `SPECS/README.md` — Index of specs (active vs archived)
 - `SPECS/VERIFICATION.md` — Verification status

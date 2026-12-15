@@ -4,9 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
     "build": "tsc -p tsconfig.json && node scripts/build.mjs",
-    "preview": "vite preview",
+    "test": "pnpm build && node scripts/test-bundle.mjs",
     "verify:harness": "node scripts/verify/serve.mjs",
     "demo": "node scripts/verify/serve.mjs"
   },
@@ -16,6 +16,7 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "jsdom": "^31.3.0",
     "lit": "^3.3.2",
     "typescript": "~6.0.2",
     "vite": "^8.0.10"
