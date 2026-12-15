@@ -4,11 +4,7 @@
  */
 
 import type { CSSProperties } from "react";
-
-const THEME = {
-  accent: "#88C0D0",
-  bgDark: "#1D2430",
-};
+import { THEME } from "../theme";
 
 interface BackButtonProps {
   onClick: () => void;
