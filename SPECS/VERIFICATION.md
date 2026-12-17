@@ -17,8 +17,19 @@ Fecha: 2026-12-15
 | Integración (artefacto) | Node + jsdom | `scripts/test-bundle.mjs` | el bundle compilado `dist/content-script.js` con el hook de página real |
 | E2E | Playwright | `tests/e2e/` | Chromium real: extensión cargada desde `dist/` y flujo de UI del panel |
 
+Volumen actual: 70 checks del banco del bundle, 24 tests unitarios, 13 de
+integración y 5 E2E (79 tests en total).
+
 Comandos: `pnpm test` (build + bundle + unit + integración), `pnpm test:unit`,
-`pnpm test:integration`, `pnpm test:e2e`, `pnpm test:all`, `pnpm typecheck`.
+`pnpm test:integration`, `pnpm test:e2e` (compila `dist/` y lanza Playwright),
+`pnpm test:all`, `pnpm typecheck`.
+
+Limitación conocida del E2E: Playwright no puede simular el click real en el
+icono de la barra, y el disparo programático de `chrome.action.onClicked` no
+concede `activeTab`, así que la inyección del content script se verifica con
+una copia temporal de `dist/` que añade `host_permissions` (los bundles son
+los del build real). El service worker sí se comprueba contra `dist/` sin
+modificar.
 
 ## Tests Automatizados (Playwright)
 

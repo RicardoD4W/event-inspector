@@ -32,7 +32,7 @@ con la extensión cargada.
 | T1 | S1, S4, S5 | Base de infraestructura: devDependencies (`vitest`, `@testing-library/react`, `@testing-library/dom`, `@playwright/test`), `vitest.config.ts`, `playwright.config.ts` y scripts `test:unit`, `test:integration`, `test:e2e`, `test` | inline | `007efac` chore(test): add vitest and playwright test infrastructure |
 | T2 | S1, S3 | Extraer las funciones puras a módulos testeables (`formatDetail`, `eventsToCategories`/`categoriesToEvents`, geometría del highlight) y escribir los tests unitarios en `tests/unit/` | worker | `63415d9` refactor(domain): move the event category catalogue to the domain layer + `795dd2a` test(unit): cover formatDetail, categories, highlight geometry and css selector |
 | T3 | S1, S3 | Tests de integración de componentes con Vitest + jsdom + Testing Library en `tests/integration/` (panel, settings con filtro, detalle, payload, badges) | worker | `dd31c7d` test(integration): cover the panel components with testing library |
-| T4 | S1, S3 | Tests E2E con Playwright en `tests/e2e/`: extensión cargada desde `dist/` en Chromium y flujo de UI del panel sobre la página de demo | worker | pendiente |
+| T4 | S1, S3 | Tests E2E con Playwright en `tests/e2e/`: extensión cargada desde `dist/` en Chromium y flujo de UI del panel sobre la página de demo | worker | `e8f86a9` test(e2e): cover the extension and the panel in a real chromium |
 | T5 | S1, S2, S4 | Cierre: `pnpm test` ejecuta unit + integración, `pnpm test:e2e` aparte; documentar los comandos en `AGENTS.md` y corregir `SPECS/VERIFICATION.md` con el estado real | inline | pendiente |
 
 ## Log
@@ -88,3 +88,21 @@ con la extensión cargada.
   `categoriesToEvents`. Commit `63415d9`.
 - L14 (estado de verificación tras T2 y T3): `pnpm typecheck` limpio,
   `pnpm test` → 70/70 checks del bundle + 37 tests de Vitest (8 ficheros).
+- L15 (ejecución T4): 5 tests E2E con Playwright en `tests/e2e/`:
+  service worker MV3 y manifest de la extensión compilada, apertura del panel
+  en una página de fixture por el canal de mensajes de la extensión, y flujo
+  de UI del panel sobre la página de demo (filtro de búsqueda en settings,
+  payload del detalle y control de volver con icono). Verde y sin
+  dependencia de orden (`--repeat-each=2` en verde).
+- L16 (desviación T4, documentada): el click real en el icono de la barra no
+  lo puede simular Playwright, y `chrome.action.onClicked.dispatch` sí
+  dispara el listener real del service worker pero no concede `activeTab`, por
+  lo que la inyección falla con el manifest de `dist/` tal cual. El test de
+  apertura del panel usa una copia temporal de `dist/` con
+  `host_permissions: ["<all_urls>"]` añadidos solo a la copia; los bundles
+  (background, bootstrap, content-script, page-hook) son el build real. El
+  service worker sí se verifica contra el `dist/` sin modificar.
+- L17 (cierre T5): `pnpm test:e2e` compila `dist/` antes de lanzar Playwright;
+  `test-results/`, `playwright-report/` y `blob-report/` quedan ignorados.
+  `AGENTS.md` documenta los comandos por capa y `SPECS/VERIFICATION.md`
+  refleja el estado real de las tres capas.
