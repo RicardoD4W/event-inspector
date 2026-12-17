@@ -57,12 +57,7 @@ export function CollapsibleRow({
           }}
           style={collapsibleStyles.chevronButton}
         >
-          <ChevronIcon
-            style={{
-              transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
-              transition: "transform 150ms ease",
-            }}
-          />
+          <ChevronIcon style={collapsibleStyles.chevronIcon(expanded)} />
         </button>
         {header}
       </div>

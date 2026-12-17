@@ -28,10 +28,6 @@ export const THEME = {
 
   // Shadows
   shadow: "rgba(0, 0, 0, 0.4)",
-
-  // Fonts (for Panel.tsx compatibility)
-  fontMono: "'JetBrains Mono', 'Fira Code', 'Consolas', monospace",
-  fontUI: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
 };
 
 export const FONTS = {
@@ -44,9 +40,19 @@ export const TIMING = {
   normal: "250ms",
   slow: "400ms",
   easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+  exit: "200ms",
 };
+
+export const EXIT_DELAY_MS = Number.parseInt(TIMING.exit, 10);
 
 export const SCROLLBAR = {
   width: "thin" as const,
   color: `${THEME.border} transparent`,
+};
+
+export const HIGHLIGHT_OUTLINE = {
+  color: "#FF9800",
+  width: "2px",
+  offset: "2px",
+  durationMs: 2000,
 };

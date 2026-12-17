@@ -2,14 +2,14 @@ import { useState } from "react";
 import type { EventRecord } from "../../../../domain/entities/EventRecord";
 import {
   badgeStyles,
-  buttonStyles,
   detailStyles,
   scrollStyles,
   treeStyles,
+  viewStyles,
 } from "../../styles/components";
 import { formatTime } from "../../shared/formatTime";
-import { BackIcon } from "../../../../icons/back.icon";
-import { THEME } from "../../theme";
+import { BackButton } from "../../shared/BackButton";
+import { HighlightHint } from "../../shared/HighlightHint";
 import { useViewTransition } from "../../hooks/useViewTransition";
 import { ComposedPathTree, DomTree } from "./EventPath";
 import { formatDetail } from "./formatDetail";
@@ -34,28 +34,14 @@ export function EventDetail({
     <div
       style={{
         ...scrollStyles.detailView,
-        ...(visible ? scrollStyles.detailViewVisible : {}),
-        ...(isExiting ? scrollStyles.detailViewExiting : {}),
+        ...(visible ? viewStyles.visible : {}),
+        ...(isExiting
+          ? { ...viewStyles.exiting, transition: viewStyles.exitTransition }
+          : {}),
       }}
     >
       <div style={detailStyles.detailHeader}>
-        <button
-          type="button"
-          style={buttonStyles.backBtn}
-          onClick={onBack}
-          title="Back"
-          aria-label="Back"
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = "translateX(-2px)";
-            e.currentTarget.style.boxShadow = `0 4px 12px ${THEME.shadow}`;
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = "translateX(0)";
-            e.currentTarget.style.boxShadow = "none";
-          }}
-        >
-          <BackIcon size={14} />
-        </button>
+        <BackButton onClick={onBack} />
       </div>
 
       <div>
@@ -86,7 +72,7 @@ export function EventDetail({
             {event.eventType}
           </span>
           <span style={detailStyles.detailEventName}>{event.name}</span>
-          <span style={detailStyles.highlightHint}>👆 click to highlight</span>
+          <HighlightHint />
         </div>
 
         <div style={detailStyles.eventMeta}>

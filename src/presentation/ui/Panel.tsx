@@ -7,12 +7,6 @@
 
 import { useState, useCallback, useEffect } from "react";
 import type { EventRecord } from "../../domain/entities/EventRecord";
-import { ClearIcon } from "../../icons/clear.icon";
-import { ExitIcon } from "../../icons/exit.icon";
-import { ExpandIcon } from "../../icons/expand.icon";
-import { ContractIcon } from "../../icons/contract.icon";
-import { GearIcon } from "../../icons/gear.icon";
-import { HomeIcon } from "../../icons/home.icon";
 import { SettingsPanel } from "./SettingsPanel";
 import { EventList } from "./pages/EventList/EventList";
 import { EventDetail } from "./pages/EventDetail/EventDetail";
@@ -25,27 +19,16 @@ import {
   savePanelPosition,
 } from "../../infrastructure/store/ConfigStore";
 import type { EventCategory } from "../../domain/entities/EventCategories";
-import {
-  hostStyles,
-  panelStyles,
-} from "./styles/components";
+import { EXIT_DELAY_MS } from "./theme";
+import { LAYOUT } from "./styles/layout";
+import { hostStyles, panelStyles } from "./styles/components";
 
 export interface PanelProps {
   events: EventRecord[];
   onClear: () => void;
   onPauseToggle: () => void;
-  onEventClick?: (record: EventRecord) => void;
   paused?: boolean;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Constants & Theme
-// ─────────────────────────────────────────────────────────────────────────────
-
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Main Panel Component
-// ─────────────────────────────────────────────────────────────────────────────
 
 export function Panel(props: PanelProps) {
   const { events, onClear, onPauseToggle, paused = false } = props;
@@ -77,10 +60,9 @@ export function Panel(props: PanelProps) {
   );
   const [highlightColor, setHighlightColor] = useState("#D08770");
 
-  // Dragging state
   const [position, setPosition] = useState({
-    x: window.innerWidth - 420 - 30,
-    y: 20,
+    x: window.innerWidth - LAYOUT.panelInitialOffset - LAYOUT.rightMargin,
+    y: LAYOUT.edgeMargin,
   });
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
@@ -101,21 +83,18 @@ export function Panel(props: PanelProps) {
     (e: MouseEvent) => {
       if (!isDragging) return;
 
-      // Margen mínimo desde los bordes
-      const margin = 20;
-      const rightMargin = 30;
-
-      // Get panel dimensions (approximate)
-      const panelWidth = 400;
-      const panelMinHeight = 60;
-
-      // Calculate boundaries to keep panel on screen with margin
-      const maxX = window.innerWidth - panelWidth - rightMargin;
-      const maxY = window.innerHeight - panelMinHeight - margin;
+      const maxX = window.innerWidth - LAYOUT.panelWidth - LAYOUT.rightMargin;
+      const maxY = window.innerHeight - LAYOUT.panelMinHeight - LAYOUT.edgeMargin;
 
       setPosition({
-        x: Math.max(margin, Math.min(maxX, e.clientX - dragOffset.x)),
-        y: Math.max(margin, Math.min(maxY, e.clientY - dragOffset.y)),
+        x: Math.max(
+          LAYOUT.edgeMargin,
+          Math.min(maxX, e.clientX - dragOffset.x),
+        ),
+        y: Math.max(
+          LAYOUT.edgeMargin,
+          Math.min(maxY, e.clientY - dragOffset.y),
+        ),
       });
     },
     [isDragging, dragOffset],
@@ -125,7 +104,6 @@ export function Panel(props: PanelProps) {
     setIsDragging(false);
   }, []);
 
-  // Add global mouse event listeners when dragging
   useEffect(() => {
     if (isDragging) {
       window.addEventListener("mousemove", handleMouseMove);
@@ -138,7 +116,6 @@ export function Panel(props: PanelProps) {
   }, [isDragging, handleMouseMove, handleMouseUp]);
 
   const handleClose = useCallback(async () => {
-    // Save position before closing
     await savePanelPosition(position);
     window.dispatchEvent(new CustomEvent("event-inspector-close"));
   }, [position]);
@@ -159,7 +136,7 @@ export function Panel(props: PanelProps) {
     setTimeout(() => {
       setIsExiting(false);
       goBack();
-    }, 200);
+    }, EXIT_DELAY_MS);
   }, [goBack]);
 
   const handleSaveCategories = useCallback((categories: EventCategory[]) => {
@@ -171,7 +148,6 @@ export function Panel(props: PanelProps) {
     await saveHighlightColor(color);
   }, []);
 
-  // Load config on mount
   useEffect(() => {
     if (configLoaded) return;
 
@@ -241,7 +217,6 @@ export function Panel(props: PanelProps) {
           ...(isExiting ? panelStyles.panelCollapsingResize : {}),
         }}
       >
-        {/* Header - Draggable */}
         <Header
           view={view}
           minimized={minimized}
@@ -254,15 +229,8 @@ export function Panel(props: PanelProps) {
           onOpenSettings={openSettings}
           onGoHome={handleBack}
           onClose={handleClose}
-          ClearIcon={ClearIcon}
-          ExitIcon={ExitIcon}
-          ExpandIcon={ExpandIcon}
-          ContractIcon={ContractIcon}
-          GearIcon={GearIcon}
-          HomeIcon={HomeIcon}
         />
 
-        {/* Content — el botón de la cabecera contrae la vista completa en las tres vistas */}
         {!minimized && renderActiveView()}
       </div>
     </div>

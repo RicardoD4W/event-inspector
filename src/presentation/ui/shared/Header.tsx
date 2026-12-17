@@ -1,5 +1,11 @@
 import { useState } from "react";
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import { ClearIcon } from "../../../icons/clear.icon";
+import { ExitIcon } from "../../../icons/exit.icon";
+import { ExpandIcon } from "../../../icons/expand.icon";
+import { ContractIcon } from "../../../icons/contract.icon";
+import { GearIcon } from "../../../icons/gear.icon";
+import { HomeIcon } from "../../../icons/home.icon";
 import { actionStyles, buttonStyles, headerStyles, iconStyles } from "../styles/components";
 import type { View } from "../hooks/useNavigation";
 
@@ -15,12 +21,6 @@ export interface HeaderProps {
   onOpenSettings: () => void;
   onGoHome: () => void;
   onClose: () => void;
-  ClearIcon: React.ComponentType<{ style?: CSSProperties }>;
-  ExitIcon: React.ComponentType<{ style?: CSSProperties }>;
-  ExpandIcon: React.ComponentType<{ style?: CSSProperties }>;
-  ContractIcon: React.ComponentType<{ style?: CSSProperties }>;
-  GearIcon: React.ComponentType<{ style?: CSSProperties }>;
-  HomeIcon: React.ComponentType<{ style?: CSSProperties }>;
 }
 
 function getTitle(view: View): string {
@@ -97,12 +97,6 @@ export function Header({
   onOpenSettings,
   onGoHome,
   onClose,
-  ClearIcon,
-  ExitIcon,
-  ExpandIcon,
-  ContractIcon,
-  GearIcon,
-  HomeIcon,
 }: HeaderProps) {
   const isDetail = view === "detail";
   const isList = view === "list";

@@ -4,14 +4,33 @@
 
 import type { CSSProperties } from "react";
 import { THEME, TIMING, FONTS, SCROLLBAR } from "../theme";
+import { LAYOUT } from "./layout";
+
+// View enter/exit transition (shared by the detail and settings views)
+export const viewStyles = {
+  transition: `opacity ${TIMING.normal} ${TIMING.easing}, transform ${TIMING.normal} ${TIMING.easing}`,
+  exitTransition: `opacity ${TIMING.fast} ease, transform ${TIMING.fast} ease`,
+  enter: {
+    opacity: 0,
+    transform: "translateY(-12px)",
+  },
+  visible: {
+    opacity: 1,
+    transform: "translateY(0)",
+  },
+  exiting: {
+    opacity: 0,
+    transform: "translateY(-8px)",
+  },
+};
 
 // Host
 export const hostStyles = {
   host: {
     position: "fixed",
-    top: 20,
-    right: 20,
-    width: "400px",
+    top: LAYOUT.edgeMargin,
+    right: LAYOUT.edgeMargin,
+    width: `${LAYOUT.panelWidth}px`,
     zIndex: "2147483647",
     fontFamily: FONTS.ui,
     fontSize: "13px",
@@ -19,7 +38,7 @@ export const hostStyles = {
     transition: `width ${TIMING.slow} ${TIMING.easing}`,
   },
   hostExpanded: {
-    width: "440px",
+    width: `${LAYOUT.panelExpandedWidth}px`,
   },
 } satisfies Record<string, CSSProperties>;
 
@@ -33,7 +52,7 @@ export const panelStyles = {
     display: "flex",
     flexDirection: "column",
     overflow: "hidden",
-    maxHeight: "600px",
+    maxHeight: `${LAYOUT.panelMaxHeight}px`,
     opacity: 1,
     transform: "scale(1)",
     transition: `max-height ${TIMING.slow} ${TIMING.easing}, opacity ${TIMING.normal} ${TIMING.easing}, transform ${TIMING.slow} ${TIMING.easing}`,
@@ -43,11 +62,11 @@ export const panelStyles = {
     opacity: 0,
   },
   panelCollapsingResize: {
-    maxHeight: "600px",
+    maxHeight: `${LAYOUT.panelMaxHeight}px`,
     transform: "scale(0.95)",
   },
   panelExpanded: {
-    maxHeight: "620px",
+    maxHeight: `${LAYOUT.panelExpandedMaxHeight}px`,
     transform: "scale(1)",
   },
 } satisfies Record<string, CSSProperties>;
@@ -83,7 +102,6 @@ interface ButtonStyles {
   btn: CSSProperties;
   btnClose: CSSProperties;
   btnToggle: (active: boolean) => CSSProperties;
-  backBtn: CSSProperties;
   minimizeBtn: CSSProperties;
 }
 
@@ -133,17 +151,6 @@ export const buttonStyles: ButtonStyles = {
     justifyContent: "center",
     lineHeight: 1,
   }),
-  backBtn: {
-    background: THEME.accent,
-    border: "none",
-    color: THEME.bgDark,
-    padding: "8px 16px",
-    borderRadius: "6px",
-    cursor: "pointer",
-    fontSize: "12px",
-    fontWeight: 600,
-    transition: `all ${TIMING.fast} ${TIMING.easing}`,
-  },
   minimizeBtn: {
     background: THEME.bgLight,
     border: "none",
@@ -160,22 +167,67 @@ export const buttonStyles: ButtonStyles = {
   },
 };
 
+// Back button (shared by the settings and detail views)
+interface BackButtonStyleGroup {
+  button: CSSProperties;
+  small: CSSProperties;
+  medium: CSSProperties;
+  inline: CSSProperties;
+  hoverShadow: string;
+}
+
+export const backButtonStyles: BackButtonStyleGroup = {
+  button: {
+    background: THEME.accent,
+    border: "none",
+    color: THEME.bgDark,
+    padding: 0,
+    boxSizing: "border-box",
+    borderRadius: 6,
+    cursor: "pointer",
+    fontWeight: 600,
+    transition: `all ${TIMING.fast} ease`,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    alignSelf: "center",
+  },
+  small: {
+    width: 30,
+    height: 30,
+    fontSize: 11,
+  },
+  medium: {
+    width: 36,
+    height: 36,
+    fontSize: 12,
+  },
+  inline: {
+    display: "inline-flex",
+    alignSelf: "flex-start",
+  },
+  hoverShadow: "0 2px 8px rgba(0,0,0,0.3)",
+};
+
 // Icons
 export const iconStyles = {
   icon: { width: 18, height: 18 },
+  iconMedium: { width: 16, height: 16 },
   iconSmall: { width: 14, height: 14 },
+  iconTiny: { width: 12, height: 12 },
 } satisfies Record<string, CSSProperties>;
 
 // Scrollbar
 export const scrollStyles = {
-  virtualScrollContainer: {
+  scrollList: {
     overflowY: "auto",
     scrollbarWidth: SCROLLBAR.width,
     scrollbarColor: SCROLLBAR.color,
     paddingRight: "4px",
   },
   eventList: {
-    maxHeight: "340px",
+    maxHeight: `${LAYOUT.eventListMaxHeight}px`,
     overflowY: "visible",
     padding: "12px",
     flex: 1,
@@ -187,20 +239,11 @@ export const scrollStyles = {
     padding: "16px",
     opacity: 0,
     transform: "translateY(-12px)",
-    transition: `opacity ${TIMING.normal} ${TIMING.easing}, transform ${TIMING.normal} ${TIMING.easing}`,
-    maxHeight: "540px",
+    transition: viewStyles.transition,
+    maxHeight: `${LAYOUT.detailMaxHeight}px`,
     overflowY: "auto",
     scrollbarWidth: SCROLLBAR.width,
     scrollbarColor: SCROLLBAR.color,
-  },
-  detailViewVisible: {
-    opacity: 1,
-    transform: "translateY(0)",
-  },
-  detailViewExiting: {
-    opacity: 0,
-    transform: "translateY(-8px)",
-    transition: `opacity ${TIMING.fast} ease, transform ${TIMING.fast} ease`,
   },
   detailViewMinimized: {
     maxHeight: "0px",
@@ -352,27 +395,14 @@ export const collapsibleStyles = {
     color: THEME.fgDim,
     cursor: "pointer",
   },
+  chevronIcon: (expanded: boolean) => ({
+    transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
+    transition: `transform ${TIMING.fast} ease`,
+  }),
   content: {
     paddingTop: "8px",
     paddingLeft: "2%",
     paddingRight: "2%",
-  },
-};
-
-// View enter/exit transition (shared by the detail and settings views)
-export const viewStyles = {
-  transition: `opacity ${TIMING.normal} ${TIMING.easing}, transform ${TIMING.normal} ${TIMING.easing}`,
-  enter: {
-    opacity: 0,
-    transform: "translateY(-12px)",
-  },
-  visible: {
-    opacity: 1,
-    transform: "translateY(0)",
-  },
-  exiting: {
-    opacity: 0,
-    transform: "translateY(-8px)",
   },
 };
 
@@ -471,6 +501,13 @@ export const detailStyles = {
 } satisfies Record<string, CSSProperties>;
 
 // Tree styles (for event path)
+const treeEmptyBase: CSSProperties = {
+  color: THEME.fgDim,
+  fontStyle: "italic",
+  padding: "8px",
+  fontSize: "12px",
+};
+
 export const treeStyles = {
   treeSection: {
     borderTop: `1px solid ${THEME.border}`,
@@ -491,12 +528,8 @@ export const treeStyles = {
     overflowX: "auto",
     overflowY: "hidden",
   },
-  treeEmpty: {
-    color: THEME.fgDim,
-    fontStyle: "italic",
-    padding: "8px",
-    fontSize: "12px",
-  },
+  treeEmpty: treeEmptyBase,
+  treeEmptySpaced: { ...treeEmptyBase, padding: "12px" },
   treeNode: {
     display: "flex",
     alignItems: "center",
@@ -506,6 +539,8 @@ export const treeStyles = {
     color: THEME.borderLight,
     marginRight: "6px",
     userSelect: "none",
+    display: "inline-flex",
+    alignItems: "center",
   },
   treeSelector: {
     color: THEME.fgMuted,
@@ -523,5 +558,131 @@ export const treeStyles = {
     fontSize: "9px",
     fontWeight: 700,
     letterSpacing: "0.5px",
+  },
+} satisfies Record<string, CSSProperties>;
+
+// Settings view
+export const settingsStyles = {
+  view: {
+    padding: "12px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "16px",
+  },
+  toolbar: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "8px",
+  },
+  searchInput: {
+    width: "45%",
+    height: 36,
+    flexShrink: 0,
+    boxSizing: "border-box",
+    background: THEME.bgDark,
+    border: `1px solid ${THEME.border}`,
+    borderRadius: "6px",
+    padding: "0 10px",
+    color: THEME.fg,
+    fontFamily: FONTS.ui,
+    fontSize: "12px",
+    outline: "none",
+  },
+  sectionTitle: {
+    margin: "0 0 10px 0",
+    fontSize: "11px",
+    fontWeight: 600,
+    color: THEME.fgDim,
+    textTransform: "uppercase",
+    letterSpacing: "0.5px",
+  },
+  categoryList: {
+    display: "flex",
+    flexDirection: "column",
+    maxHeight: `${LAYOUT.settingsCategoryMaxHeight}px`,
+    overflowY: "auto",
+    paddingRight: "4px",
+    scrollbarWidth: SCROLLBAR.width,
+    scrollbarColor: SCROLLBAR.color,
+  },
+  emptyState: {
+    padding: "10px",
+    color: THEME.fgDim,
+    fontSize: "11px",
+    textAlign: "center",
+  },
+  categoryRow: {
+    marginBottom: "2px",
+  },
+  categoryHeader: {
+    padding: "8px 10px",
+    borderRadius: "4px",
+    cursor: "pointer",
+    transition: `background ${TIMING.fast} ease`,
+  },
+  categoryContent: {
+    paddingLeft: "36px",
+    paddingTop: "4px",
+    paddingBottom: "8px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "4px",
+  },
+  categoryCheckbox: {
+    width: "16px",
+    height: "16px",
+    accentColor: THEME.accentGreen,
+    cursor: "pointer",
+  },
+  categoryLabel: {
+    flex: 1,
+    fontSize: "12px",
+  },
+  categoryCount: {
+    fontSize: "11px",
+    fontFamily: FONTS.mono,
+  },
+  eventRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    padding: "4px 8px",
+    borderRadius: "4px",
+    cursor: "pointer",
+    transition: `background ${TIMING.fast} ease`,
+  },
+  eventCheckbox: {
+    width: "14px",
+    height: "14px",
+    accentColor: THEME.accentGreen,
+    cursor: "pointer",
+  },
+  eventName: {
+    fontSize: "11px",
+    fontFamily: FONTS.mono,
+  },
+  colorRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+  },
+  colorPicker: {
+    width: "40px",
+    height: "30px",
+    border: "none",
+    borderRadius: "4px",
+    cursor: "pointer",
+    padding: 0,
+  },
+  colorText: {
+    flex: 1,
+    background: THEME.bgDark,
+    border: `1px solid ${THEME.border}`,
+    borderRadius: "4px",
+    padding: "6px 10px",
+    color: THEME.fg,
+    fontFamily: FONTS.mono,
+    fontSize: "12px",
   },
 } satisfies Record<string, CSSProperties>;

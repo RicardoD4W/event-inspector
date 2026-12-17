@@ -1,10 +1,9 @@
 import type { EventRecord } from "../../../../domain/entities/EventRecord";
 import { badgeStyles, groupStyles, scrollStyles } from "../../styles/components";
+import { LAYOUT } from "../../styles/layout";
 import { CollapsibleRow } from "../../shared/CollapsibleRow";
-import { VirtualScroll } from "../../shared/VirtualScroll";
+import { ScrollList } from "../../shared/ScrollList";
 import { EventListItem } from "./EventListItem";
-
-const EVENT_ITEM_HEIGHT = 32;
 
 interface EventGroupProps {
   events: EventRecord[];
@@ -41,10 +40,9 @@ function EventGroup({
       }
     >
       {events.length > 0 ? (
-        <VirtualScroll
+        <ScrollList
           items={events}
-          itemHeight={EVENT_ITEM_HEIGHT}
-          maxHeight={120}
+          maxHeight={LAYOUT.groupScrollMaxHeight}
           renderItem={(event) => (
             <EventListItem event={event} onClick={onEventClick} />
           )}
