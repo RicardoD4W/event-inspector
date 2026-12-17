@@ -10,22 +10,35 @@ import { DEFAULT_CONFIG, DEFAULT_ENABLED_CATEGORIES, DEFAULT_HIGHLIGHT_COLOR } f
 
 const STORAGE_KEY = "event-inspector-config";
 
-let cachedConfig: AppConfig | null = null;
-let initPromise: Promise<AppConfig> | null = null;
+let configPromise: Promise<AppConfig> | null = null;
+let currentConfig: AppConfig = DEFAULT_CONFIG;
+
+function normalizeConfig(stored?: Partial<AppConfig>): AppConfig {
+  return {
+    panelPosition: stored?.panelPosition ?? null,
+    enabledCategories: stored?.enabledCategories ?? DEFAULT_ENABLED_CATEGORIES,
+    highlightColor: stored?.highlightColor ?? DEFAULT_HIGHLIGHT_COLOR,
+  };
+}
 
 /**
- * Initialize config storage if empty
+ * Read the config from the storage, seeding the defaults the first time
  */
-async function ensureStorage(): Promise<void> {
+function readConfigFromStorage(): Promise<AppConfig> {
   return new Promise((resolve) => {
     chrome.storage.local.get(STORAGE_KEY, (result) => {
-      if (!result[STORAGE_KEY]) {
+      const stored = result[STORAGE_KEY] as AppConfig | undefined;
+
+      if (!stored) {
         chrome.storage.local.set({ [STORAGE_KEY]: DEFAULT_CONFIG }, () => {
-          resolve();
+          currentConfig = normalizeConfig(DEFAULT_CONFIG);
+          resolve(currentConfig);
         });
-      } else {
-        resolve();
+        return;
       }
+
+      currentConfig = normalizeConfig(stored);
+      resolve(currentConfig);
     });
   });
 }
@@ -33,42 +46,30 @@ async function ensureStorage(): Promise<void> {
 /**
  * Load configuration from storage
  */
-export async function loadConfig(): Promise<AppConfig> {
-  if (cachedConfig) {
-    return cachedConfig;
+export function loadConfig(): Promise<AppConfig> {
+  if (!configPromise) {
+    configPromise = readConfigFromStorage();
   }
 
-  // Prevent multiple concurrent loads
-  if (initPromise) {
-    return initPromise;
-  }
+  return configPromise;
+}
 
-  initPromise = new Promise(async (resolve) => {
-    await ensureStorage();
-    
-    chrome.storage.local.get(STORAGE_KEY, (result) => {
-      const stored = result[STORAGE_KEY] as AppConfig | undefined;
-      cachedConfig = {
-        panelPosition: stored?.panelPosition ?? null,
-        enabledCategories: stored?.enabledCategories ?? DEFAULT_ENABLED_CATEGORIES,
-        highlightColor: stored?.highlightColor ?? DEFAULT_HIGHLIGHT_COLOR,
-      };
-      initPromise = null;
-      resolve(cachedConfig!);
-    });
-  });
-
-  return initPromise;
+/**
+ * Get the highlight color of the current config
+ */
+export function getHighlightColor(): string {
+  return currentConfig.highlightColor;
 }
 
 /**
  * Save configuration to storage
  */
 export async function saveConfig(config: AppConfig): Promise<void> {
-  cachedConfig = config;
-  
+  currentConfig = normalizeConfig(config);
+  configPromise = Promise.resolve(currentConfig);
+
   return new Promise((resolve) => {
-    chrome.storage.local.set({ [STORAGE_KEY]: config }, () => {
+    chrome.storage.local.set({ [STORAGE_KEY]: currentConfig }, () => {
       resolve();
     });
   });
@@ -106,7 +107,9 @@ export function subscribeToConfigChanges(callback: (config: AppConfig) => void):
     if (areaName !== "local" || !changes[STORAGE_KEY]) return;
 
     const stored = changes[STORAGE_KEY].newValue as AppConfig | undefined;
-    callback(stored ?? DEFAULT_CONFIG);
+    const config = normalizeConfig(stored);
+    currentConfig = config;
+    configPromise = Promise.resolve(config);
+    callback(config);
   });
 }
-

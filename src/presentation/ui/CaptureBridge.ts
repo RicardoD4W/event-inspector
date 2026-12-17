@@ -9,20 +9,41 @@
 import { initInterceptor } from "../../infrastructure/event-capture/CustomEventInterceptor";
 import {
   addCustomEvent,
+  addEventRecord,
   clearEvents,
   getEvents,
   startCapture,
   toggleCapture,
 } from "../../infrastructure/event-capture/NativeEventCapture";
+import {
+  formatSelector,
+  type ElementDescriptor,
+} from "../../infrastructure/css-selector/CssSelector";
 import { loadConfig } from "../../infrastructure/store/ConfigStore";
 import { setState } from "../../infrastructure/store/StateStore";
 import { categoriesToEvents } from "../../application/categories";
 import { DEFAULT_CONFIG } from "../../domain/entities/AppConfig";
+import { generateEventId } from "../../domain/entities/EventRecord";
 import type { AppConfig } from "../../domain/entities/AppConfig";
+import type { EventRecord } from "../../domain/entities/EventRecord";
 
 export interface CaptureBridgeOptions {
   panelContainerId: string;
 }
+
+export interface PageHookMessage {
+  eventType: string;
+  targetPath?: unknown;
+  detail?: unknown;
+  bubbles?: boolean;
+  composed?: boolean;
+}
+
+export type TargetResolver = (
+  descriptors: ElementDescriptor[],
+) => Element | null;
+
+const DISPLAY_ONLY_TAGS = ["window", "document"];
 
 export function applyCaptureFilter(
   categories: AppConfig["enabledCategories"],
@@ -58,6 +79,88 @@ export function toggleCaptureState(): void {
   );
 }
 
+function toDescriptor(value: unknown): ElementDescriptor | null {
+  if (typeof value === "string") {
+    return value ? { tag: value } : null;
+  }
+
+  if (!value || typeof value !== "object") return null;
+
+  const raw = value as Record<string, unknown>;
+  const tag = typeof raw.tag === "string" ? raw.tag : "";
+  if (!tag) return null;
+
+  const descriptor: ElementDescriptor = { tag };
+
+  if (typeof raw.id === "string" && raw.id) {
+    descriptor.id = raw.id;
+  }
+  if (Array.isArray(raw.classes)) {
+    descriptor.classes = raw.classes.filter(
+      (entry): entry is string => typeof entry === "string" && entry !== "",
+    );
+  }
+  if (typeof raw.dataTestid === "string" && raw.dataTestid) {
+    descriptor.dataTestid = raw.dataTestid;
+  }
+  if (typeof raw.dataTest === "string" && raw.dataTest) {
+    descriptor.dataTest = raw.dataTest;
+  }
+
+  return descriptor;
+}
+
+function normalizeDescriptors(value: unknown): ElementDescriptor[] {
+  if (!Array.isArray(value)) return [];
+
+  return value
+    .map((entry) => toDescriptor(entry))
+    .filter((descriptor): descriptor is ElementDescriptor => descriptor !== null);
+}
+
+function resolveTargetElement(
+  descriptors: ElementDescriptor[],
+): Element | null {
+  for (const descriptor of descriptors) {
+    if (DISPLAY_ONLY_TAGS.includes(descriptor.tag.toLowerCase())) continue;
+
+    try {
+      const element = document.querySelector(formatSelector(descriptor));
+      if (element && element.isConnected) {
+        return element;
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  return null;
+}
+
+export function toCustomEventRecord(
+  message: PageHookMessage,
+  resolveTarget: TargetResolver,
+): EventRecord {
+  const descriptors = normalizeDescriptors(message.targetPath);
+  const selectors = descriptors.map((descriptor) =>
+    formatSelector(descriptor),
+  );
+  const targetElement = resolveTarget(descriptors) ?? document.body;
+
+  return {
+    id: generateEventId(),
+    name: message.eventType,
+    eventType: "custom",
+    target: selectors[0] ?? "body",
+    targetElement,
+    timestamp: Date.now(),
+    detail: message.detail,
+    composedPathSelectors: selectors,
+    composed: message.composed,
+    bubbles: message.bubbles,
+  };
+}
+
 export function initCaptureBridge({
   panelContainerId,
 }: CaptureBridgeOptions): void {
@@ -75,36 +178,8 @@ export function initCaptureBridge({
   window.addEventListener("message", (event: MessageEvent) => {
     if (event.data?.type !== "__EVENT_INSPECTOR_CUSTOM_EVENT__") return;
 
-    const { eventType, targetPath, pathFull, detail, bubbles, composed } =
-      event.data;
-
-    let displayTarget = "body";
-    let targetElement: Element = document.body;
-
-    if (targetPath && targetPath.length > 0) {
-      displayTarget = targetPath[0];
-      for (const sel of targetPath as string[]) {
-        try {
-          const el = document.querySelector(sel);
-          if (el && el.isConnected) {
-            targetElement = el as Element;
-            break;
-          }
-        } catch {
-          continue;
-        }
-      }
-    }
-
-    const pathSelectors = pathFull || targetPath;
-    addCustomEvent(
-      eventType,
-      targetElement,
-      detail,
-      displayTarget,
-      pathSelectors,
-      composed,
-      bubbles,
+    addEventRecord(
+      toCustomEventRecord(event.data as PageHookMessage, resolveTargetElement),
     );
   });
 }

@@ -12,7 +12,6 @@ import {
   initCaptureBridge,
   resolveEnabledCategories,
 } from "../ui/CaptureBridge";
-import { outlineHighlight } from "../ui/shared/outlineHighlight";
 import {
   clearEvents,
   stopCapture,
@@ -84,12 +83,3 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
   return true;
 });
-
-window.addEventListener(
-  "event-inspector-event-click",
-  ((e: CustomEvent) => {
-    if (e.detail?.targetElement) {
-      outlineHighlight(e.detail.targetElement as HTMLElement);
-    }
-  }) as EventListener,
-);

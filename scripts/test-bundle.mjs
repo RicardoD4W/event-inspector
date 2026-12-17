@@ -28,6 +28,17 @@ function check(name, condition, detail = "") {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+async function waitFor(predicate, timeoutMs = 4000) {
+  const deadline = Date.now() + timeoutMs;
+
+  while (Date.now() < deadline) {
+    if (predicate()) return true;
+    await wait(25);
+  }
+
+  return predicate();
+}
+
 function readDist(file) {
   const target = path.join(DIST, file);
   if (!fs.existsSync(target)) return null;
@@ -66,7 +77,7 @@ async function run() {
   }
 
   const virtualConsole = new VirtualConsole();
-  virtualConsole.on("jsdomError", () => {});
+  virtualConsole.on("jsdomError", (e) => console.log("[JSDOM-ERR]", e.message, e.detail && e.detail.stack));
   virtualConsole.on("error", () => {});
 
   const dom = new JSDOM(
@@ -147,7 +158,7 @@ async function run() {
   window.document
     .getElementById("target")
     .dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(120);
+  await waitFor(() => /Native\s*1/.test(panelText()));
   check("native click is captured", /Native\s*1/.test(panelText()), panelText().slice(0, 60));
 
   window.document.getElementById("nested").dispatchEvent(
@@ -157,7 +168,7 @@ async function run() {
       detail: { a: 1 },
     }),
   );
-  await wait(120);
+  await waitFor(() => /Custom\s*1/.test(panelText()));
   check("custom event is captured", /Custom\s*1/.test(panelText()), panelText().slice(0, 80));
 
   const customBadge = Array.from(container.querySelectorAll("span")).find(
@@ -594,7 +605,7 @@ async function run() {
   window.document
     .getElementById("target")
     .dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(150);
+  await waitFor(() => nativeBadgeCount() === 0);
   check(
     "disabling a category stops the capture of its events",
     nativeBadgeCount() === 0,
@@ -605,7 +616,7 @@ async function run() {
   window.document
     .getElementById("target")
     .dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(150);
+  await waitFor(() => nativeBadgeCount() === 1);
   check(
     "re-enabling a category restores the capture of its events",
     nativeBadgeCount() === 1,

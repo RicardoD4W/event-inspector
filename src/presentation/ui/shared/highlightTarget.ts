@@ -1,4 +1,4 @@
-import { THEME } from "../theme";
+import { getHighlightColor } from "../../../infrastructure/store/ConfigStore";
 import {
   START_SCALE,
   insetRect,
@@ -30,7 +30,7 @@ export function highlightTarget(element: Element): void {
     top: ${startBox.top}px;
     width: ${startBox.width}px;
     height: ${startBox.height}px;
-    border: 3px solid ${THEME.accentOrange};
+    border: 3px solid ${getHighlightColor()};
     border-radius: 6px;
     pointer-events: none;
     user-select: none;
