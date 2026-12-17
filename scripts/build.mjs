@@ -2,13 +2,13 @@
  * Custom build script for Chrome Extension
  *
  * Build order:
- * 1. bootstrap.ts → Polyfill for process (runs first)
+ * 1. bootstrap.ts → Font preload (runs first)
  * 2. content-script.ts → IIFE (script clásico, tiene acceso a customElements)
  * 3. background.ts → ES module (service worker)
  * 4. Copy manifest.json to dist
  */
 
-import { build, defineConfig } from 'vite'
+import { build } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
@@ -18,13 +18,15 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
 const DIST = resolve(ROOT, 'dist')
 
+const PROCESS_ENV_DEFINES = { 'process.env.NODE_ENV': JSON.stringify('production') }
+
 // Ensure dist exists
 if (!existsSync(DIST)) {
   mkdirSync(DIST, { recursive: true })
 }
 
 async function buildBootstrap() {
-  console.log('Building bootstrap (polyfill)...')
+  console.log('Building bootstrap (font preload)...')
 
   await build({
     configFile: false,
@@ -43,9 +45,7 @@ async function buildBootstrap() {
         },
       },
     },
-    define: {
-      'process.env.NODE_ENV': '"production"',
-    },
+    define: PROCESS_ENV_DEFINES,
   })
 
   console.log('✓ bootstrap.js built')
@@ -74,14 +74,7 @@ async function buildContentScript() {
         },
       },
     },
-    resolve: {
-      alias: {
-        '@': resolve(ROOT, 'src'),
-      },
-    },
-    define: {
-      'process.env.NODE_ENV': '"production"',
-    },
+    define: PROCESS_ENV_DEFINES,
   })
 
   console.log('✓ content-script.js built')
@@ -103,6 +96,7 @@ async function buildBackground() {
         },
       },
     },
+    define: PROCESS_ENV_DEFINES,
   })
   
   console.log('✓ background.js built')

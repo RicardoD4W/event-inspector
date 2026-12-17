@@ -50,14 +50,14 @@ deployed and each button fires an event with a different characteristic
 ```
 dist/
 ├── manifest.json       # Extension config (v3)
-├── bootstrap.js        # Polyfill + font preload (runs first)
+├── bootstrap.js        # Font preload (runs first)
 ├── content-script.js   # React panel + event capture (IIFE, bundled)
 ├── page-hook.js        # Hook in PAGE context for custom events
 └── background.js       # Service worker (ES module)
 ```
 
 **Entry points in `src/`:**
-- `src/bootstrap.ts` — Polyfill for `process.env`
+- `src/bootstrap.ts` — Font preload at `document_start`
 - `src/page-hook.js` — Hook in page context (NOT TypeScript, copied directly)
 - `src/presentation/entry/content-script.tsx` — Main entry (React + event capture)
 - `src/background.ts` — Extension service worker
@@ -77,8 +77,7 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 
 ## Key Files
 
-- `vite.config.ts` — Vite config with chrome120 target
-- `scripts/build.mjs` — Custom build orchestrator
+- `scripts/build.mjs` — Custom build orchestrator (the only build entry)
 - `scripts/dev.mjs` — Dev loop: build + local server + watch
 - `scripts/test-bundle.mjs` — Bundle tests (jsdom) behind `pnpm test`
 - `scripts/verify/harness.html` — Browser-side check of the built bundle
@@ -104,7 +103,7 @@ Chrome Extension content scripts run in an **isolated JavaScript context** — t
 - **Extension loads via Chrome**, not browser. Dev server useless for extension testing.
 - **Context isolation is real** — page events need page-hook.js injected separately.
 - Native events captured via `window.addEventListener(..., { capture: true })`.
-- React needs polyfill (`process.env`) — handled in `bootstrap.ts`.
+- `process.env.NODE_ENV` is inlined at build time by `scripts/build.mjs`; the bundles need no runtime polyfill.
 - `addCustomEvent()` must call `syncEvents()` to update React state.
 - Custom section is expanded by default in the panel.
 - `document.head` is null at `document_start` — use `document.documentElement` in bootstrap.

@@ -55,7 +55,7 @@ modificar.
 | Archivo | Descripción |
 |---------|-------------|
 | `src/page-hook.js` | Hook en page context (world: MAIN) |
-| `src/bootstrap.ts` | Polyfill para React + font preload |
+| `src/bootstrap.ts` | Font preload |
 | `src/background.ts` | Service worker con inyección de scripts |
 | `src/presentation/entry/content-script.tsx` | Entry point React + listener postMessage |
 | `src/infrastructure/event-capture/CustomEventInterceptor.ts` | Hook en content context |
