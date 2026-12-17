@@ -115,3 +115,33 @@ funcionalidad.
   L4 `useViewTransition` y los estilos de entrada/salida duplicados
   (`useViewTransition.ts` 6-14; `components.ts` 186-208 frente a 360-377;
   `Panel.tsx` 157-164).
+- L14 (auditoría reconstruida de la capa de captura, T5): H2 hay tres sistemas
+  de highlight: `highlightTarget.ts:13` (el real, con ripple y la geometría de
+  `highlightGeometry`), `content-script.tsx:122-136` (outline inline con
+  `#FF9800` fijo) y `content-script.tsx:259-273` (copia byte a byte del
+  anterior, registrada globalmente y nunca retirada): un click dispara los dos
+  outlines y el ripple, y el color ignora `config.highlightColor`. Además
+  `Panel.tsx:150` enruta por el canal `event-inspector-event-click`
+  (`content-script.tsx:75-80`) mientras `Panel.tsx:222` llama al ripple
+  directamente. M1 dos dialectos de selector: `CssSelector.ts:10-38`
+  (`#id`, `[data-testid]`, `[data-test]`, `tag.cls1.cls2`) frente a
+  `page-hook.js:96-117` (`tag` con todas las clases y `#id`), y
+  `page-hook.js:122-196` (`getSelector`, `getShadowDOMSelector`, `getClasses`)
+  es código muerto; la UI muestra una u otra gramática según el tipo de evento
+  (`EventPath.tsx:16` frente a `EventPath.tsx:57-83`). M2 el page hook manda el
+  mismo array bajo `targetPath` y `pathFull` (`page-hook.js:49-70`, `75-76`),
+  el consumidor usa `targetPath[0]` como display y como clave de
+  `querySelector` (`content-script.tsx:227-242`) y los pseudo-selectores
+  `"window"`/`"document"` (`page-hook.js:62-67`) hacen que `querySelector`
+  lance y el error se trague en el `catch` vacío
+  (`content-script.tsx:236-238`). O3 los dos puertos de
+  `EventCapturePort.ts:10` y `:71` no tienen implementación ni consumidores, y
+  su `startCapture(): void` contradice el `startCapture(eventTypes)` real;
+  `ConfigStore.ts:13-14` mantiene dos memoizaciones (valor y promesa) que
+  pueden divergir, hace dos `storage.get` por carga (`ConfigStore.ts:21` y
+  `:49`) y `subscribeToConfigChanges` no refresca el valor cacheado, y
+  `Panel.tsx:178` carga la config por su cuenta. Costuras de test: el
+  `EventRecord` del mensaje del page hook se construye inline en
+  `content-script.tsx:218-247` sin función extraíble, y el listener nativo vive
+  en estado de módulo (`NativeEventCapture.ts:22-60`, `68-90`), por lo que
+  `tests/unit/capture-filter.test.ts` solo puede probar el singleton.
