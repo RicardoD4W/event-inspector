@@ -123,11 +123,9 @@ async function run() {
     },
   };
 
-  // Page hook first (it owns dispatchEvent in the page context), then mark the
-  // prototype as hooked so the content-context interceptor does not capture the
-  // same events twice — same situation as the real extension (isolated world).
+  // The page hook owns dispatchEvent in the page context, exactly as the real
+  // extension does with world: "MAIN"; the content context never hooks it.
   window.eval(pageHook);
-  window.EventTarget.prototype.dispatchEvent.__eventInspectorHooked__ = true;
   window.eval(bundle);
 
   await wait(50);

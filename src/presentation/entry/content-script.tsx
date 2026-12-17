@@ -63,7 +63,7 @@ function initHooks(): void {
   }
   (window as any).__eventInspectorHooksReady__ = true;
 
-  initCaptureBridge({ panelContainerId: PANEL_CONTAINER_ID });
+  initCaptureBridge();
 }
 
 initHooks();

@@ -6,9 +6,7 @@
  * and the capture filter derived from the enabled categories.
  */
 
-import { initInterceptor } from "../../infrastructure/event-capture/CustomEventInterceptor";
 import {
-  addCustomEvent,
   addEventRecord,
   startCapture,
   toggleCapture,
@@ -24,10 +22,6 @@ import { DEFAULT_CONFIG } from "../../domain/entities/AppConfig";
 import { generateEventId } from "../../domain/entities/EventRecord";
 import type { AppConfig } from "../../domain/entities/AppConfig";
 import type { EventRecord } from "../../domain/entities/EventRecord";
-
-export interface CaptureBridgeOptions {
-  panelContainerId: string;
-}
 
 export interface PageHookMessage {
   eventType: string;
@@ -157,20 +151,7 @@ export function toCustomEventRecord(
   };
 }
 
-export function initCaptureBridge({
-  panelContainerId,
-}: CaptureBridgeOptions): void {
-  initInterceptor((event: CustomEvent, target: EventTarget) => {
-    const element = target as Element;
-    if (element instanceof Element) {
-      if (element.id !== panelContainerId) {
-        addCustomEvent(event.type, element, event.detail);
-      }
-    }
-  });
-
-  console.log("[EventInspector] Hooks initialized");
-
+export function initCaptureBridge(): void {
   window.addEventListener("message", (event: MessageEvent) => {
     if (event.data?.type !== "__EVENT_INSPECTOR_CUSTOM_EVENT__") return;
 

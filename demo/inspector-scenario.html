@@ -115,11 +115,6 @@
 
     <!-- Page hook real: se ejecuta en el contexto de la página, igual que world: "MAIN" -->
     <script src="/dist/page-hook.js"></script>
-    <script>
-      // El content script corre en el mismo contexto en esta demo: marcamos el
-      // prototipo como ya hookeado para que su interceptor no capture dos veces.
-      EventTarget.prototype.dispatchEvent.__eventInspectorHooked__ = true;
-    </script>
     <!-- Bundle real de la extensión -->
     <script src="/dist/content-script.js"></script>
 
