@@ -38,7 +38,7 @@ funcionalidad.
 | T5 | S1, S2, S4 | H2 + M2 + M1 + O3: un solo sistema de highlight, un solo dialecto de selectores, borrado del puerto sin implementación y `ConfigStore` con una sola promesa memoizada; costuras de test (`toCustomEventRecord`, factoría de captura) | `src/presentation/entry/content-script.tsx`, `src/page-hook.js`, `src/infrastructure/css-selector/**`, `src/application/**` | `cacea74` |
 | T6 | S1, S4, S6 | Cierre: suite completa en verde, `SPECS/VERIFICATION.md` y `SPECS/SPEC.md` al día, `AGENTS.md` coherente | docs | `0da95ef` |
 | T7 | S1, S2, S4 | M3 (reconstruido): el store es el único dueño de los eventos capturados; se elimina la dependencia circular `StateStore` ↔ `NativeEventCapture` y las tres implementaciones divergentes del borrado; la bandera de pausa vive en un solo sitio | `src/infrastructure/store/StateStore.ts`, `src/infrastructure/event-capture/NativeEventCapture.ts`, `src/presentation/ui/CaptureBridge.ts`, `src/presentation/entry/content-script.tsx` | `b982cf9` |
-| T8 | S1, S2, S4 | El page hook se vuelve a inyectar tras navegar o cerrar la pestaña (bug: los eventos custom se pierden en silencio) y se elimina el segundo sistema de intercepción de eventos custom, muerto en el contexto aislado | `src/background.ts`, `src/infrastructure/event-capture/CustomEventInterceptor.ts`, `src/presentation/ui/CaptureBridge.ts`, `demo/**` | pendiente |
+| T8 | S1, S2, S4 | El page hook se vuelve a inyectar tras navegar o cerrar la pestaña (bug: los eventos custom se pierden en silencio) y se elimina el segundo sistema de intercepción de eventos custom, muerto en el contexto aislado | `src/background.ts`, `src/infrastructure/event-capture/CustomEventInterceptor.ts`, `src/presentation/ui/CaptureBridge.ts`, `demo/**` | `563e4fd` + `be184d3` |
 | T9 | S1, S2, S4 | Color de highlight duplicado en tres módulos, exports y estilos muertos, y deriva del banco y del demo con el protocolo del page hook | `src/presentation/ui/theme.ts`, `src/presentation/ui/styles/**`, `src/presentation/ui/Panel.tsx`, `scripts/verify/harness.html`, `demo/**` | pendiente |
 
 ## Log
@@ -296,3 +296,25 @@ funcionalidad.
   panel en marcha y sin capturar nada. Con una sola verdad para la bandera,
   reabrir vuelve a capturar. Es la convergencia que pedía el requisito 5 de
   T7, no un efecto colateral.
+- L29 (ejecución T8, N5): el conjunto `pageHookInjectedTabs` del service worker
+  solo crecía, así que tras una navegación la pestaña seguía marcada como
+  inyectada y el page hook (que se reinstala por documento) no volvía a
+  inyectarse: los eventos custom del documento nuevo se perdían en silencio.
+  `src/background.ts` olvida la pestaña cuando se cierra
+  (`chrome.tabs.onRemoved`) y cuando empieza a cargar otro documento
+  (`chrome.tabs.onUpdated` con `status === "loading"`), de modo que el
+  siguiente click en el icono vuelve a inyectar los scripts. Test primero en
+  `tests/unit/background-injection.test.ts` (4 tests: inyecta el page hook y
+  el content script en el primer click, no reinyecta mientras el documento no
+  cambia, reinyecta tras navegar y olvida la pestaña al cerrarse), en rojo
+  (2 de 4 fallos) antes de implementar y en verde después. Commit `563e4fd`.
+- L30 (ejecución T8, N4): se borra `CustomEventInterceptor.ts`, que hookeaba
+  `dispatchEvent` en el contexto aislado del content script, donde por
+  definición no puede ver los `dispatchEvent` de la página (el page hook ya
+  cubre ese caso). Se desenlaza del bridge de captura (que pierde
+  `panelContainerId`, ya sin uso) y se elimina el apaño que obligaba a la
+  demo y al banco jsdom a marcar el prototipo como hookeado a mano. Commit
+  `be184d3` (-68/+4).
+- L31 (verificación T8): `pnpm typecheck` limpio; `pnpm test` con 73/73 checks
+  del banco y 79 tests de Vitest en 17 ficheros; `pnpm test:e2e` con 5 tests de
+  Playwright. Verificado por el padre antes de commitear.
