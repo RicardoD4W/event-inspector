@@ -40,7 +40,16 @@ async function injectScripts(tabId: number): Promise<void> {
 
 /**
  * Handle extension icon click
- */
+ */chrome.tabs.onRemoved.addListener((tabId) => {
+  pageHookInjectedTabs.delete(tabId);
+});
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  if (changeInfo.status === "loading") {
+    pageHookInjectedTabs.delete(tabId);
+  }
+});
+
 chrome.action.onClicked.addListener(async (tab) => {
   if (!tab.id) return;
   const tabId = tab.id;
@@ -51,7 +60,7 @@ chrome.action.onClicked.addListener(async (tab) => {
 
     // Then send toggle message
     await chrome.tabs.sendMessage(tabId, { action: 'toggle' });
-  } catch (error) {
+  } catch {
     // Content script not ready yet - try again
     console.log('[Event Inspector] Retrying...');
     setTimeout(async () => {
