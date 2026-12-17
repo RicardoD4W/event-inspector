@@ -39,7 +39,7 @@ funcionalidad.
 | T6 | S1, S4, S6 | Cierre: suite completa en verde, `SPECS/VERIFICATION.md` y `SPECS/SPEC.md` al día, `AGENTS.md` coherente | docs | `0da95ef` |
 | T7 | S1, S2, S4 | M3 (reconstruido): el store es el único dueño de los eventos capturados; se elimina la dependencia circular `StateStore` ↔ `NativeEventCapture` y las tres implementaciones divergentes del borrado; la bandera de pausa vive en un solo sitio | `src/infrastructure/store/StateStore.ts`, `src/infrastructure/event-capture/NativeEventCapture.ts`, `src/presentation/ui/CaptureBridge.ts`, `src/presentation/entry/content-script.tsx` | `b982cf9` |
 | T8 | S1, S2, S4 | El page hook se vuelve a inyectar tras navegar o cerrar la pestaña (bug: los eventos custom se pierden en silencio) y se elimina el segundo sistema de intercepción de eventos custom, muerto en el contexto aislado | `src/background.ts`, `src/infrastructure/event-capture/CustomEventInterceptor.ts`, `src/presentation/ui/CaptureBridge.ts`, `demo/**` | `563e4fd` + `be184d3` |
-| T9 | S1, S2, S4 | Color de highlight duplicado en tres módulos, exports y estilos muertos, y deriva del banco y del demo con el protocolo del page hook | `src/presentation/ui/theme.ts`, `src/presentation/ui/styles/**`, `src/presentation/ui/Panel.tsx`, `scripts/verify/harness.html`, `demo/**` | pendiente |
+| T9 | S1, S2, S4 | Color de highlight duplicado en tres módulos, exports y estilos muertos, y deriva del banco y del demo con el protocolo del page hook | `src/presentation/ui/theme.ts`, `src/presentation/ui/styles/**`, `src/presentation/ui/Panel.tsx`, `scripts/verify/harness.html`, `demo/**` | `6e0137d` + `a5a8e01` |
 
 ## Log
 
@@ -318,3 +318,32 @@ funcionalidad.
 - L31 (verificación T8): `pnpm typecheck` limpio; `pnpm test` con 73/73 checks
   del banco y 79 tests de Vitest en 17 ficheros; `pnpm test:e2e` con 5 tests de
   Playwright. Verificado por el padre antes de commitear.
+- L32 (ejecución T9, N6 y N7): el color de highlight estaba escrito en tres
+  módulos (`DEFAULT_HIGHLIGHT_COLOR` en el dominio, `THEME.accentOrange` y un
+  `useState("#D08770")` en `Panel.tsx`). Ahora el dominio es la única fuente y
+  el tema deriva su acento de él, y el panel arranca con el valor del
+  dominio. Se borran `HIGHLIGHT_OUTLINE` (constante del sistema de outline
+  eliminado en T5), el bloque de estilos `panelCollapsing` y
+  `detailViewMinimized`, ambos sin uso. Commit `6e0137d` (+8/-23).
+- L33 (ejecución T9, N8): el banco de navegador (`scripts/verify/harness.html`)
+  seguía mandando el mensaje del protocolo retirado en T5 (`pathFull` y una
+  cadena de selector en lugar de un descriptor de elemento), así que
+  ejercitaba un protocolo que ya no existe; ahora manda
+  `targetPath: [{ tag: "body" }]`. En la demo se borra la línea que eliminaba
+  un `shadow-closed-mount` que esa página nunca tuvo, y `demo/README.md`
+  aclara qué artefacto carga cada superficie (el self-check carga
+  `src/page-hook.js`, el escenario y el banco cargan los bundles de `dist/`).
+  Commit `a5a8e01`.
+- L34 (verificación T9): `pnpm typecheck` limpio; `pnpm test` con 73/73 checks
+  del banco y 79 tests de Vitest en 17 ficheros; `pnpm test:e2e` con 5 tests de
+  Playwright.
+- L35 (pendiente conocido tras T7-T9): N1 (la entidad de dominio depende del
+  DOM y del dialecto de selectores y duplica la verdad del target en cuatro
+  representaciones), N3 (el mapeo categoría↔evento es con pérdida: desmarcar
+  un solo evento dentro de una categoría deshabilita la categoría entera) y
+  el gap documentado de los iframes (el page hook se inyecta solo en el frame
+  principal) siguen abiertos: los tres cambian contratos o comportamiento y
+  quedan a decisión del humano. La deduplicación de la configuración repetida
+  en `scripts/build.mjs` (tres bloques de build casi idénticos) queda
+  anotada como trabajo pendiente de baja prioridad: no afecta al
+  comportamiento y el build es la entrada de la que depende todo.
