@@ -37,6 +37,9 @@ funcionalidad.
 | T4 | S1, S3, S4 | H1: la selección de categorías de Settings filtra realmente la captura (set de listeners derivado de `EVENT_CATEGORIES` ∩ habilitadas, re-vinculado al cambiar la config), con test primero | `src/infrastructure/event-capture/**`, `src/infrastructure/store/**`, `src/presentation/entry/content-script.tsx` | `e80258a` |
 | T5 | S1, S2, S4 | H2 + M2 + M1 + O3: un solo sistema de highlight, un solo dialecto de selectores, borrado del puerto sin implementación y `ConfigStore` con una sola promesa memoizada; costuras de test (`toCustomEventRecord`, factoría de captura) | `src/presentation/entry/content-script.tsx`, `src/page-hook.js`, `src/infrastructure/css-selector/**`, `src/application/**` | `cacea74` |
 | T6 | S1, S4, S6 | Cierre: suite completa en verde, `SPECS/VERIFICATION.md` y `SPECS/SPEC.md` al día, `AGENTS.md` coherente | docs | `0da95ef` |
+| T7 | S1, S2, S4 | M3 (reconstruido): el store es el único dueño de los eventos capturados; se elimina la dependencia circular `StateStore` ↔ `NativeEventCapture` y las tres implementaciones divergentes del borrado; la bandera de pausa vive en un solo sitio | `src/infrastructure/store/StateStore.ts`, `src/infrastructure/event-capture/NativeEventCapture.ts`, `src/presentation/ui/CaptureBridge.ts`, `src/presentation/entry/content-script.tsx` | pendiente |
+| T8 | S1, S2, S4 | El page hook se vuelve a inyectar tras navegar o cerrar la pestaña (bug: los eventos custom se pierden en silencio) y se elimina el segundo sistema de intercepción de eventos custom, muerto en el contexto aislado | `src/background.ts`, `src/infrastructure/event-capture/CustomEventInterceptor.ts`, `src/presentation/ui/CaptureBridge.ts`, `demo/**` | pendiente |
+| T9 | S1, S2, S4 | Color de highlight duplicado en tres módulos, exports y estilos muertos, y deriva del banco y del demo con el protocolo del page hook | `src/presentation/ui/theme.ts`, `src/presentation/ui/styles/**`, `src/presentation/ui/Panel.tsx`, `scripts/verify/harness.html`, `demo/**` | pendiente |
 
 ## Log
 
@@ -236,3 +239,26 @@ funcionalidad.
   tracker vigente (`odd/tasks/structure-simplification.md`), declara
   `CssSelector.ts` como el dialecto de selectores y recoge en los gotchas
   los tres invariantes de la simplificación.
+- L24 (reauditoría de las capas no cubiertas, en busca de M3): el texto
+  original de la auditoría no era recuperable del repositorio (`git log
+  --all -S "M3"` no devuelve nada: la auditoría vivió solo en la conversación
+  de la sesión anterior), así que M3 se reconstruyó auditando las capas que
+  las rebanadas T1-T5 no tocaron. Resultado: 8 hallazgos con evidencia
+  `path:line` — N1 el dominio depende del DOM y del dialecto de selectores y
+  duplica la verdad del target en cuatro representaciones; N2 dependencia
+  circular `StateStore` ↔ `NativeEventCapture` con la lista de eventos
+  duplicada y tres implementaciones divergentes del borrado; N3 el mapeo
+  categoría↔evento es con pérdida y no invertible; N4 segundo sistema de
+  intercepción de eventos custom muerto en el contexto aislado; N5 el page
+  hook no se vuelve a inyectar tras navegar y los eventos custom se pierden
+  en silencio; N6 el color de highlight está duplicado en tres módulos y la
+  config vive en dos variables; N7 exports y estilos muertos; N8 el script de
+  build repite su configuración y el banco/demo derivan del protocolo del
+  page hook. El mejor candidato a M3 es N2 o N1: son los únicos de la banda
+  media fuera de la capa de presentación (M4-M6) y de la de captura (M1, M2).
+- L25 (alcance de T7-T9): se cierran N2 (T7), N5 y N4 (T8) y N6, N7 y N8
+  (T9). **N1 y N3 quedan fuera de alcance y a decisión del humano** porque
+  cambian contratos, no solo estructura: N1 cambiaría la forma de la entidad
+  de dominio (`EventRecord` con referencias al DOM) y N3 cambiaría la
+  semántica persistida de la configuración (selección por evento frente a
+  selección por categoría), con migración de los datos ya guardados.
