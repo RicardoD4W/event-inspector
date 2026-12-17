@@ -3,12 +3,6 @@ import type { EventRecord } from "../../../domain/entities/EventRecord";
 
 export type View = "list" | "detail" | "settings";
 
-export interface NavigationState {
-  view: View;
-  selectedEvent: EventRecord | null;
-  minimized: boolean;
-}
-
 export function useNavigation(initialView: View = "list") {
   const [view, setView] = useState<View>(initialView);
   const [selectedEvent, setSelectedEvent] = useState<EventRecord | null>(null);

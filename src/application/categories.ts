@@ -5,9 +5,9 @@
  * list of enabled event categories.
  */
 
-import type { EventCategory } from "../domain/entities/AppConfig";
 import {
   EVENT_CATEGORIES,
+  type EventCategory,
   type EventCategoryDefinition,
 } from "../domain/entities/EventCategories";
 

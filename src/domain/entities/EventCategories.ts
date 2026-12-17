@@ -4,15 +4,13 @@
  * Catalogue of the event categories the inspector can capture
  */
 
-import type { EventCategory } from "./AppConfig";
-
 export interface EventCategoryDefinition {
   id: EventCategory;
   label: string;
-  events: string[];
+  events: readonly string[];
 }
 
-export const EVENT_CATEGORIES: EventCategoryDefinition[] = [
+const CATEGORY_DEFINITIONS = [
   {
     id: "document_events",
     label: "Document",
@@ -138,4 +136,8 @@ export const EVENT_CATEGORIES: EventCategoryDefinition[] = [
     label: "Print",
     events: ["beforeprint", "afterprint"],
   },
-];
+] as const;
+
+export type EventCategory = (typeof CATEGORY_DEFINITIONS)[number]["id"];
+
+export const EVENT_CATEGORIES: readonly EventCategoryDefinition[] = CATEGORY_DEFINITIONS;

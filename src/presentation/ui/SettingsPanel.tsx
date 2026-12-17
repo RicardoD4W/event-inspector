@@ -9,9 +9,11 @@
  */
 
 import { useState, useEffect, useCallback } from "react";
-import type { EventCategory } from "../../domain/entities/AppConfig";
-import { EVENT_CATEGORIES } from "../../domain/entities/EventCategories";
-import type { EventCategoryDefinition } from "../../domain/entities/EventCategories";
+import {
+  EVENT_CATEGORIES,
+  type EventCategory,
+  type EventCategoryDefinition,
+} from "../../domain/entities/EventCategories";
 import {
   categoriesToEvents,
   eventsToCategories,
@@ -281,11 +283,11 @@ export function SettingsPanel({
   const normalizedSearch = search.trim().toLowerCase();
   const filteredCategories = EVENT_CATEGORIES.map((category) => {
     if (!normalizedSearch) {
-      return { category, visibleEvents: category.events };
+      return { category, visibleEvents: [...category.events] };
     }
     const categoryMatches = category.label.toLowerCase().includes(normalizedSearch);
     const visibleEvents = categoryMatches
-      ? category.events
+      ? [...category.events]
       : category.events.filter((eventName) =>
           eventName.toLowerCase().includes(normalizedSearch)
         );

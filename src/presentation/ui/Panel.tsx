@@ -24,7 +24,7 @@ import {
   saveHighlightColor,
   savePanelPosition,
 } from "../../infrastructure/store/ConfigStore";
-import type { EventCategory } from "../../domain/entities/AppConfig";
+import type { EventCategory } from "../../domain/entities/EventCategories";
 import {
   hostStyles,
   panelStyles,

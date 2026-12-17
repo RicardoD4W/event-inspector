@@ -4,7 +4,8 @@
  * Persists app configuration using chrome.storage.local
  */
 
-import type { AppConfig, EventCategory, PanelPosition } from "../../domain/entities/AppConfig";
+import type { AppConfig, PanelPosition } from "../../domain/entities/AppConfig";
+import type { EventCategory } from "../../domain/entities/EventCategories";
 import { DEFAULT_CONFIG, DEFAULT_ENABLED_CATEGORIES, DEFAULT_HIGHLIGHT_COLOR } from "../../domain/entities/AppConfig";
 
 const STORAGE_KEY = "event-inspector-config";
@@ -97,9 +98,3 @@ export async function saveHighlightColor(color: string): Promise<void> {
   await saveConfig({ ...config, highlightColor: color });
 }
 
-/**
- * Get cached config (同步) - returns default if not loaded yet
- */
-export function getConfig(): AppConfig {
-  return cachedConfig ?? DEFAULT_CONFIG;
-}
