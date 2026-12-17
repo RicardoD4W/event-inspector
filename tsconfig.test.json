@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client", "chrome", "vitest/globals"]
+  },
+  "include": ["src", "tests", "vitest.config.ts", "playwright.config.ts"]
+}

@@ -9,7 +9,12 @@ Chrome Extension (Manifest V3) — `/dist` folder loads via `chrome://extensions
 ```bash
 pnpm build   # Custom build: bootstrap → content-script → background → copy manifest
 pnpm dev     # build + local server (http://127.0.0.1:8177) + automatic rebuild on src/ changes
-pnpm test    # build + bundle tests in jsdom (panel mount, capture, navigation)
+pnpm test    # build + bundle tests in jsdom + unit and integration tests (Vitest)
+pnpm test:unit        # unit tests only (Vitest, tests/unit)
+pnpm test:integration # component integration tests (Vitest + Testing Library)
+pnpm test:e2e         # end-to-end tests in Chromium (Playwright, needs dist/ built)
+pnpm test:all         # pnpm test + pnpm test:e2e
+pnpm typecheck        # tsc for src and for tests
 pnpm demo    # local server only (demo scenario, events lab, bundle harness)
 ```
 
@@ -28,7 +33,12 @@ serves the project locally and rebuilds `dist/` on every change.
 
 For a faster, non-Chrome check of the built bundle: `pnpm test` runs the real
 `dist/content-script.js` inside jsdom and asserts panel mount, native/custom
-capture, bubbles/composed metadata and every navigation transition.
+capture, bubbles/composed metadata and every navigation transition. It also runs
+the unit tests (`tests/unit`, Vitest) and the component integration tests
+(`tests/integration`, Vitest + Testing Library).
+
+`pnpm test:e2e` runs the Playwright end-to-end suite in a real Chromium: the
+unpacked extension loaded from `dist/` and the panel UI driven on the demo page.
 
 For a manual look: `pnpm dev` and open
 http://127.0.0.1:8177/demo/inspector-scenario.html — the inspector panel is

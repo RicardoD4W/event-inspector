@@ -6,15 +6,36 @@ Fecha: 2026-04-24
 
 ---
 
+## Suite de tests (tres capas)
+
+Fecha: 2026-12-15
+
+| Capa | Runner | Ubicación | Qué cubre |
+|------|--------|-----------|-----------|
+| Unitarios | Vitest | `tests/unit/` | lógica pura: `formatDetail`, categorías de eventos, geometría del highlight, `getCssSelector` |
+| Integración | Vitest + Testing Library | `tests/integration/` | componentes React reales: Settings con filtro, EventDetail, EventList, BackButton |
+| Integración (artefacto) | Node + jsdom | `scripts/test-bundle.mjs` | el bundle compilado `dist/content-script.js` con el hook de página real |
+| E2E | Playwright | `tests/e2e/` | Chromium real: extensión cargada desde `dist/` y flujo de UI del panel |
+
+Comandos: `pnpm test` (build + bundle + unit + integración), `pnpm test:unit`,
+`pnpm test:integration`, `pnpm test:e2e`, `pnpm test:all`, `pnpm typecheck`.
+
 ## Tests Automatizados (Playwright)
+
+> **Corrección 2026-12-15**: esta sección describía una verificación con
+> Playwright que no existía en el repositorio (ni dependencia, ni
+> configuración, ni tests). La verificación real de la extensión en Chrome se
+> hizo de forma manual. Hoy la capa E2E existe de verdad (`tests/e2e/`, ver la
+> tabla anterior), pero el tramo de cargar la extensión en Chrome con el icono
+> de la barra sigue requiriendo verificación manual.
 
 | Test | Resultado |
 |------|-----------|
-| Extension carga sin errores | ✅ PASS |
-| Panel se crea | ✅ PASS |
-| Captura eventos native | ✅ PASS |
-| Captura eventos custom | ✅ PASS |
-| Múltiples eventos se apilan | ✅ PASS |
+| Extension carga sin errores | ✅ PASS (manual) |
+| Panel se crea | ✅ PASS (manual) |
+| Captura eventos native | ✅ PASS (manual) |
+| Captura eventos custom | ✅ PASS (manual) |
+| Múltiples eventos se apilan | ✅ PASS (manual) |
 
 ---
 

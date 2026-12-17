@@ -6,20 +6,30 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "tsc -p tsconfig.json && node scripts/build.mjs",
-    "test": "pnpm build && node scripts/test-bundle.mjs",
+    "test": "pnpm build && node scripts/test-bundle.mjs && vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "test:all": "pnpm test && pnpm test:e2e",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
     "verify:harness": "node scripts/verify/serve.mjs",
     "demo": "node scripts/verify/serve.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/chrome": "^0.1.40",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
     "lit": "^3.3.2",
     "typescript": "~6.0.2",
-    "vite": "^8.0.10"
+    "vite": "^8.0.10",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "react": "^19.2.5",
