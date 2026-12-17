@@ -1,10 +1,10 @@
 /**
- * Event Categories - Infrastructure Layer
+ * Event Categories - Domain Layer
  *
- * Defines all available event categories and their events
+ * Catalogue of the event categories the inspector can capture
  */
 
-import type { EventCategory } from "../../domain/entities/AppConfig";
+import type { EventCategory } from "./AppConfig";
 
 export interface EventCategoryDefinition {
   id: EventCategory;
@@ -139,11 +139,3 @@ export const EVENT_CATEGORIES: EventCategoryDefinition[] = [
     events: ["beforeprint", "afterprint"],
   },
 ];
-
-// Get all events for enabled categories
-export function getEventsForCategories(categoryIds: string[]): string[] {
-  return categoryIds.flatMap((id) => {
-    const category = EVENT_CATEGORIES.find((c) => c.id === id);
-    return category ? category.events : [];
-  });
-}

@@ -9,7 +9,7 @@ import type { EventCategory } from "../domain/entities/AppConfig";
 import {
   EVENT_CATEGORIES,
   type EventCategoryDefinition,
-} from "../infrastructure/event-capture/EventCategories";
+} from "../domain/entities/EventCategories";
 
 /**
  * Convert a set of selected event names into the categories whose events

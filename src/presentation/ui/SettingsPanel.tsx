@@ -10,8 +10,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import type { EventCategory } from "../../domain/entities/AppConfig";
-import { EVENT_CATEGORIES } from "../../infrastructure/event-capture/EventCategories";
-import type { EventCategoryDefinition } from "../../infrastructure/event-capture/EventCategories";
+import { EVENT_CATEGORIES } from "../../domain/entities/EventCategories";
+import type { EventCategoryDefinition } from "../../domain/entities/EventCategories";
 import {
   categoriesToEvents,
   eventsToCategories,
