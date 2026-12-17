@@ -32,10 +32,10 @@ funcionalidad.
 | ID | Specs | Tarea | Ruta | Commit |
 | --- | --- | --- | --- | --- |
 | T1 | S1, S2, S4 | H3 + L1 + O5: borrar andamiaje muerto del template (`index.html` → entry real, `src/style.css`, `src/assets/**`, `src/shared/types.ts`, `src/store/`, `src/types/`), exports muertos y barrels sin importadores; derivar `EventCategory` del catálogo | `src/domain/**`, `index.html`, `src/style.css`, `src/assets/**`, `src/shared/**`, `src/store/**`, `src/types/**`, barrels | `92382bd` |
-| T2 | S1, S2, S4 | O1 + O2: una sola fuente de verdad del build (Vite o scripts, no ambos) y polyfill de `process.env` definido una vez | `vite.config.ts`, `scripts/build.mjs`, `scripts/dev.mjs`, `src/bootstrap.ts` | pendiente |
+| T2 | S1, S2, S4 | O1 + O2: una sola fuente de verdad del build (Vite o scripts, no ambos) y polyfill de `process.env` definido una vez | `vite.config.ts`, `scripts/build.mjs`, `scripts/dev.mjs`, `src/bootstrap.ts` | `5f70fc7` |
 | T3 | S1, S2, S4 | M4 + M5 + M6 + O4 + L2 + L3 + L4 en la UI: separar responsabilidades de `SettingsPanel` y `content-script`, mover estilos inline a `styles/components.ts`, constants de layout, `VirtualScroll` → `ScrollList`, unificar `DomTree`/`ComposedPathTree`, iconos importados en `Header`, fuera el hook de transición duplicado | `src/presentation/ui/**` | `8fe7caa` |
 | T4 | S1, S3, S4 | H1: la selección de categorías de Settings filtra realmente la captura (set de listeners derivado de `EVENT_CATEGORIES` ∩ habilitadas, re-vinculado al cambiar la config), con test primero | `src/infrastructure/event-capture/**`, `src/infrastructure/store/**`, `src/presentation/entry/content-script.tsx` | `e80258a` |
-| T5 | S1, S2, S4 | H2 + M2 + M1 + O3: un solo sistema de highlight, un solo dialecto de selectores, borrado del puerto sin implementación y `ConfigStore` con una sola promesa memoizada; costuras de test (`toCustomEventRecord`, factoría de captura) | `src/presentation/entry/content-script.tsx`, `src/page-hook.js`, `src/infrastructure/css-selector/**`, `src/application/**` | pendiente |
+| T5 | S1, S2, S4 | H2 + M2 + M1 + O3: un solo sistema de highlight, un solo dialecto de selectores, borrado del puerto sin implementación y `ConfigStore` con una sola promesa memoizada; costuras de test (`toCustomEventRecord`, factoría de captura) | `src/presentation/entry/content-script.tsx`, `src/page-hook.js`, `src/infrastructure/css-selector/**`, `src/application/**` | `cacea74` |
 | T6 | S1, S4, S6 | Cierre: suite completa en verde, `SPECS/VERIFICATION.md` y `SPECS/SPEC.md` al día, `AGENTS.md` coherente | docs | pendiente |
 
 ## Log
@@ -180,3 +180,46 @@ funcionalidad.
   `CollapsibleRow.tsx:44` (div clickable sin manejo de teclado), fuera del
   alcance de esta rebanada porque L6 protege la accesibilidad de ese
   componente.
+- L19 (ejecución T5): H2 cierra con `highlightTarget` como único sistema de
+  highlight: se borran `shared/outlineHighlight.ts` y el listener muerto
+  `event-inspector-event-click` de `content-script.tsx`, y el ripple usa el
+  color configurado (`getHighlightColor()` de `ConfigStore`) en lugar del
+  naranja fijo del tema. M1: un solo dialecto de selectores — el page hook
+  manda descriptores de elemento (`tag`, `id`, `classes`, `dataTestid`,
+  `dataTest`) en vez de cadenas de selector, y `formatSelector` (en
+  `CssSelector.ts`) es el único formateador, usado por la captura nativa
+  (`getCssSelector`) y por los registros custom. El código muerto del page
+  hook (`getSelector`, `getShadowDOMSelector`, `getClasses`) desaparece. M2: el
+  page hook manda un solo `targetPath` (se elimina `pathFull`) y los
+  pseudo-selectores `window`/`document` se filtran antes de cualquier
+  `querySelector`. O3: se borra `src/application/ports/EventCapturePort.ts`
+  (sin implementación ni consumidores) y `ConfigStore` pasa a una sola
+  promesa memoizada que se refresca cuando cambia la configuración, con
+  `getHighlightColor()` para el color vigente. Costuras de test:
+  `createCapture` recibe un `CaptureSink` inyectable y `toCustomEventRecord`
+  un `TargetResolver` inyectable, de modo que ambos se prueban sin DOM
+  global. Commit `cacea74` (+800/-413).
+- L20 (verificación T5): `pnpm typecheck` limpio; `pnpm test` con 73/73
+  checks del banco jsdom y 69 tests de Vitest en 15 ficheros (5 nuevos:
+  `capture-factory`, `config-store`, `custom-event-record`,
+  `highlight-target`, `selector-format`); `pnpm test:e2e` con 5 tests de
+  Playwright.
+- L21 (diagnóstico del flake del banco jsdom): dos ejecuciones de
+  `pnpm test` fallaron con «native click is captured» (Native 0) y «disabling
+  a category stops the capture of its events» (native count 1). Con
+  instrumentación temporal se vio que el evento **sí** se capturaba en el
+  instante de la comprobación fallida (log del handler de captura) y que el
+  panel actualizaba el contador más tarde: las comprobaciones leían el DOM
+  tras un sueño fijo de 120-150 ms y, con la máquina cargada (build de
+  `tsc` + rollup justo antes), el re-render de React podía llegar después.
+  El fallo era del banco, no del comportamiento: el mismo código base
+  (`da2f04f`) también falló de forma intermitente. Corrección: `waitFor(...)`
+  en `scripts/test-bundle.mjs` — mismas aserciones, sin espera fija. Es una
+  desviación de L6 (el banco jsdom no se toca): se toca solo el mecanismo de
+  espera, nunca la condición comprobada, y con ella el banco pasa 8/8
+  ejecuciones seguidas donde antes fallaba ~2 de cada 15.
+- L22 (frontera de entrega): la rama `refactor/clean-architecture-ui` acumula
+  10055 líneas authored desde `master` en 37 commits; las rebanadas de esta
+  feature son `34fd2b5`, `92382bd` (T1), `5f70fc7` (T2), `e80258a` (T4),
+  `8fe7caa` (T3) y `cacea74` (T5). La entrega sigue siendo por rebanadas
+  encadenadas (un PR por work unit), no un PR único.
