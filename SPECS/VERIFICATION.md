@@ -8,7 +8,7 @@ Fecha: 2026-04-24
 
 ## Suite de tests (tres capas)
 
-Fecha: 2026-12-15
+Fecha: 2026-12-17
 
 | Capa | Runner | Ubicación | Qué cubre |
 |------|--------|-----------|-----------|
@@ -17,8 +17,8 @@ Fecha: 2026-12-15
 | Integración (artefacto) | Node + jsdom | `scripts/test-bundle.mjs` | el bundle compilado `dist/content-script.js` con el hook de página real |
 | E2E | Playwright | `tests/e2e/` | Chromium real: extensión cargada desde `dist/` y flujo de UI del panel |
 
-Volumen actual: 70 checks del banco del bundle, 24 tests unitarios, 13 de
-integración y 5 E2E (79 tests en total).
+Volumen actual: 73 checks del banco del bundle, 53 tests unitarios (10
+ficheros), 16 de integración (5 ficheros) y 5 E2E.
 
 Comandos: `pnpm test` (build + bundle + unit + integración), `pnpm test:unit`,
 `pnpm test:integration`, `pnpm test:e2e` (compila `dist/` y lanza Playwright),
@@ -61,7 +61,6 @@ modificar.
 | `src/infrastructure/event-capture/CustomEventInterceptor.ts` | Hook en content context |
 | `src/infrastructure/event-capture/NativeEventCapture.ts` | Captura eventos nativos |
 | `src/presentation/ui/Panel.tsx` | React DevTools-style panel |
-| `vite.config.ts` | Vite config chrome120 |
 | `scripts/build.mjs` | Build orchestrator |
 
 ---
@@ -152,3 +151,33 @@ Estado: VERIFICADO
 El tramo propio de la extension en Chrome (click en el icono ->
 `chrome.scripting.executeScript` con `world: "MAIN"`) sigue siendo verificacion
 manual: `chrome://extensions` -> Load unpacked -> `dist/`.
+
+---
+
+## Refactor estructural (simplificación)
+
+Fecha: 2026-12-17
+
+Estado: VERIFICADO (T1-T5). Plan y evidencia: `odd/tasks/structure-simplification.md`.
+
+| Rebanada | Commit | Qué cierra |
+|---|---|---|
+| T1 | `92382bd` | Andamiaje muerto del template, exports sin uso y `EventCategory` derivado del catálogo |
+| T2 | `5f70fc7` | Una sola fuente de verdad del build (`scripts/build.mjs`) |
+| T3 | `8fe7caa` | Separación de responsabilidades de la UI (`content-script.tsx` de 238 a 90 líneas) |
+| T4 | `e80258a` | La selección de categorías de Settings filtra de verdad la captura |
+| T5 | `cacea74` | Un solo sistema de highlight, un solo dialecto de selectores, puerto muerto eliminado, costuras de test |
+
+| Comprobacion | Resultado |
+|---|---|
+| `pnpm typecheck` | PASS |
+| Banco del bundle compilado (`scripts/test-bundle.mjs`) | PASS — 73/73 checks |
+| Suite unitaria + de integración (Vitest) | PASS — 69 tests en 15 ficheros |
+| E2E en Chromium (Playwright) | PASS — 5 tests |
+
+Pendiente conocido, fuera del alcance de esta feature:
+
+- `src/presentation/ui/CollapsibleRow.tsx:44` — el contenedor del grupo es un
+  `div` clickable sin manejo de teclado (bloqueante de pi-lens preexistente).
+- La verificación manual en Chrome del tramo icono -> inyeccion del content
+  script sigue siendo manual (limitación conocida de Playwright, ver arriba).

@@ -63,6 +63,7 @@ dist/
 - `src/background.ts` — Extension service worker
 - `src/presentation/ui/Panel.tsx` — React DevTools-style panel
 - `src/infrastructure/event-capture/` — Event capture logic
+- `src/infrastructure/css-selector/CssSelector.ts` — The single selector dialect (`formatSelector`) used by native and custom captures
 
 ## How to Test Custom Events
 
@@ -86,6 +87,7 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 - `SPECS/SPEC.md` — Spec with acceptance criteria
 - `SPECS/README.md` — Index of specs (active vs archived)
 - `SPECS/VERIFICATION.md` — Verification status
+- `odd/tasks/structure-simplification.md` — Tracker of the structural simplification (current feature)
 - `odd/tasks/clean-architecture-ui-refactor.md` — Tracker of the Clean Architecture refactor
 - [.agents/model-assignments.md](./.agents/model-assignments.md) — Model assignments for SDD phases
 - [.atl/skill-registry.md](./.atl/skill-registry.md) — Project skill registry
@@ -104,6 +106,8 @@ Chrome Extension content scripts run in an **isolated JavaScript context** — t
 - **Context isolation is real** — page events need page-hook.js injected separately.
 - Native events are captured by window listeners derived from the enabled categories: the Settings selection really filters what is captured.
 - `process.env.NODE_ENV` is inlined at build time by `scripts/build.mjs`; the bundles need no runtime polyfill.
-- `addCustomEvent()` must call `syncEvents()` to update React state.
+- `addCustomEvent()` must call `syncEvents()` to update React state: the capture factory notifies through `notify()`, which defaults to `syncEvents`.
+- One selector dialect: the page hook sends element descriptors, not selector strings, and `formatSelector()` is the only formatter.
+- One highlight system: `highlightTarget()` is the only one, and it uses the configured highlight colour.
 - Custom section is expanded by default in the panel.
 - `document.head` is null at `document_start` — use `document.documentElement` in bootstrap.

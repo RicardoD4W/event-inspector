@@ -223,3 +223,16 @@ funcionalidad.
   feature son `34fd2b5`, `92382bd` (T1), `5f70fc7` (T2), `e80258a` (T4),
   `8fe7caa` (T3) y `cacea74` (T5). La entrega sigue siendo por rebanadas
   encadenadas (un PR por work unit), no un PR único.
+- L23 (ejecución T6): `SPECS/VERIFICATION.md` refleja el volumen real de la
+  suite (73 checks del banco, 53 tests unitarios en 10 ficheros, 16 de
+  integración en 5 ficheros, 5 E2E), elimina la fila de `vite.config.ts`
+  (borrado en T1) y añade una sección con el estado de las rebanadas T1-T5 y
+  los dos pendientes conocidos (el bloqueante de pi-lens en
+  `CollapsibleRow.tsx:44` y la verificación manual en Chrome del tramo
+  icono -> inyección). `SPECS/SPEC.md` recibe la entrada de cambio
+  `structural-simplification` con sus tareas y los tres cambios de
+  comportamiento (el filtro de Settings filtra de verdad, el highlight usa el
+  color configurado y un solo dialecto de selectores). `AGENTS.md` apunta al
+  tracker vigente (`odd/tasks/structure-simplification.md`), declara
+  `CssSelector.ts` como el dialecto de selectores y recoge en los gotchas
+  los tres invariantes de la simplificación.

@@ -1,7 +1,7 @@
 # Event Inspector — SPEC.md
 
 Generated: 2026-04-23
-Last Updated: 2026-04-23
+Last Updated: 2026-12-17
 Status: `in-progress`
 
 ---
@@ -13,6 +13,33 @@ Chrome Extension que captura y muestra eventos DOM en tiempo real. Panel DevTool
 ---
 
 ## Changes
+
+### Change: `structural-simplification` ✅ COMPLETED
+
+**Fecha:** 2026-12-17
+
+Plan, specs y evidencia: `odd/tasks/structure-simplification.md`.
+
+#### Tasks
+
+| # | Task | Status |
+|---|------|--------|
+| 1 | T1 — Andamiaje muerto, exports sin uso, categorías derivadas del catálogo | ✅ |
+| 2 | T2 — Una sola fuente de verdad del build | ✅ |
+| 3 | T3 — Separación de responsabilidades de la UI | ✅ |
+| 4 | T4 — El filtro de categorías filtra de verdad la captura | ✅ |
+| 5 | T5 — Un solo highlight, un solo dialecto de selectores, puerto muerto eliminado | ✅ |
+| 6 | T6 — Cierre documental (`SPECS/VERIFICATION.md`, `SPECS/SPEC.md`, `AGENTS.md`) | ✅ |
+
+#### Cambios de comportamiento
+
+- La selección de categorías de Settings filtra qué eventos se capturan
+  (antes solo cambiaba la etiqueta).
+- El highlight del objetivo usa el color configurado en Settings.
+- Los selectores mostrados en el panel usan una sola gramática, la misma que
+  genera la captura nativa y la de los eventos custom.
+
+---
 
 ### Change: `event-detail-panel` ✅ COMPLETED
 
