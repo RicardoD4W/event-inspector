@@ -22,8 +22,11 @@ Con `pnpm dev` o `pnpm demo` el servidor escucha en `http://127.0.0.1:8177`:
 - self-check: `http://127.0.0.1:8177/demo/events-lab.html`
 - chequeo del bundle: `http://127.0.0.1:8177/scripts/verify/harness.html`
 
-- **Sin extensión**: la página ejecuta ella misma `src/page-hook.js` en el
-  contexto de la página y muestra el resultado del self-check.
+- **Sin extensión**: el self-check (`events-lab.html`) ejecuta él mismo
+  `src/page-hook.js` en el contexto de la página y muestra el resultado; el
+  escenario (`inspector-scenario.html`) monta los bundles compilados
+  (`dist/page-hook.js` + `dist/content-script.js`) con una API `chrome`
+  simulada.
 - **Con la extensión cargada** (`chrome://extensions` → Load unpacked → `dist/`,
   click en el icono): los mismos eventos aparecen en el panel, agrupados en
   `Native` y `Custom`.
