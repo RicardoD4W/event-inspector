@@ -36,7 +36,7 @@ funcionalidad.
 | T3 | S1, S2, S4 | M4 + M5 + M6 + O4 + L2 + L3 + L4 en la UI: separar responsabilidades de `SettingsPanel` y `content-script`, mover estilos inline a `styles/components.ts`, constants de layout, `VirtualScroll` → `ScrollList`, unificar `DomTree`/`ComposedPathTree`, iconos importados en `Header`, fuera el hook de transición duplicado | `src/presentation/ui/**` | `8fe7caa` |
 | T4 | S1, S3, S4 | H1: la selección de categorías de Settings filtra realmente la captura (set de listeners derivado de `EVENT_CATEGORIES` ∩ habilitadas, re-vinculado al cambiar la config), con test primero | `src/infrastructure/event-capture/**`, `src/infrastructure/store/**`, `src/presentation/entry/content-script.tsx` | `e80258a` |
 | T5 | S1, S2, S4 | H2 + M2 + M1 + O3: un solo sistema de highlight, un solo dialecto de selectores, borrado del puerto sin implementación y `ConfigStore` con una sola promesa memoizada; costuras de test (`toCustomEventRecord`, factoría de captura) | `src/presentation/entry/content-script.tsx`, `src/page-hook.js`, `src/infrastructure/css-selector/**`, `src/application/**` | `cacea74` |
-| T6 | S1, S4, S6 | Cierre: suite completa en verde, `SPECS/VERIFICATION.md` y `SPECS/SPEC.md` al día, `AGENTS.md` coherente | docs | pendiente |
+| T6 | S1, S4, S6 | Cierre: suite completa en verde, `SPECS/VERIFICATION.md` y `SPECS/SPEC.md` al día, `AGENTS.md` coherente | docs | `0da95ef` |
 
 ## Log
 
