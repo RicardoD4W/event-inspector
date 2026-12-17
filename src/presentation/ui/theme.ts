@@ -1,8 +1,10 @@
 /**
  * Theme - Centralized theme constants
- * 
+ *
  * Nord-inspired palette for Event Inspector
  */
+
+import { DEFAULT_HIGHLIGHT_COLOR } from "../../domain/entities/AppConfig";
 
 export const THEME = {
   // Backgrounds
@@ -19,7 +21,7 @@ export const THEME = {
   accent: "#88C0D0",      // Cyan
   accentGreen: "#A3BE8C",  // Green
   accentBlue: "#81A1C1",   // Blue
-  accentOrange: "#D08770",  // Orange
+  accentOrange: DEFAULT_HIGHLIGHT_COLOR,  // Orange
   accentRed: "#BF616A",     // Red
 
   // Borders
@@ -48,11 +50,4 @@ export const EXIT_DELAY_MS = Number.parseInt(TIMING.exit, 10);
 export const SCROLLBAR = {
   width: "thin" as const,
   color: `${THEME.border} transparent`,
-};
-
-export const HIGHLIGHT_OUTLINE = {
-  color: "#FF9800",
-  width: "2px",
-  offset: "2px",
-  durationMs: 2000,
 };

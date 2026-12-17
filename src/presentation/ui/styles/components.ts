@@ -57,10 +57,6 @@ export const panelStyles = {
     transform: "scale(1)",
     transition: `max-height ${TIMING.slow} ${TIMING.easing}, opacity ${TIMING.normal} ${TIMING.easing}, transform ${TIMING.slow} ${TIMING.easing}`,
   },
-  panelCollapsing: {
-    maxHeight: "0px",
-    opacity: 0,
-  },
   panelCollapsingResize: {
     maxHeight: `${LAYOUT.panelMaxHeight}px`,
     transform: "scale(0.95)",
@@ -244,15 +240,6 @@ export const scrollStyles = {
     overflowY: "auto",
     scrollbarWidth: SCROLLBAR.width,
     scrollbarColor: SCROLLBAR.color,
-  },
-  detailViewMinimized: {
-    maxHeight: "0px",
-    overflow: "hidden",
-    visibility: "hidden",
-    opacity: 0,
-    padding: 0,
-    margin: 0,
-    border: "none",
   },
 } satisfies Record<string, CSSProperties>;
 

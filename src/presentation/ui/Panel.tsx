@@ -19,6 +19,7 @@ import {
   savePanelPosition,
 } from "../../infrastructure/store/ConfigStore";
 import type { EventCategory } from "../../domain/entities/EventCategories";
+import { DEFAULT_HIGHLIGHT_COLOR } from "../../domain/entities/AppConfig";
 import { EXIT_DELAY_MS } from "./theme";
 import { LAYOUT } from "./styles/layout";
 import { hostStyles, panelStyles } from "./styles/components";
@@ -58,7 +59,9 @@ export function Panel(props: PanelProps) {
   const [enabledCategories, setEnabledCategories] = useState<EventCategory[]>(
     [],
   );
-  const [highlightColor, setHighlightColor] = useState("#D08770");
+  const [highlightColor, setHighlightColor] = useState(
+    DEFAULT_HIGHLIGHT_COLOR,
+  );
 
   const [position, setPosition] = useState({
     x: window.innerWidth - LAYOUT.panelInitialOffset - LAYOUT.rightMargin,
