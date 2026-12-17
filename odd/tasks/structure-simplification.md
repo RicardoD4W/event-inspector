@@ -30,11 +30,11 @@ funcionalidad.
 ## Tasks
 
 | ID | Specs | Tarea | Ruta | Commit |
-|---|---|---|---|---|
-| T1 | S1, S2, S4 | H3 + L1 + O5: borrar andamiaje muerto del template (`index.html` → entry real, `src/style.css`, `src/assets/**`, `src/shared/types.ts`, `src/store/`, `src/types/`), exports muertos y barrels sin importadores; derivar `EventCategory` del catálogo | `src/domain/**`, `index.html`, `src/style.css`, `src/assets/**`, `src/shared/**`, `src/store/**`, `src/types/**`, barrels | pendiente |
+| --- | --- | --- | --- | --- |
+| T1 | S1, S2, S4 | H3 + L1 + O5: borrar andamiaje muerto del template (`index.html` → entry real, `src/style.css`, `src/assets/**`, `src/shared/types.ts`, `src/store/`, `src/types/`), exports muertos y barrels sin importadores; derivar `EventCategory` del catálogo | `src/domain/**`, `index.html`, `src/style.css`, `src/assets/**`, `src/shared/**`, `src/store/**`, `src/types/**`, barrels | `92382bd` |
 | T2 | S1, S2, S4 | O1 + O2: una sola fuente de verdad del build (Vite o scripts, no ambos) y polyfill de `process.env` definido una vez | `vite.config.ts`, `scripts/build.mjs`, `scripts/dev.mjs`, `src/bootstrap.ts` | pendiente |
 | T3 | S1, S2, S4 | M4 + M5 + M6 + O4 + L2 + L3 + L4 en la UI: separar responsabilidades de `SettingsPanel` y `content-script`, mover estilos inline a `styles/components.ts`, constants de layout, `VirtualScroll` → `ScrollList`, unificar `DomTree`/`ComposedPathTree`, iconos importados en `Header`, fuera el hook de transición duplicado | `src/presentation/ui/**` | pendiente |
-| T4 | S1, S3, S4 | H1: la selección de categorías de Settings filtra realmente la captura (set de listeners derivado de `EVENT_CATEGORIES` ∩ habilitadas, re-vinculado al cambiar la config), con test primero | `src/infrastructure/event-capture/**`, `src/infrastructure/store/**`, `src/presentation/entry/content-script.tsx` | pendiente |
+| T4 | S1, S3, S4 | H1: la selección de categorías de Settings filtra realmente la captura (set de listeners derivado de `EVENT_CATEGORIES` ∩ habilitadas, re-vinculado al cambiar la config), con test primero | `src/infrastructure/event-capture/**`, `src/infrastructure/store/**`, `src/presentation/entry/content-script.tsx` | `e80258a` |
 | T5 | S1, S2, S4 | H2 + M2 + M1 + O3: un solo sistema de highlight, un solo dialecto de selectores, borrado del puerto sin implementación y `ConfigStore` con una sola promesa memoizada; costuras de test (`toCustomEventRecord`, factoría de captura) | `src/presentation/entry/content-script.tsx`, `src/page-hook.js`, `src/infrastructure/css-selector/**`, `src/application/**` | pendiente |
 | T6 | S1, S4, S6 | Cierre: suite completa en verde, `SPECS/VERIFICATION.md` y `SPECS/SPEC.md` al día, `AGENTS.md` coherente | docs | pendiente |
 
@@ -52,3 +52,66 @@ funcionalidad.
 - L6 (no tocar): pureza del dominio, `highlightGeometry`/`formatDetail`/
   `categories` con sus unit tests, accesibilidad de `CollapsibleRow`, banco
   jsdom y suite E2E.
+- L7 (ejecución T1): borrados `index.html`, `src/style.css`, `src/assets/**`,
+  `src/shared/types.ts`, `src/icons/save.icon.tsx` y los cinco barrels sin
+  importadores; los directorios vacíos `src/store/` y `src/types/` no estaban
+  versionados y desaparecen con ellos. Exports muertos eliminados:
+  `createEventRecord` (domain), `getConfig` (ConfigStore) y
+  `NavigationState` (useNavigation). `EventCategory` pasa a derivarse del
+  catálogo (`as const` sobre `CATEGORY_DEFINITIONS`), de modo que la unión
+  literal de 26 ids ya no se mantiene a mano y `AppConfig` importa el tipo
+  desde `EventCategories`; `EventCategoryDefinition.events` pasa a
+  `readonly string[]` y `SettingsPanel` copia el array donde lo necesita
+  mutable. Commit `92382bd` (+20/-478).
+- L8 (verificación T1): `pnpm typecheck` limpio, `pnpm test` con 70/70 checks
+  del bundle y 37 tests de Vitest en 8 ficheros, `pnpm test:e2e` con 5 tests de
+  Playwright en verde.
+- L9 (frontera de entrega): la rama `refactor/clean-architecture-ui` acumula
+  8123 líneas authored desde `master` en 30 commits; los commits propios de
+  esta feature empiezan en `34fd2b5`. La entrega de esta feature va encadenada
+  por rebanadas (un PR por work unit), no en un PR único.
+- L10 (decisión del humano sobre H1): «Refinar el catálogo» → el catálogo gana
+  `hover_events`, `scroll_events` y `error_events`; `mouse_action_events` queda
+  con los eventos de puntero de alta frecuencia y `error` sale de `media_events`.
+  Las categorías habilitadas por defecto cubren los 14 tipos que se capturaban
+  a mano antes del filtro, más el ciclo de vida del documento.
+- L11 (ejecución T4): `NativeEventCapture` deja de tener la lista fija de 14
+  tipos y expone `startCapture(eventTypes)`, que re-vincula los listeners de
+  `window` al conjunto derivado. El content script aplica la config persistida
+  al crear el panel y se suscribe a `chrome.storage.onChanged`
+  (`subscribeToConfigChanges` en `ConfigStore`) para re-vincular cuando cambia
+  la selección. `SettingsPanel` notifica a `Panel` (`onSaveCategories`) para
+  que el estado de categorías habilitadas no quede obsoleto al reabrir los
+  ajustes. El checkbox de categoría expone `aria-label` con el nombre de la
+  categoría. Los eventos custom (nombres arbitrarios) no pertenecen al
+  catálogo y se siguen capturando siempre: el filtro actúa sobre el set de
+  listeners nativos, que es lo que el catálogo describe. Commit `e80258a`
+  (+316/-61).
+- L12 (verificación T4): test primero en `tests/unit/capture-filter.test.ts`
+  (6 tests: cobertura de los tipos heredados, binding, rebinding, unbinding y
+  captura efectiva) en rojo antes de implementar; `pnpm typecheck` limpio,
+  `pnpm test` con 73/73 checks del banco y 43 tests de Vitest, `pnpm test:e2e`
+  con 5 tests de Playwright. Dos cambios de expectativa: la aserción E2E de
+  unicidad de `#nested` pasa a `.first()` porque un clic real ahora produce
+  varias filas (mousedown, mouseup, click) y el banco jsdom incorpora dos
+  checks nuevos que desactivan y reactivan una categoría.
+- L13 (auditoría reconstruida de la capa de presentación, T3): la evidencia
+  `path:line` de la auditoría original se perdió con la sesión anterior y se
+  reconstruyó sobre el código actual. M4 responsabilidades mezcladas en
+  `SettingsPanel.tsx` (líneas 21, 250, 270, 233-284) y `content-script.tsx`
+  (76-84, 88-98, 119, 151-166); M5 estilos inline en `SettingsPanel.tsx`
+  (80-199, 299-440), `EventDetail.tsx` (50-55), `EventPath.tsx` (21-27),
+  `VirtualScroll.tsx` (47-53), `Header.tsx` (118-121), `CollapsibleRow.tsx`
+  (58-62), `BackButton.tsx` (26-45); M6 constantes duplicadas de ancho y
+  alturas (`Panel.tsx` 82, 109-110, `components.ts` 14, 19, 36, 48, 51, 190),
+  tiempos (`Panel.tsx` 160-164 frente a `theme.ts` 44-48), fuentes
+  (`theme.ts` 30-32 frente a 34-37), color de highlight (`content-script.tsx`
+  109, 241); O4 `VirtualScroll` no virtualiza y solo aporta un contenedor de
+  scroll (`VirtualScroll.tsx` 20-28, 39-54; consumidores `EventList.tsx` 44-52 y
+  `EventPath.tsx` 42-48, 86-92); L2 `DomTree` y `ComposedPathTree` renderizan
+  el mismo árbol dos veces (`EventPath.tsx` 7-53 y 55-99); L3 iconos no
+  centralizados (`EventPath.tsx` 28, 72; `EventDetail.tsx` 44-58 con un botón
+  atrás propio; `Panel.tsx` 213-219 pasa seis iconos por props al `Header`);
+  L4 `useViewTransition` y los estilos de entrada/salida duplicados
+  (`useViewTransition.ts` 6-14; `components.ts` 186-208 frente a 360-377;
+  `Panel.tsx` 157-164).
