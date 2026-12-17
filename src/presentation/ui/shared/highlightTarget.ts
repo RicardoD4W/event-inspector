@@ -1,4 +1,14 @@
 import { THEME } from "../theme";
+import {
+  START_SCALE,
+  insetRect,
+  scaleBox,
+} from "./highlightGeometry";
+
+const SHRINK_DURATION = 400;
+const HOLD_DURATION = 500;
+const FADE_DURATION = 300;
+const FADE_SCALE = 1.04;
 
 export function highlightTarget(element: Element): void {
   if (!element || !element.isConnected) return;
@@ -8,15 +18,18 @@ export function highlightTarget(element: Element): void {
   el.scrollIntoView({ behavior: "smooth", block: "center" });
 
   const rect = el.getBoundingClientRect();
-  const startScale = 1.15;
+  if (rect.width <= 0 || rect.height <= 0) return;
+
+  const target = insetRect(rect);
+  const startBox = scaleBox(target, START_SCALE);
 
   const ripple = document.createElement("div");
   ripple.style.cssText = `
     position: fixed;
-    left: ${rect.left - (rect.width * (startScale - 1)) / 2}px;
-    top: ${rect.top - (rect.height * (startScale - 1)) / 2}px;
-    width: ${rect.width * startScale}px;
-    height: ${rect.height * startScale}px;
+    left: ${startBox.left}px;
+    top: ${startBox.top}px;
+    width: ${startBox.width}px;
+    height: ${startBox.height}px;
     border: 3px solid ${THEME.accentOrange};
     border-radius: 6px;
     pointer-events: none;
@@ -27,28 +40,40 @@ export function highlightTarget(element: Element): void {
   document.body.appendChild(ripple);
 
   const startTime = performance.now();
-  const duration = 400;
 
   const animate = (currentTime: number) => {
     const elapsed = currentTime - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
+    const live = el.getBoundingClientRect();
+    const box = live.width > 0 && live.height > 0 ? insetRect(live) : target;
 
-    const scale = startScale - (startScale - 1) * eased;
-    const currentWidth = rect.width * scale;
-    const currentHeight = rect.height * scale;
+    let scale = 1;
+    let opacity = 1;
 
-    ripple.style.width = `${currentWidth}px`;
-    ripple.style.height = `${currentHeight}px`;
-    ripple.style.left = `${rect.left - (currentWidth - rect.width) / 2}px`;
-    ripple.style.top = `${rect.top - (currentHeight - rect.height) / 2}px`;
-    ripple.style.opacity =
-      progress > 0.6 ? String(1 - (progress - 0.6) / 0.4) : "1";
+    if (elapsed < SHRINK_DURATION) {
+      const progress = elapsed / SHRINK_DURATION;
+      const eased = 1 - Math.pow(1 - progress, 3);
+      scale = START_SCALE - (START_SCALE - 1) * eased;
+    } else if (elapsed < SHRINK_DURATION + HOLD_DURATION) {
+      scale = 1;
+    } else {
+      const progress = Math.min(
+        (elapsed - SHRINK_DURATION - HOLD_DURATION) / FADE_DURATION,
+        1,
+      );
+      scale = 1 + (FADE_SCALE - 1) * progress;
+      opacity = 1 - progress;
+    }
 
-    if (progress >= 1) {
-      ripple.style.opacity = "0";
-      ripple.style.transition = "opacity 0.2s ease-out";
-      setTimeout(() => ripple.remove(), 200);
+    const current = scaleBox(box, scale);
+
+    ripple.style.width = `${current.width}px`;
+    ripple.style.height = `${current.height}px`;
+    ripple.style.left = `${current.left}px`;
+    ripple.style.top = `${current.top}px`;
+    ripple.style.opacity = String(opacity);
+
+    if (elapsed >= SHRINK_DURATION + HOLD_DURATION + FADE_DURATION) {
+      ripple.remove();
       return;
     }
 

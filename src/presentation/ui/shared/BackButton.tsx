@@ -1,9 +1,10 @@
 /**
  * BackButton - Reusable back button component
- * Style: Small blue button (same as Event Detail view)
+ * Style: Small blue icon button (same as Event Detail view)
  */
 
 import type { CSSProperties } from "react";
+import { BackIcon } from "../../../icons/back.icon";
 import { THEME } from "../theme";
 
 interface BackButtonProps {
@@ -15,15 +16,22 @@ interface BackButtonProps {
 
 export function BackButton({ onClick, size = "small", inline = false, style }: BackButtonProps) {
   const isSmall = size === "small";
-  
+  const iconSize = isSmall ? 14 : 16;
+  const boxSize = isSmall ? 30 : 36;
+
   return (
     <button
       onClick={onClick}
+      title="Back"
+      aria-label="Back"
       style={{
         background: THEME.accent,
         border: "none",
         color: THEME.bgDark,
-        padding: isSmall ? "6px 12px" : "8px 16px",
+        width: boxSize,
+        height: boxSize,
+        padding: 0,
+        boxSizing: "border-box",
         borderRadius: 6,
         cursor: "pointer",
         fontSize: isSmall ? 11 : 12,
@@ -31,6 +39,7 @@ export function BackButton({ onClick, size = "small", inline = false, style }: B
         transition: "all 150ms ease",
         display: inline ? "inline-flex" : "flex",
         alignItems: "center",
+        justifyContent: "center",
         gap: 4,
         alignSelf: inline ? "flex-start" : "center",
         ...style,
@@ -43,8 +52,8 @@ export function BackButton({ onClick, size = "small", inline = false, style }: B
         e.currentTarget.style.transform = "translateX(0)";
         e.currentTarget.style.boxShadow = "none";
       }}
-    >
-      ← Back
+      >
+      <BackIcon size={iconSize} />
     </button>
   );
 }

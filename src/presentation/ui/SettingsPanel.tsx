@@ -12,6 +12,10 @@ import { useState, useEffect, useCallback } from "react";
 import type { EventCategory } from "../../domain/entities/AppConfig";
 import { EVENT_CATEGORIES } from "../../infrastructure/event-capture/EventCategories";
 import type { EventCategoryDefinition } from "../../infrastructure/event-capture/EventCategories";
+import {
+  categoriesToEvents,
+  eventsToCategories,
+} from "../../application/categories";
 import { saveCategories } from "../../infrastructure/store/ConfigStore";
 import { BackButton } from "./shared/BackButton";
 import { CollapsibleRow } from "./shared/CollapsibleRow";
@@ -29,18 +33,33 @@ interface SettingsPanelProps {
 
 interface CategoryRowProps {
   category: EventCategoryDefinition;
+  visibleEvents: string[];
   selectedEvents: Set<string>;
+  searchQuery: string;
   onToggleCategory: (categoryId: EventCategory, checked: boolean) => void;
   onToggleEvent: (eventName: string, checked: boolean) => void;
 }
 
 function CategoryRow({
   category,
+  visibleEvents,
   selectedEvents,
+  searchQuery,
   onToggleCategory,
   onToggleEvent,
 }: CategoryRowProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [expandedState, setExpandedState] = useState<boolean | null>(null);
+  const searching = searchQuery.trim().length > 0;
+
+  useEffect(() => {
+    setExpandedState(null);
+  }, [searchQuery]);
+
+  const isExpanded = expandedState ?? searching;
+
+  const handleToggle = useCallback(() => {
+    setExpandedState(!isExpanded);
+  }, [isExpanded]);
 
   // Calculate selected count in this category
   const totalEvents = category.events.length;
@@ -55,7 +74,7 @@ function CategoryRow({
     <CollapsibleRow
       id={`category-${category.id}`}
       expanded={isExpanded}
-      onToggle={() => setIsExpanded(!isExpanded)}
+      onToggle={handleToggle}
       rowStyle={{ marginBottom: "2px" }}
       headerStyle={{
         padding: "8px 10px",
@@ -135,7 +154,7 @@ function CategoryRow({
         gap: "4px",
       }}
     >
-      {category.events.map((eventName) => {
+      {visibleEvents.map((eventName) => {
         const isSelected = selectedEvents.has(eventName);
         return (
           <label
@@ -194,17 +213,11 @@ export function SettingsPanel({
   // Build a set of all selected events based on enabled categories
   const [selectedEvents, setSelectedEvents] = useState<Set<string>>(new Set());
   const [color, setColor] = useState(highlightColor);
+  const [search, setSearch] = useState("");
 
   // Initialize selected events from enabled categories
   useEffect(() => {
-    const events = new Set<string>();
-    enabledCategories.forEach((catId) => {
-      const def = EVENT_CATEGORIES.find((c) => c.id === catId);
-      if (def) {
-        def.events.forEach((e) => events.add(e));
-      }
-    });
-    setSelectedEvents(events);
+    setSelectedEvents(categoriesToEvents(enabledCategories));
   }, [enabledCategories]);
 
   // Sync color
@@ -265,6 +278,20 @@ export function SettingsPanel({
     [onSaveHighlightColor]
   );
 
+  const normalizedSearch = search.trim().toLowerCase();
+  const filteredCategories = EVENT_CATEGORIES.map((category) => {
+    if (!normalizedSearch) {
+      return { category, visibleEvents: category.events };
+    }
+    const categoryMatches = category.label.toLowerCase().includes(normalizedSearch);
+    const visibleEvents = categoryMatches
+      ? category.events
+      : category.events.filter((eventName) =>
+          eventName.toLowerCase().includes(normalizedSearch)
+        );
+    return { category, visibleEvents };
+  }).filter((entry) => entry.visibleEvents.length > 0);
+
   return (
     <div
       style={{
@@ -277,8 +304,39 @@ export function SettingsPanel({
         ...(isExiting ? viewStyles.exiting : {}),
       }}
     >
-      {/* Back Button */}
-      <BackButton onClick={onBack} size="medium" inline />
+      {/* Back Button + Event Search */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "8px",
+        }}
+      >
+        <BackButton onClick={onBack} size="medium" inline style={{ alignSelf: "center" }} />
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search..."
+          title="Search events"
+          aria-label="Search events"
+          style={{
+            width: "45%",
+            height: 36,
+            flexShrink: 0,
+            boxSizing: "border-box",
+            background: THEME.bgDark,
+            border: `1px solid ${THEME.border}`,
+            borderRadius: "6px",
+            padding: "0 10px",
+            color: THEME.fg,
+            fontFamily: THEME.fontUI,
+            fontSize: "12px",
+            outline: "none",
+          }}
+        />
+      </div>
 
       {/* Events Section */}
       <div>
@@ -305,15 +363,30 @@ export function SettingsPanel({
             scrollbarColor: `${THEME.border} transparent`,
           }}
         >
-          {EVENT_CATEGORIES.map((category) => (
+          {filteredCategories.map(({ category, visibleEvents }) => (
             <CategoryRow
               key={category.id}
               category={category}
+              visibleEvents={visibleEvents}
               selectedEvents={selectedEvents}
+              searchQuery={search}
               onToggleCategory={handleToggleCategory}
               onToggleEvent={handleToggleEvent}
             />
           ))}
+
+          {filteredCategories.length === 0 && (
+            <div
+              style={{
+                padding: "10px",
+                color: THEME.fgDim,
+                fontSize: "11px",
+                textAlign: "center",
+              }}
+            >
+              No events match "{search.trim()}"
+            </div>
+          )}
         </div>
       </div>
 
@@ -364,22 +437,4 @@ export function SettingsPanel({
       </div>
     </div>
   );
-}
-
-// Helper: Convert set of events to categories
-function eventsToCategories(events: Set<string>): EventCategory[] {
-  const categories: EventCategory[] = [];
-
-  for (const def of EVENT_CATEGORIES) {
-    const selectedInCategory = def.events.filter((e) => events.has(e));
-    if (selectedInCategory.length === def.events.length) {
-      // All selected - add category
-      categories.push(def.id);
-    } else if (selectedInCategory.length > 0) {
-      // Partial - not supported in current schema
-      // Could add support for granular in future
-    }
-  }
-
-  return categories;
 }

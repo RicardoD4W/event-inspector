@@ -119,7 +119,7 @@ interface EventListViewProps {
 
 Expanded detail panel with:
 
-- Back button (← Back)
+- Back button (arrow icon, `src/icons/back.icon.tsx`)
 - Minimize button (-)
 - Event summary (clickable to highlight)
 - Metadata section
@@ -212,12 +212,16 @@ onMouseEnter: {
 Triggered when clicking event summary to highlight target element.
 
 ```typescript
-// Creates a border element that shrinks from 1.4x to 1x size
-const startScale = 1.4;
-const duration = 500;
-const fadeStart = 0.7; // Start fading at 70%
+// Creates a border element that shrinks from 1.15x to 1x size
+const startScale = 1.15;
+const duration = 400;
+const fadeStart = 0.6; // Start fading at 60%
+const highlightInset = 8; // Box is drawn inside the element border box
 
 // Uses requestAnimationFrame for smooth animation
+// The box tracks the element rect on every frame, so it lands
+// on the element even while the smooth scroll is still running
+// Timeline: shrink (400ms) -> hold on the target (500ms) -> fade out (300ms)
 ```
 
 ---

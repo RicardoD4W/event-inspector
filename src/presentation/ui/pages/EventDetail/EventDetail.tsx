@@ -8,9 +8,11 @@ import {
   treeStyles,
 } from "../../styles/components";
 import { formatTime } from "../../shared/formatTime";
+import { BackIcon } from "../../../../icons/back.icon";
 import { THEME } from "../../theme";
 import { useViewTransition } from "../../hooks/useViewTransition";
 import { ComposedPathTree, DomTree } from "./EventPath";
+import { formatDetail } from "./formatDetail";
 
 export interface EventDetailProps {
   event: EventRecord;
@@ -38,8 +40,11 @@ export function EventDetail({
     >
       <div style={detailStyles.detailHeader}>
         <button
+          type="button"
           style={buttonStyles.backBtn}
           onClick={onBack}
+          title="Back"
+          aria-label="Back"
           onMouseEnter={(e) => {
             e.currentTarget.style.transform = "translateX(-2px)";
             e.currentTarget.style.boxShadow = `0 4px 12px ${THEME.shadow}`;
@@ -49,7 +54,7 @@ export function EventDetail({
             e.currentTarget.style.boxShadow = "none";
           }}
         >
-          ← Back
+          <BackIcon size={14} />
         </button>
       </div>
 
@@ -60,6 +65,14 @@ export function EventDetail({
             ...(hovered ? detailStyles.eventSummaryHover : {}),
           }}
           onClick={() => onTargetClick(event.targetElement)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onTargetClick(event.targetElement);
+            }
+          }}
+          role="button"
+          tabIndex={0}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
         >
@@ -102,11 +115,11 @@ export function EventDetail({
             </div>
           )}
           {event.eventType === "custom" && event.detail !== undefined && (
-            <div style={detailStyles.metaRow}>
+            <div style={detailStyles.detailPayloadRow}>
               <span style={detailStyles.metaLabel}>Detail:</span>
-              <code style={detailStyles.metaCode}>
-                <pre>{JSON.stringify(event.detail, null, 2)}</pre>
-              </code>
+              <pre style={detailStyles.detailPayload}>
+                {formatDetail(event.detail)}
+              </pre>
             </div>
           )}
         </div>

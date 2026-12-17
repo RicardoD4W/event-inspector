@@ -7,7 +7,7 @@ const ITEM_HEIGHT = 18;
 
 export function DomTree({ path }: { path: Element[] }) {
   if (!path || path.length === 0) {
-    return <div style={treeStyles.treeEmpty}>No path available</div>;
+    return <div style={treeStyles.treeEmpty}>No DOM path: the event target is not an element</div>;
   }
 
   const reversedPath = [...path].reverse();
@@ -44,7 +44,7 @@ export function DomTree({ path }: { path: Element[] }) {
         itemHeight={ITEM_HEIGHT}
         maxHeight={200}
         renderItem={renderNode}
-        emptyMessage="No path available"
+        emptyMessage="No DOM path: the event target is not an element"
       />
     </div>
   );
@@ -52,7 +52,7 @@ export function DomTree({ path }: { path: Element[] }) {
 
 export function ComposedPathTree({ pathSelectors }: { pathSelectors?: string[] }) {
   if (!pathSelectors || pathSelectors.length === 0) {
-    return <div style={treeStyles.treeEmpty}>No path available</div>;
+    return <div style={treeStyles.treeEmpty}>No DOM path: the event target is not an element</div>;
   }
 
   const reversedPath = [...pathSelectors].reverse();
@@ -88,7 +88,7 @@ export function ComposedPathTree({ pathSelectors }: { pathSelectors?: string[] }
         itemHeight={ITEM_HEIGHT}
         maxHeight={200}
         renderItem={renderNode}
-        emptyMessage="No path available"
+        emptyMessage="No DOM path: the event target is not an element"
       />
     </div>
   );

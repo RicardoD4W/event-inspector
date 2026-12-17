@@ -191,10 +191,14 @@ async function run() {
     detailText.replace(/\s+/g, " ").slice(0, 120),
   );
 
-  const backButton = Array.from(container.querySelectorAll("button")).find((button) =>
-    button.textContent.includes("Back"),
+  const backButton = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.getAttribute("aria-label") === "Back",
   );
   check("detail view has a back button", !!backButton);
+  check(
+    "detail back button shows the back icon, not the text",
+    !!backButton?.querySelector("svg") && !backButton?.textContent?.includes("Back"),
+  );
   backButton?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await wait(400);
   check(
@@ -244,6 +248,62 @@ async function run() {
       ?.getAttribute("aria-expanded") === "true",
   );
 
+  // Search filter in settings: narrows the event list to matching events
+  const searchInput = container.querySelector('input[type="search"]');
+  check("settings exposes the event search input", !!searchInput);
+  const categoryHeaders = () =>
+    Array.from(
+      container.querySelectorAll('button[aria-controls^="collapsible-category-"]'),
+    ).map((button) => button.getAttribute("aria-controls"));
+  const setSearchValue = (value) => {
+    const setter = Object.getOwnPropertyDescriptor(
+      window.HTMLInputElement.prototype,
+      "value",
+    ).set;
+    setter.call(searchInput, value);
+    searchInput.dispatchEvent(new window.Event("input", { bubbles: true }));
+  };
+  setSearchValue("mousedown");
+  await wait(120);
+  check(
+    "search keeps only categories with a matching event",
+    categoryHeaders().length === 1 &&
+      categoryHeaders()[0].includes("mouse_action_events"),
+    categoryHeaders().join(","),
+  );
+  check(
+    "search expands the matching category",
+    container
+      .querySelector('button[aria-controls="collapsible-category-mouse_action_events"]')
+      ?.getAttribute("aria-expanded") === "true",
+  );
+  check(
+    "search narrows the events inside a category",
+    /mousedown/.test(panelText()) && !/dblclick/.test(panelText()),
+    panelText().replace(/\s+/g, " ").slice(0, 160),
+  );
+  setSearchValue("play");
+  await wait(120);
+  check(
+    "search expands every category with a match",
+    container
+      .querySelector('button[aria-controls="collapsible-category-media_events"]')
+      ?.getAttribute("aria-expanded") === "true",
+  );
+  check(
+    "search reveals the matching events of the category",
+    /playing/.test(panelText()) && !/dblclick/.test(panelText()),
+    panelText().replace(/\s+/g, " ").slice(0, 160),
+  );
+  setSearchValue("");
+  await wait(120);
+  check(
+    "clearing the search restores the full list",
+    categoryHeaders().length > 1 &&
+      categoryHeaders().some((id) => id.includes("document_events")),
+    categoryHeaders().join(","),
+  );
+
   const homeButton = Array.from(container.querySelectorAll("button")).find(
     (button) => button.title === "Back to events",
   );
@@ -252,8 +312,8 @@ async function run() {
   const settingsRoot = panelRoot.lastElementChild;
   check("settings animates in", settingsRoot.style.opacity === "1", settingsRoot.style.opacity);
 
-  const settingsBack = Array.from(container.querySelectorAll("button")).find((button) =>
-    button.textContent.includes("Back"),
+  const settingsBack = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.getAttribute("aria-label") === "Back",
   );
   settingsBack?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await wait(60);
@@ -408,8 +468,8 @@ async function run() {
     headerTitle(),
   );
 
-  const leaveSettings = Array.from(container.querySelectorAll("button")).find((button) =>
-    button.textContent.includes("Back"),
+  const leaveSettings = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.getAttribute("aria-label") === "Back",
   );
   leaveSettings?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await wait(300);
@@ -452,6 +512,32 @@ async function run() {
   check(
     "minimized detail hides the detail content",
     !/Event Path/.test(container.textContent),
+  );
+
+  // An expanded group without events must not leave a gap under its header
+  detailMinimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(150);
+  const detailBack = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.getAttribute("aria-label") === "Back",
+  );
+  detailBack?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(300);
+  const clearAll = Array.from(container.querySelectorAll("button")).find(
+    (button) => button.title === "Clear events",
+  );
+  clearAll?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(200);
+  const customChevron = container.querySelector(
+    'button[aria-controls="collapsible-group-custom"]',
+  );
+  customChevron?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(150);
+  const emptyGroupContent = container.querySelector("#collapsible-group-custom");
+  check(
+    "an empty expanded group leaves no gap under the header",
+    !!emptyGroupContent &&
+      window.getComputedStyle(emptyGroupContent).paddingTop === "0px",
+    emptyGroupContent && window.getComputedStyle(emptyGroupContent).paddingTop,
   );
 
   dom.window.close();

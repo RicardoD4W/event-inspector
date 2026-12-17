@@ -49,8 +49,7 @@ Ver archivo `DESIGN.md` para detalles.
 | **Background** | `#2E3440` |
 | **Background Light** | `#3B4252` |
 | **Accent** | `#88C0D0` (cyan) |
-| **Native Badge** | `#A3BE8C` (green) |
-| **Custom Badge** | `#81A1C1` (blue) |
+| **Native / Custom Badge** | native `#A3BE8C` (green), custom `#81A1C1` (blue), same letter color `#1D2430` |
 | **Highlight** | `#D08770` (orange) |
 | **Danger** | `#BF616A` (red) |
 | **Font Mono** | JetBrains Mono, Fira Code |
@@ -85,7 +84,7 @@ Ver archivo `DESIGN.md` para detalles.
 | Botón Back leave | translateX(0) | mouseLeave |
 | Event Summary hover | borderColor + boxShadow | mouseEnter |
 | Event Item hover | background change | mouseEnter |
-| Ripple outline | scale + fade | onTargetClick |
+| Ripple outline | shrink (400ms) → hold on the target (500ms) → gentle fade out (300ms), inset inside the element box | onTargetClick |
 | Collapse icon | rotate(90deg) | collapsed state |
 
 ---
@@ -200,7 +199,7 @@ All styles as inline React.CSSProperties with THEME constants.
 | Button | Feedback | Notes |
 |--------|----------|-------|
 | Clear events | hover + active | title `Clear events` |
-| Pause toggle (On/Off) | hover + active | |
+| Pause toggle (On/Off) | hover + active | fixed 44×26 box, label centered |
 | Minimize / Expand | hover + active | icon swaps, title follows the state |
 | Settings (gear) | hover + active | only in the list view |
 | Dashboard (home) | hover + active | only in the settings view, returns to the event list |
@@ -230,3 +229,66 @@ the same shared component: `src/presentation/ui/shared/CollapsibleRow.tsx`.
   text glyph.
 - The component is presentation only: the expanded state and the toggle callback
   are owned by the caller.
+
+## Back button
+
+Both the event detail view and the settings view go back with the same shared
+component: `src/presentation/ui/shared/BackButton.tsx`.
+
+| Element | Contract |
+|---------|----------|
+| Icon | `src/icons/back.icon.tsx` (arrow-uturn SVG), never a text glyph |
+| Button | real `<button>` with `aria-label="Back"` and `title="Back"` |
+| Size | square box of 36×36 (medium) or 30×30 (small) |
+| Hover | `translateX(-2px)` + shadow, reset on leave |
+
+## Settings event search
+
+The settings view has a search input next to the back button that narrows the
+event list to the events the user wants to mark.
+
+| Element | Contract |
+|---------|----------|
+| Input | `input[type="search"]` with `aria-label="Search events"` |
+| Layout | aligned to the right of the row, 45% of the row width and the same height as the back button (36px) |
+| Match | case-insensitive substring on the event name |
+| Categories | kept only when at least one of their events matches, otherwise hidden |
+| Expansion | while the search is active the matching categories are expanded, so the matching events are visible without clicking |
+| Empty result | the list shows `No events match "<query>"` |
+| Scope | filters the visible list only, it never changes the selection |
+
+## Event type badges
+
+The `Native` and `Custom` badges share a single style, so the event list group
+headers and the event detail summary always look the same.
+
+| Element | Contract |
+|---------|----------|
+| Style | `badgeStyles.badgeNative` and `badgeStyles.badgeCustom` share one base style |
+| Typography | 10px, weight 700, `0.5px` letter spacing, uppercase |
+| Width | fixed `minWidth` of 56px, centered text, so both words occupy the same box |
+| Letter color | the same text color for both badges |
+| Fill | each type keeps its own color: green for native, blue for custom |
+
+## Event detail payload
+
+The custom event payload is rendered as its own block, never inline in the
+metadata row.
+
+| Element | Contract |
+|---------|----------|
+| Layout | the label sits on its own line, the payload block below it, full width |
+| Payload | `<pre>` with `white-space: pre-wrap`, so long payloads wrap instead of scrolling sideways |
+| JSON strings | a payload that is a string holding JSON is parsed and pretty printed with 2 spaces |
+| Objects | pretty printed with `JSON.stringify(detail, null, 2)` |
+| Size | `max-height` of 180px with its own scroll |
+
+## Event path without elements
+
+Events dispatched on `document` or on `window` have no element in their
+composed path, so the page hook records a readable node for them.
+
+| Element | Contract |
+|---------|----------|
+| Fallback node | `document` or `window`, shown as the target node of the path |
+| Empty path | the tree shows `No DOM path: the event target is not an element` |

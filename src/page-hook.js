@@ -54,6 +54,19 @@
         pathSelectors.push(sel);
       }
 
+      // Events dispatched on document or window have no element in the path:
+      // keep a readable node so the panel shows where they came from
+      if (pathSelectors.length === 0) {
+        var dispatchTarget = event.target;
+        if (dispatchTarget === window) {
+          pathSelectors.push("window");
+        } else if (dispatchTarget === document) {
+          pathSelectors.push("document");
+        } else if (dispatchTarget && dispatchTarget.tagName) {
+          pathSelectors.push(buildSelector(dispatchTarget));
+        }
+      }
+
       // Notify content script via postMessage
       window.postMessage(
         {

@@ -33,6 +33,11 @@ export function CollapsibleRow({
   onHeaderMouseLeave,
 }: CollapsibleRowProps) {
   const contentId = `collapsible-${id}`;
+  const hasContent =
+    children !== null &&
+    children !== undefined &&
+    children !== false &&
+    !(Array.isArray(children) && children.length === 0);
 
   return (
     <div style={rowStyle}>
@@ -66,6 +71,9 @@ export function CollapsibleRow({
         style={{
           ...collapsibleStyles.content,
           ...contentStyle,
+          ...(hasContent
+            ? {}
+            : { paddingTop: 0, paddingLeft: 0, paddingRight: 0 }),
           display: expanded ? "block" : "none",
         }}
       >

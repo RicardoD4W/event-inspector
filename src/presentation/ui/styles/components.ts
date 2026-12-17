@@ -120,13 +120,18 @@ export const buttonStyles: ButtonStyles = {
     background: active ? THEME.accentGreen : THEME.accentOrange,
     border: "none",
     color: THEME.bgDark,
-    padding: "4px 8px",
+    padding: "0 8px",
     borderRadius: "6px",
     cursor: "pointer",
     fontSize: "11px",
     fontWeight: 600,
     transition: `all ${TIMING.fast} ease`,
-    minWidth: "40px",
+    width: "44px",
+    height: "26px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    lineHeight: 1,
   }),
   backBtn: {
     background: THEME.accent,
@@ -167,6 +172,7 @@ export const scrollStyles = {
     overflowY: "auto",
     scrollbarWidth: SCROLLBAR.width,
     scrollbarColor: SCROLLBAR.color,
+    paddingRight: "4px",
   },
   eventList: {
     maxHeight: "340px",
@@ -253,27 +259,23 @@ export const eventStyles = {
 } satisfies Record<string, CSSProperties>;
 
 // Badges
+const badgeBase: CSSProperties = {
+  color: THEME.bgDark,
+  padding: "2px 8px",
+  borderRadius: "4px",
+  fontSize: "10px",
+  fontWeight: 700,
+  letterSpacing: "0.5px",
+  lineHeight: "1.4",
+  textTransform: "uppercase",
+  minWidth: "56px",
+  textAlign: "center",
+  boxSizing: "border-box",
+};
+
 export const badgeStyles = {
-  badgeNative: {
-    background: THEME.accentGreen,
-    color: THEME.bgDark,
-    padding: "2px 8px",
-    borderRadius: "4px",
-    fontSize: "10px",
-    fontWeight: 700,
-    letterSpacing: "0.5px",
-    textTransform: "uppercase",
-  },
-  badgeCustom: {
-    background: THEME.accentBlue,
-    color: THEME.fg,
-    padding: "2px 8px",
-    borderRadius: "4px",
-    fontSize: "10px",
-    fontWeight: 700,
-    letterSpacing: "0.5px",
-    textTransform: "uppercase",
-  },
+  badgeNative: { ...badgeBase, background: THEME.accentGreen },
+  badgeCustom: { ...badgeBase, background: THEME.accentBlue },
 } satisfies Record<string, CSSProperties>;
 
 // Groups
@@ -441,6 +443,29 @@ export const detailStyles = {
     lineHeight: 1.4,
     maxHeight: "180px",
     maxWidth: "300px",
+    overflow: "auto",
+  },
+  detailPayloadRow: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "6px",
+    alignItems: "stretch",
+  },
+  detailPayload: {
+    margin: 0,
+    display: "block",
+    width: "100%",
+    fontFamily: FONTS.mono,
+    fontSize: "11px",
+    color: THEME.accent,
+    background: THEME.bgDark,
+    padding: "8px 10px",
+    borderRadius: "4px",
+    border: `1px solid ${THEME.border}`,
+    lineHeight: 1.5,
+    whiteSpace: "pre-wrap",
+    wordBreak: "break-word",
+    maxHeight: "180px",
     overflow: "auto",
   },
 } satisfies Record<string, CSSProperties>;
