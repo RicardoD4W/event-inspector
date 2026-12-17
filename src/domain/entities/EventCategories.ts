@@ -24,7 +24,22 @@ const CATEGORY_DEFINITIONS = [
   {
     id: "movement_events",
     label: "Mouse Movement",
-    events: ["mousemove", "mouseover", "mouseout", "mouseenter", "mouseleave", "pointermove", "pointerover", "pointerout", "pointerenter", "pointerleave", "touchmove", "scroll"],
+    events: ["mousemove", "pointermove", "touchmove"],
+  },
+  {
+    id: "hover_events",
+    label: "Hover",
+    events: ["mouseover", "mouseout", "mouseenter", "mouseleave", "pointerover", "pointerout", "pointerenter", "pointerleave"],
+  },
+  {
+    id: "scroll_events",
+    label: "Scroll",
+    events: ["scroll"],
+  },
+  {
+    id: "error_events",
+    label: "Errors",
+    events: ["error"],
   },
   {
     id: "pointer_action_events",
@@ -64,7 +79,7 @@ const CATEGORY_DEFINITIONS = [
   {
     id: "media_events",
     label: "Media",
-    events: ["play", "pause", "playing", "ended", "timeupdate", "volumechange", "durationchange", "loadeddata", "loadedmetadata", "loadstart", "canplay", "canplaythrough", "waiting", "seeking", "seeked", "stalled", "suspend", "ratechange", "progress", "emptied", "abort", "error"],
+    events: ["play", "pause", "playing", "ended", "timeupdate", "volumechange", "durationchange", "loadeddata", "loadedmetadata", "loadstart", "canplay", "canplaythrough", "waiting", "seeking", "seeked", "stalled", "suspend", "ratechange", "progress", "emptied", "abort"],
   },
   {
     id: "network_events",

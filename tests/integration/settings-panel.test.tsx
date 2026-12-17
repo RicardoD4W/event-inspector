@@ -20,6 +20,7 @@ function renderSettings() {
       enabledCategories={["mouse_action_events"]}
       highlightColor="#ffcc00"
       onSaveHighlightColor={vi.fn()}
+      onSaveCategories={vi.fn()}
       onBack={vi.fn()}
     />
   );

@@ -102,7 +102,7 @@ Chrome Extension content scripts run in an **isolated JavaScript context** — t
 
 - **Extension loads via Chrome**, not browser. Dev server useless for extension testing.
 - **Context isolation is real** — page events need page-hook.js injected separately.
-- Native events captured via `window.addEventListener(..., { capture: true })`.
+- Native events are captured by window listeners derived from the enabled categories: the Settings selection really filters what is captured.
 - `process.env.NODE_ENV` is inlined at build time by `scripts/build.mjs`; the bundles need no runtime polyfill.
 - `addCustomEvent()` must call `syncEvents()` to update React state.
 - Custom section is expanded by default in the panel.

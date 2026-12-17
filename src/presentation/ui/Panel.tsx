@@ -162,6 +162,10 @@ export function Panel(props: PanelProps) {
     }, 200);
   }, [goBack]);
 
+  const handleSaveCategories = useCallback((categories: EventCategory[]) => {
+    setEnabledCategories(categories);
+  }, []);
+
   const handleSaveHighlightColor = useCallback(async (color: string) => {
     setHighlightColor(color);
     await saveHighlightColor(color);
@@ -180,6 +184,46 @@ export function Panel(props: PanelProps) {
       setConfigLoaded(true);
     });
   }, [configLoaded]);
+
+  const renderActiveView = () => {
+    if (isSettings) {
+      return (
+        <SettingsPanel
+          enabledCategories={enabledCategories}
+          highlightColor={highlightColor}
+          onSaveHighlightColor={handleSaveHighlightColor}
+          onSaveCategories={handleSaveCategories}
+          onBack={handleBack}
+          isExiting={isExiting}
+        />
+      );
+    }
+
+    if (!isDetail) {
+      return (
+        <EventList
+          nativeEvents={nativeEvents}
+          customEvents={customEvents}
+          nativeCollapsed={nativeCollapsed}
+          customCollapsed={customCollapsed}
+          onToggleNative={() => setNativeCollapsed(!nativeCollapsed)}
+          onToggleCustom={() => setCustomCollapsed(!customCollapsed)}
+          onEventClick={handleEventClick}
+        />
+      );
+    }
+
+    if (!selectedEvent) return null;
+
+    return (
+      <EventDetail
+        event={selectedEvent}
+        onBack={handleBack}
+        onTargetClick={highlightTarget}
+        isExiting={isExiting}
+      />
+    );
+  };
 
   return (
     <div
@@ -219,33 +263,7 @@ export function Panel(props: PanelProps) {
         />
 
         {/* Content — el botón de la cabecera contrae la vista completa en las tres vistas */}
-        {!minimized &&
-          (isSettings ? (
-            <SettingsPanel
-              enabledCategories={enabledCategories}
-              highlightColor={highlightColor}
-              onSaveHighlightColor={handleSaveHighlightColor}
-              onBack={handleBack}
-              isExiting={isExiting}
-            />
-          ) : !isDetail ? (
-            <EventList
-              nativeEvents={nativeEvents}
-              customEvents={customEvents}
-              nativeCollapsed={nativeCollapsed}
-              customCollapsed={customCollapsed}
-              onToggleNative={() => setNativeCollapsed(!nativeCollapsed)}
-              onToggleCustom={() => setCustomCollapsed(!customCollapsed)}
-              onEventClick={handleEventClick}
-            />
-          ) : selectedEvent ? (
-            <EventDetail
-              event={selectedEvent}
-              onBack={handleBack}
-              onTargetClick={highlightTarget}
-              isExiting={isExiting}
-            />
-          ) : null)}
+        {!minimized && renderActiveView()}
       </div>
     </div>
   );

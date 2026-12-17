@@ -9,27 +9,11 @@ import { generateEventId } from '../../domain/entities/EventRecord';
 import { getCssSelector } from '../css-selector/CssSelector';
 import { syncEvents } from '../store/StateStore';
 
-const NATIVE_EVENT_TYPES = [
-  'click',
-  'input',
-  'submit',
-  'focus',
-  'blur',
-  'mouseenter',
-  'mouseleave',
-  'keydown',
-  'keyup',
-  'change',
-  'load',
-  'DOMContentLoaded',
-  'error',
-  'scroll',
-] as const;
-
 let isCapturing = true; // Starts ON - capturing enabled by default
 let isPanelVisible = true;
 let events: EventRecord[] = [];
 let panelRoot: Element | null = null;
+let boundEventTypes = new Set<string>();
 
 /**
  * Handle a native event
@@ -76,22 +60,36 @@ function handleNativeEvent(event: Event): void {
 }
 
 /**
- * Start capturing native events
+ * Start capturing native events for the given event types.
+ * Calling it again rebinds the listeners to the new set.
  */
-export function startCapture(): void {
-  for (const eventType of NATIVE_EVENT_TYPES) {
-    // Use bubbling phase to get only the origin target
-    window.addEventListener(eventType, handleNativeEvent, false);
+export function startCapture(eventTypes: Iterable<string> = []): void {
+  const next = new Set(eventTypes);
+
+  for (const eventType of boundEventTypes) {
+    if (!next.has(eventType)) {
+      window.removeEventListener(eventType, handleNativeEvent, false);
+    }
   }
+
+  for (const eventType of next) {
+    if (!boundEventTypes.has(eventType)) {
+      window.addEventListener(eventType, handleNativeEvent, false);
+    }
+  }
+
+  boundEventTypes = next;
 }
 
 /**
  * Stop capturing events
  */
 export function stopCapture(): void {
-  for (const eventType of NATIVE_EVENT_TYPES) {
+  for (const eventType of boundEventTypes) {
     window.removeEventListener(eventType, handleNativeEvent, false);
   }
+
+  boundEventTypes = new Set();
 }
 
 /**

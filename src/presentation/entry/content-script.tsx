@@ -26,8 +26,28 @@ import {
 } from "../../infrastructure/event-capture/NativeEventCapture";
 import { initInterceptor } from "../../infrastructure/event-capture/CustomEventInterceptor";
 import type { EventRecord } from "../../domain/entities/EventRecord";
+import {
+  loadConfig,
+  subscribeToConfigChanges,
+} from "../../infrastructure/store/ConfigStore";
+import { categoriesToEvents } from "../../application/categories";
+import { DEFAULT_CONFIG } from "../../domain/entities/AppConfig";
+import type { AppConfig } from "../../domain/entities/AppConfig";
 
 const PANEL_CONTAINER_ID = "event-inspector-container";
+
+async function resolveEnabledCategories(): Promise<AppConfig["enabledCategories"]> {
+  try {
+    const config = await loadConfig();
+    return config.enabledCategories;
+  } catch {
+    return DEFAULT_CONFIG.enabledCategories;
+  }
+}
+
+function applyCaptureFilter(categories: AppConfig["enabledCategories"]): void {
+  startCapture(categoriesToEvents(categories));
+}
 
 // Use window to persist state across injections
 const getPanelActive = () => (window as any).__eventInspectorActive__;
@@ -73,7 +93,7 @@ function ReactPanel({
 /**
  * Create the panel container and mount React
  */
-function createPanel(): void {
+async function createPanel(): Promise<void> {
   const container = document.createElement("div");
   container.id = PANEL_CONTAINER_ID;
   container.style.cssText =
@@ -140,7 +160,7 @@ function createPanel(): void {
   root.render(<ReactPanel {...panelProps} />);
 
   // Start capture
-  startCapture();
+  applyCaptureFilter(await resolveEnabledCategories());
 
   setPanelActive(true);
 }
@@ -158,7 +178,7 @@ function togglePanel(): void {
     stopCapture();
   } else {
     // Create new panel
-    createPanel();
+    void createPanel();
   }
 }
 
@@ -188,6 +208,11 @@ function initHooks(): void {
 
 // Initialize hooks immediately (before DOM ready)
 initHooks();
+
+subscribeToConfigChanges((config) => {
+  if (!getPanelActive()) return;
+  applyCaptureFilter(config.enabledCategories);
+});
 
 // Listen for postMessage from page hook (page context → content context)
 window.addEventListener("message", (event: MessageEvent) => {

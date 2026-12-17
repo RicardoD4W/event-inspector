@@ -29,6 +29,7 @@ interface SettingsPanelProps {
   enabledCategories: EventCategory[];
   highlightColor: string;
   onSaveHighlightColor: (color: string) => void;
+  onSaveCategories: (categories: EventCategory[]) => void;
   onBack: () => void;
   isExiting?: boolean;
 }
@@ -104,6 +105,7 @@ function CategoryRow({
           {/* Category checkbox - indeterminate support */}
           <input
             type="checkbox"
+            aria-label={category.label}
             checked={isFullSelected}
             ref={(el) => {
               if (el) el.indeterminate = isPartialSelected;
@@ -208,6 +210,7 @@ export function SettingsPanel({
   enabledCategories,
   highlightColor,
   onSaveHighlightColor,
+  onSaveCategories,
   onBack,
   isExiting = false,
 }: SettingsPanelProps) {
@@ -248,8 +251,9 @@ export function SettingsPanel({
       // Convert to categories for storage
       const enabled = eventsToCategories(newSelected);
       await saveCategories(enabled);
+      onSaveCategories(enabled);
     },
-    [selectedEvents]
+    [selectedEvents, onSaveCategories]
   );
 
   // Toggle single event
@@ -268,8 +272,9 @@ export function SettingsPanel({
       // Convert to categories for storage
       const enabled = eventsToCategories(newSelected);
       await saveCategories(enabled);
+      onSaveCategories(enabled);
     },
-    [selectedEvents]
+    [selectedEvents, onSaveCategories]
   );
 
   const handleSaveColor = useCallback(

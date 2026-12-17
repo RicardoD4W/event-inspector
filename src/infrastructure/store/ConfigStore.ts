@@ -98,3 +98,15 @@ export async function saveHighlightColor(color: string): Promise<void> {
   await saveConfig({ ...config, highlightColor: color });
 }
 
+/**
+ * Subscribe to configuration changes coming from any context
+ */
+export function subscribeToConfigChanges(callback: (config: AppConfig) => void): void {
+  chrome.storage?.onChanged?.addListener((changes, areaName) => {
+    if (areaName !== "local" || !changes[STORAGE_KEY]) return;
+
+    const stored = changes[STORAGE_KEY].newValue as AppConfig | undefined;
+    callback(stored ?? DEFAULT_CONFIG);
+  });
+}
+

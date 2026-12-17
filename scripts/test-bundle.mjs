@@ -85,6 +85,7 @@ async function run() {
   const { window } = dom;
   const store = {};
   const listeners = [];
+  const storageListeners = [];
 
   window.chrome = {
     runtime: {
@@ -94,11 +95,19 @@ async function run() {
     },
     storage: {
       local: {
-        get: (key, cb) => cb(store),
+        get: (_key, cb) => cb(store),
         set: (obj, cb) => {
+          const changes = {};
+          for (const [key, newValue] of Object.entries(obj)) {
+            changes[key] = { oldValue: store[key], newValue };
+          }
           Object.assign(store, obj);
           if (cb) cb();
+          for (const listener of storageListeners) listener(changes, "local");
         },
+      },
+      onChanged: {
+        addListener: (fn) => storageListeners.push(fn),
       },
     },
   };
@@ -538,6 +547,69 @@ async function run() {
     !!emptyGroupContent &&
       window.getComputedStyle(emptyGroupContent).paddingTop === "0px",
     emptyGroupContent && window.getComputedStyle(emptyGroupContent).paddingTop,
+  );
+
+  // The category selection really filters what is captured
+  const nativeBadgeCount = () => {
+    const match = (container.textContent || "").match(/Native\s*(\d+)/);
+    return match ? Number(match[1]) : 0;
+  };
+  const clickFirstButton = (predicate) => {
+    const button = Array.from(container.querySelectorAll("button")).find(predicate);
+    button?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    return !!button;
+  };
+  const backToEvents = () =>
+    clickFirstButton(
+      (button) =>
+        button.title === "Back to events" ||
+        button.getAttribute("aria-label") === "Back",
+    );
+  const openSettings = async () => {
+    clickFirstButton((button) => button.title === "Settings");
+    await wait(250);
+  };
+  const toggleMouseActions = async () => {
+    await openSettings();
+    const checkbox = container.querySelector('input[aria-label="Mouse Actions"]');
+    checkbox?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    await wait(250);
+    backToEvents();
+    await wait(300);
+  };
+
+  await openSettings();
+  check(
+    "settings exposes the category checkbox by label",
+    !!container.querySelector('input[aria-label="Mouse Actions"]'),
+  );
+  const mouseActionsCheckbox = container.querySelector(
+    'input[aria-label="Mouse Actions"]',
+  );
+  mouseActionsCheckbox?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(250);
+  backToEvents();
+  await wait(300);
+
+  window.document
+    .getElementById("target")
+    .dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(150);
+  check(
+    "disabling a category stops the capture of its events",
+    nativeBadgeCount() === 0,
+    `native count ${nativeBadgeCount()}`,
+  );
+
+  await toggleMouseActions();
+  window.document
+    .getElementById("target")
+    .dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await wait(150);
+  check(
+    "re-enabling a category restores the capture of its events",
+    nativeBadgeCount() === 1,
+    `native count ${nativeBadgeCount()}`,
   );
 
   dom.window.close();

@@ -19,11 +19,15 @@ export interface AppConfig {
 
 // Default categories enabled
 export const DEFAULT_ENABLED_CATEGORIES: EventCategory[] = [
+  "document_events",
   "mouse_action_events",
   "keyboard_events",
   "form_events",
-  "drag_and_drop_events",
   "focus_events",
+  "drag_and_drop_events",
+  "hover_events",
+  "scroll_events",
+  "error_events",
 ];
 
 // Default highlight color (Nord orange)

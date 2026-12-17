@@ -127,7 +127,7 @@ test("opens the panel in the fixture page through the extension message channel 
 
     await panel.getByText("Native", { exact: true }).click();
     await expect(panel.getByText("click", { exact: true })).toBeVisible();
-    await expect(panel.getByText("#nested", { exact: true })).toBeVisible();
+    await expect(panel.getByText("#nested", { exact: true }).first()).toBeVisible();
   } finally {
     await context.close();
   }
