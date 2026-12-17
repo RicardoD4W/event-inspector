@@ -37,7 +37,7 @@ funcionalidad.
 | T4 | S1, S3, S4 | H1: la selección de categorías de Settings filtra realmente la captura (set de listeners derivado de `EVENT_CATEGORIES` ∩ habilitadas, re-vinculado al cambiar la config), con test primero | `src/infrastructure/event-capture/**`, `src/infrastructure/store/**`, `src/presentation/entry/content-script.tsx` | `e80258a` |
 | T5 | S1, S2, S4 | H2 + M2 + M1 + O3: un solo sistema de highlight, un solo dialecto de selectores, borrado del puerto sin implementación y `ConfigStore` con una sola promesa memoizada; costuras de test (`toCustomEventRecord`, factoría de captura) | `src/presentation/entry/content-script.tsx`, `src/page-hook.js`, `src/infrastructure/css-selector/**`, `src/application/**` | `cacea74` |
 | T6 | S1, S4, S6 | Cierre: suite completa en verde, `SPECS/VERIFICATION.md` y `SPECS/SPEC.md` al día, `AGENTS.md` coherente | docs | `0da95ef` |
-| T7 | S1, S2, S4 | M3 (reconstruido): el store es el único dueño de los eventos capturados; se elimina la dependencia circular `StateStore` ↔ `NativeEventCapture` y las tres implementaciones divergentes del borrado; la bandera de pausa vive en un solo sitio | `src/infrastructure/store/StateStore.ts`, `src/infrastructure/event-capture/NativeEventCapture.ts`, `src/presentation/ui/CaptureBridge.ts`, `src/presentation/entry/content-script.tsx` | pendiente |
+| T7 | S1, S2, S4 | M3 (reconstruido): el store es el único dueño de los eventos capturados; se elimina la dependencia circular `StateStore` ↔ `NativeEventCapture` y las tres implementaciones divergentes del borrado; la bandera de pausa vive en un solo sitio | `src/infrastructure/store/StateStore.ts`, `src/infrastructure/event-capture/NativeEventCapture.ts`, `src/presentation/ui/CaptureBridge.ts`, `src/presentation/entry/content-script.tsx` | `b982cf9` |
 | T8 | S1, S2, S4 | El page hook se vuelve a inyectar tras navegar o cerrar la pestaña (bug: los eventos custom se pierden en silencio) y se elimina el segundo sistema de intercepción de eventos custom, muerto en el contexto aislado | `src/background.ts`, `src/infrastructure/event-capture/CustomEventInterceptor.ts`, `src/presentation/ui/CaptureBridge.ts`, `demo/**` | pendiente |
 | T9 | S1, S2, S4 | Color de highlight duplicado en tres módulos, exports y estilos muertos, y deriva del banco y del demo con el protocolo del page hook | `src/presentation/ui/theme.ts`, `src/presentation/ui/styles/**`, `src/presentation/ui/Panel.tsx`, `scripts/verify/harness.html`, `demo/**` | pendiente |
 
@@ -262,3 +262,37 @@ funcionalidad.
   de dominio (`EventRecord` con referencias al DOM) y N3 cambiaría la
   semántica persistida de la configuración (selección por evento frente a
   selección por categoría), con migración de los datos ya guardados.
+- L26 (ejecución T7): `StateStore` pasa a ser el único dueño de los eventos
+  capturados y de la bandera de pausa: expone `createEventStore()` (instancias
+  aisladas) y el singleton `globalEventStore`, con `addEvent`, `getEvents`,
+  `clearEvents`, `isPaused`, `setPaused` y `togglePaused`, y notifica a sus
+  suscriptores en cada cambio. `NativeEventCapture` ya no importa del store
+  para leer la lista: el ciclo `StateStore` ↔ `NativeEventCapture` desaparece
+  y la dependencia queda en una sola dirección (captura -> store). La factoría
+  `createCapture({ sink, store })` recibe el sink y el store inyectados, así
+  que sigue siendo comprobable en aislamiento; la instancia por defecto usa
+  el store global. El "borrado de eventos" tiene una sola implementación
+  (`globalEventStore.clearEvents()`): `CaptureBridge.clearCapturedEvents()` y
+  el cierre del panel en `content-script.tsx` la usan en lugar de sus copias,
+  y desaparece el sincronismo manual `syncEvents`/`setState`. La bandera de
+  pausa vive una sola vez (en el store) y se eliminan los exports muertos
+  `isCaptureEnabled`, `setPanelVisible` y `getIsPanelVisible`. La lista se
+  construye con una referencia nueva en cada alta, de modo que React ve el
+  cambio. Commit `b982cf9` (+251/-97).
+- L27 (verificación T7): test primero en `tests/unit/state-store.test.ts` (6
+  tests: propiedad de la lista, notificación y baja de suscriptores, bandera
+  de pausa, publicación en un store inyectado sin tocar el global, captura
+  detenida mientras está en pausa y conmutación por el store inyectado), en
+  rojo antes de implementar (11 fallos de 11: `createEventStore is not a
+  function` y la captura ignorando el store inyectado) y en verde después;
+  `tests/unit/capture-factory.test.ts` adaptado a la nueva firma conservando
+  su cobertura. `pnpm typecheck` limpio, `pnpm test` con 73/73 checks del
+  banco y 75 tests de Vitest en 16 ficheros, `pnpm test:e2e` con 5 tests de
+  Playwright. Verificado de forma independiente por el padre antes de
+  commitear.
+- L28 (cambio de comportamiento en T7): cerrar el panel ahora reinicia la
+  bandera de pausa. Antes la pausa vivía en el módulo de captura y no se
+  reiniciaba al cerrar, de modo que "pausar -> cerrar -> reabrir" mostraba el
+  panel en marcha y sin capturar nada. Con una sola verdad para la bandera,
+  reabrir vuelve a capturar. Es la convergencia que pedía el requisito 5 de
+  T7, no un efecto colateral.
