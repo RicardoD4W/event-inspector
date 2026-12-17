@@ -33,7 +33,7 @@ funcionalidad.
 | --- | --- | --- | --- | --- |
 | T1 | S1, S2, S4 | H3 + L1 + O5: borrar andamiaje muerto del template (`index.html` → entry real, `src/style.css`, `src/assets/**`, `src/shared/types.ts`, `src/store/`, `src/types/`), exports muertos y barrels sin importadores; derivar `EventCategory` del catálogo | `src/domain/**`, `index.html`, `src/style.css`, `src/assets/**`, `src/shared/**`, `src/store/**`, `src/types/**`, barrels | `92382bd` |
 | T2 | S1, S2, S4 | O1 + O2: una sola fuente de verdad del build (Vite o scripts, no ambos) y polyfill de `process.env` definido una vez | `vite.config.ts`, `scripts/build.mjs`, `scripts/dev.mjs`, `src/bootstrap.ts` | pendiente |
-| T3 | S1, S2, S4 | M4 + M5 + M6 + O4 + L2 + L3 + L4 en la UI: separar responsabilidades de `SettingsPanel` y `content-script`, mover estilos inline a `styles/components.ts`, constants de layout, `VirtualScroll` → `ScrollList`, unificar `DomTree`/`ComposedPathTree`, iconos importados en `Header`, fuera el hook de transición duplicado | `src/presentation/ui/**` | pendiente |
+| T3 | S1, S2, S4 | M4 + M5 + M6 + O4 + L2 + L3 + L4 en la UI: separar responsabilidades de `SettingsPanel` y `content-script`, mover estilos inline a `styles/components.ts`, constants de layout, `VirtualScroll` → `ScrollList`, unificar `DomTree`/`ComposedPathTree`, iconos importados en `Header`, fuera el hook de transición duplicado | `src/presentation/ui/**` | `8fe7caa` |
 | T4 | S1, S3, S4 | H1: la selección de categorías de Settings filtra realmente la captura (set de listeners derivado de `EVENT_CATEGORIES` ∩ habilitadas, re-vinculado al cambiar la config), con test primero | `src/infrastructure/event-capture/**`, `src/infrastructure/store/**`, `src/presentation/entry/content-script.tsx` | `e80258a` |
 | T5 | S1, S2, S4 | H2 + M2 + M1 + O3: un solo sistema de highlight, un solo dialecto de selectores, borrado del puerto sin implementación y `ConfigStore` con una sola promesa memoizada; costuras de test (`toCustomEventRecord`, factoría de captura) | `src/presentation/entry/content-script.tsx`, `src/page-hook.js`, `src/infrastructure/css-selector/**`, `src/application/**` | pendiente |
 | T6 | S1, S4, S6 | Cierre: suite completa en verde, `SPECS/VERIFICATION.md` y `SPECS/SPEC.md` al día, `AGENTS.md` coherente | docs | pendiente |
@@ -145,3 +145,38 @@ funcionalidad.
   `content-script.tsx:218-247` sin función extraíble, y el listener nativo vive
   en estado de módulo (`NativeEventCapture.ts:22-60`, `68-90`), por lo que
   `tests/unit/capture-filter.test.ts` solo puede probar el singleton.
+- L15 (ejecución T3, delegada a un worker y verificada por el padre):
+  `content-script.tsx` baja de 238 a 90 líneas y queda como entry fino que
+  cablea el bridge, el host del panel, la suscripción a la config y el mensaje
+  de background. Módulos nuevos: `PanelHost.tsx` (contenedor, root React y
+  suscripción al store), `CaptureBridge.ts` (interceptor, canal postMessage del
+  page hook y filtro de captura), `hooks/useCategorySelection.ts` (controlador
+  de la selección de Settings, sin storage ni catálogo en el cuerpo del
+  componente), `shared/ScrollList.tsx` (sustituye a `VirtualScroll`, que se
+  borra), `shared/outlineHighlight.ts`, `shared/HighlightHint.tsx` (el emoji
+  pasa a componente) y `styles/layout.ts` (constantes `LAYOUT`). M5: los
+  estilos inline pasan a grupos con nombre en `styles/components.ts`
+  (`settingsStyles`, `backButtonStyles`) y `SettingsPanel` queda en un cuerpo
+  que solo renderiza. M6: `LAYOUT` para anchos, alturas y márgenes,
+  `TIMING.exit`/`EXIT_DELAY_MS` para el temporizador de salida,
+  `HIGHLIGHT_OUTLINE` para el outline y se borran las fuentes duplicadas de
+  `theme.ts`. L2: `DomTree` y `ComposedPathTree` se fusionan en `PathTree`.
+  L3: `Header` importa sus seis iconos de `src/icons` en vez de recibirlos
+  por props y `EventDetail` usa el `BackButton` compartido. L4: una sola
+  mecánica de transición (`viewStyles` unificado). Commit `8fe7caa`
+  (+795/-754; la capa de presentación pierde ~370 líneas netas).
+- L16 (verificación T3): `pnpm typecheck` limpio, `pnpm test` con 73/73 checks
+  del banco y 46 tests de Vitest en 10 ficheros (3 nuevos para el contrato de
+  `ScrollList`), `pnpm test:e2e` con 5 tests de Playwright. Ninguna aserción
+  existente se relajó.
+- L17 (desviación T3): los módulos nuevos viven en `src/presentation/ui/` porque
+  la superficie de edición permitida solo incluía `entry/content-script.tsx`
+  dentro de `entry`; el comportamiento público de cada componente se mantiene.
+- L18 (deuda que hereda T5): el listener `event-inspector-event-click` queda
+  con una sola注册ación, pero su despachador ya no existe (`Panel` dejó de
+  usar `onEventClick`), así que el outline es código muerto: es exactamente el
+  hallazgo H2 que T5 debe cerrar dejando `highlightTarget` como único sistema
+  de highlight. Sigue pendiente un bloqueante de pi-lens preexistente en
+  `CollapsibleRow.tsx:44` (div clickable sin manejo de teclado), fuera del
+  alcance de esta rebanada porque L6 protege la accesibilidad de ese
+  componente.
