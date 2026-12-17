@@ -1,13 +1,14 @@
 /**
  * Native Event Capture - Infrastructure Layer
  *
- * Implements event capture using DOM addEventListener
+ * Implements event capture using DOM addEventListener.
+ * The captured records are published into the injected event store.
  */
 
 import type { EventRecord } from '../../domain/entities/EventRecord';
 import { generateEventId } from '../../domain/entities/EventRecord';
 import { getCssSelector } from '../css-selector/CssSelector';
-import { syncEvents } from '../store/StateStore';
+import { globalEventStore, type EventStore } from '../store/StateStore';
 
 export interface CaptureSink {
   addEventListener(type: string, handler: (event: Event) => void): void;
@@ -16,16 +17,13 @@ export interface CaptureSink {
 
 export interface CaptureOptions {
   sink?: CaptureSink;
-  onEventsChanged?: () => void;
+  store?: EventStore;
 }
 
 export interface CaptureInstance {
   startCapture(eventTypes?: Iterable<string>): void;
   stopCapture(): void;
   toggleCapture(): boolean;
-  isCaptureEnabled(): boolean;
-  setPanelVisible(visible: boolean): void;
-  getIsPanelVisible(): boolean;
   setPanelRoot(root: Element): void;
   getEvents(): EventRecord[];
   clearEvents(): void;
@@ -42,17 +40,14 @@ export interface CaptureInstance {
 }
 
 export function createCapture(options: CaptureOptions = {}): CaptureInstance {
-  let isCapturing = true;
-  let isPanelVisible = true;
-  let events: EventRecord[] = [];
+  const store = options.store ?? globalEventStore;
   let panelRoot: Element | null = null;
   let boundEventTypes = new Set<string>();
 
-  const notify = options.onEventsChanged ?? syncEvents;
   const resolveSink = (): CaptureSink => options.sink ?? window;
 
   const handleNativeEvent = (event: Event): void => {
-    if (!isCapturing) return;
+    if (store.isPaused()) return;
 
     const path = event.composedPath();
     const target = (path[0] instanceof Element ? path[0] : event.target) as Element;
@@ -82,8 +77,7 @@ export function createCapture(options: CaptureOptions = {}): CaptureInstance {
       composedPath: filteredPath,
     };
 
-    events.unshift(record);
-    notify();
+    store.addEvent(record);
   };
 
   return {
@@ -117,20 +111,7 @@ export function createCapture(options: CaptureOptions = {}): CaptureInstance {
     },
 
     toggleCapture(): boolean {
-      isCapturing = !isCapturing;
-      return isCapturing;
-    },
-
-    isCaptureEnabled(): boolean {
-      return isCapturing;
-    },
-
-    setPanelVisible(visible: boolean): void {
-      isPanelVisible = visible;
-    },
-
-    getIsPanelVisible(): boolean {
-      return isPanelVisible;
+      return !store.togglePaused();
     },
 
     setPanelRoot(root: Element): void {
@@ -138,11 +119,11 @@ export function createCapture(options: CaptureOptions = {}): CaptureInstance {
     },
 
     getEvents(): EventRecord[] {
-      return events;
+      return store.getEvents();
     },
 
     clearEvents(): void {
-      events = [];
+      store.clearEvents();
     },
 
     addCustomEvent(
@@ -167,14 +148,12 @@ export function createCapture(options: CaptureOptions = {}): CaptureInstance {
         bubbles,
       };
 
-      events.unshift(record);
-      notify();
+      store.addEvent(record);
       return record;
     },
 
     addEventRecord(record: EventRecord): void {
-      events.unshift(record);
-      notify();
+      store.addEvent(record);
     },
   };
 }
@@ -201,27 +180,6 @@ export function stopCapture(): void {
  */
 export function toggleCapture(): boolean {
   return defaultCapture.toggleCapture();
-}
-
-/**
- * Get capture state
- */
-export function isCaptureEnabled(): boolean {
-  return defaultCapture.isCaptureEnabled();
-}
-
-/**
- * Set panel visibility state
- */
-export function setPanelVisible(visible: boolean): void {
-  defaultCapture.setPanelVisible(visible);
-}
-
-/**
- * Get panel visibility state
- */
-export function getIsPanelVisible(): boolean {
-  return defaultCapture.getIsPanelVisible();
 }
 
 /**

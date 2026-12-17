@@ -10,8 +10,6 @@ import { initInterceptor } from "../../infrastructure/event-capture/CustomEventI
 import {
   addCustomEvent,
   addEventRecord,
-  clearEvents,
-  getEvents,
   startCapture,
   toggleCapture,
 } from "../../infrastructure/event-capture/NativeEventCapture";
@@ -20,7 +18,7 @@ import {
   type ElementDescriptor,
 } from "../../infrastructure/css-selector/CssSelector";
 import { loadConfig } from "../../infrastructure/store/ConfigStore";
-import { setState } from "../../infrastructure/store/StateStore";
+import { globalEventStore } from "../../infrastructure/store/StateStore";
 import { categoriesToEvents } from "../../application/categories";
 import { DEFAULT_CONFIG } from "../../domain/entities/AppConfig";
 import { generateEventId } from "../../domain/entities/EventRecord";
@@ -63,13 +61,11 @@ export async function resolveEnabledCategories(): Promise<
 }
 
 export function clearCapturedEvents(): void {
-  clearEvents();
-  setState({ events: getEvents() });
+  globalEventStore.clearEvents();
 }
 
 export function toggleCaptureState(): void {
   const enabled = toggleCapture();
-  setState({ paused: !enabled });
   window.postMessage(
     {
       type: "__EVENT_INSPECTOR_SET_CAPTURE__",

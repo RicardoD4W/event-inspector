@@ -12,11 +12,8 @@ import {
   initCaptureBridge,
   resolveEnabledCategories,
 } from "../ui/CaptureBridge";
-import {
-  clearEvents,
-  stopCapture,
-} from "../../infrastructure/event-capture/NativeEventCapture";
-import { setState } from "../../infrastructure/store/StateStore";
+import { stopCapture } from "../../infrastructure/event-capture/NativeEventCapture";
+import { globalEventStore } from "../../infrastructure/store/StateStore";
 import { subscribeToConfigChanges } from "../../infrastructure/store/ConfigStore";
 
 const getPanelActive = () => (window as any).__eventInspectorActive__;
@@ -33,8 +30,8 @@ async function createPanel(): Promise<void> {
   const handleClose = () => {
     if (!panelHost) return;
     panelHost.unmount();
-    clearEvents();
-    setState({ events: [], paused: false });
+    globalEventStore.clearEvents();
+    globalEventStore.setPaused(false);
     panelHost.container.remove();
     setPanelActive(false);
     stopCapture();

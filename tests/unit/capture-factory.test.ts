@@ -3,6 +3,7 @@ import {
   createCapture,
   type CaptureSink,
 } from "../../src/infrastructure/event-capture/NativeEventCapture";
+import { createEventStore } from "../../src/infrastructure/store/StateStore";
 
 function recordingSink() {
   const added: string[] = [];
@@ -23,7 +24,7 @@ function recordingSink() {
 describe("createCapture", () => {
   it("binds only the given event types through the injected sink", () => {
     const { sink, added } = recordingSink();
-    const capture = createCapture({ sink, onEventsChanged: () => {} });
+    const capture = createCapture({ sink, store: createEventStore() });
 
     capture.startCapture(["click", "keydown"]);
 
@@ -32,7 +33,7 @@ describe("createCapture", () => {
 
   it("rebinds and unbinds through the injected sink", () => {
     const { sink, added, removed } = recordingSink();
-    const capture = createCapture({ sink, onEventsChanged: () => {} });
+    const capture = createCapture({ sink, store: createEventStore() });
 
     capture.startCapture(["click", "keydown"]);
     capture.startCapture(["keydown"]);
@@ -43,7 +44,7 @@ describe("createCapture", () => {
 
   it("unbinds every event type on stop", () => {
     const { sink, removed } = recordingSink();
-    const capture = createCapture({ sink, onEventsChanged: () => {} });
+    const capture = createCapture({ sink, store: createEventStore() });
 
     capture.startCapture(["click", "keydown"]);
     capture.stopCapture();
@@ -62,7 +63,8 @@ describe("createCapture", () => {
       },
     };
 
-    const capture = createCapture({ sink, onEventsChanged: () => {} });
+    const store = createEventStore();
+    const capture = createCapture({ sink, store });
     capture.startCapture(["click"]);
 
     const target = document.createElement("button");
@@ -79,15 +81,21 @@ describe("createCapture", () => {
     expect(records[0].name).toBe("click");
     expect(records[0].eventType).toBe("native");
     expect(records[0].target).toBe("#sink-target");
+    expect(store.getEvents()).toHaveLength(1);
   });
 
-  it("keeps its own event list apart from the default instance", () => {
+  it("keeps the event lists of two instances apart", () => {
     const { sink } = recordingSink();
-    const capture = createCapture({ sink, onEventsChanged: () => {} });
+    const firstStore = createEventStore();
+    const secondStore = createEventStore();
+    const first = createCapture({ sink, store: firstStore });
+    const second = createCapture({ sink, store: secondStore });
 
-    capture.addCustomEvent("lab-event", document.body);
+    first.addCustomEvent("lab-event", document.body);
 
-    expect(capture.getEvents()).toHaveLength(1);
-    expect(capture.getEvents()[0].name).toBe("lab-event");
+    expect(first.getEvents()).toHaveLength(1);
+    expect(first.getEvents()[0].name).toBe("lab-event");
+    expect(second.getEvents()).toHaveLength(0);
+    expect(secondStore.getEvents()).toHaveLength(0);
   });
 });
