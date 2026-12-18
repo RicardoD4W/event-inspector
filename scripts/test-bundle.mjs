@@ -128,7 +128,7 @@ async function run() {
   window.eval(pageHook);
   window.eval(bundle);
 
-  await wait(50);
+  await waitFor(() => listeners.length === 1);
 
   check("content script registered a runtime listener", listeners.length === 1);
   if (listeners.length !== 1) {
@@ -137,7 +137,10 @@ async function run() {
   }
 
   listeners[0]({ action: "toggle" }, {}, () => {});
-  await wait(200);
+  await waitFor(() => {
+    const mounted = window.document.getElementById("event-inspector-container");
+    return !!mounted && !!mounted.firstChild;
+  });
 
   const container = window.document.getElementById("event-inspector-container");
   check("panel container is mounted", !!container);
@@ -146,6 +149,23 @@ async function run() {
   const panelText = () => (container ? container.textContent : "");
   const headerTitle = () =>
     container ? container.querySelector("h3")?.textContent ?? "" : "";
+  const lastSpanText = (selector) => {
+    const toggle = container.querySelector(selector);
+    const spans = toggle ? Array.from(toggle.querySelectorAll("span")) : [];
+    return spans.length ? spans[spans.length - 1].textContent ?? "" : "";
+  };
+  const categoryCount = (id) =>
+    lastSpanText(`button[aria-controls="collapsible-category-${id}"]`);
+  const categoryCounts = () =>
+    Array.from(
+      container.querySelectorAll('button[aria-controls^="collapsible-category-"]'),
+    ).map((button) => {
+      const spans = Array.from(button.querySelectorAll("span"));
+      return spans.length ? spans[spans.length - 1].textContent ?? "" : "";
+    });
+  const selectionLoaded = () =>
+    categoryCounts().some((count) => /^[1-9]\d*\//.test(count));
+  const waitForSelection = () => waitFor(() => selectionLoaded());
 
   check(
     "header shows the list title",
@@ -153,6 +173,8 @@ async function run() {
     headerTitle(),
   );
 
+  await waitFor(() => window.__eventInspectorCaptureReady__ === true);
+  await waitFor(() => window.__eventInspectorPanelReady__ === true);
   window.document
     .getElementById("target")
     .dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
@@ -181,7 +203,12 @@ async function run() {
     groupToggle?.getAttribute("aria-expanded"),
   );
   customBadge?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(120);
+  await waitFor(
+    () =>
+      container
+        .querySelector('button[aria-controls="collapsible-group-custom"]')
+        ?.getAttribute("aria-expanded") === "true",
+  );
   check(
     "expanding the group updates aria-expanded",
     container
@@ -198,7 +225,7 @@ async function run() {
   );
   check("custom event row exists", !!row);
   row?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(200);
+  await waitFor(() => headerTitle() === "Event Detail");
 
   check("detail view opens", headerTitle() === "Event Detail", headerTitle());
   const detailText = panelText();
@@ -218,7 +245,7 @@ async function run() {
     !!backButton?.querySelector("svg") && !backButton?.textContent?.includes("Back"),
   );
   backButton?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(400);
+  await waitFor(() => headerTitle() === "Event Inspector");
   check(
     "back returns to the list view",
     headerTitle() === "Event Inspector",
@@ -230,13 +257,21 @@ async function run() {
   );
   check("settings button exists", !!gear);
   gear?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(150);
+  await waitFor(() => headerTitle() === "Settings");
   check("settings view opens", headerTitle() === "Settings", headerTitle());
   const minimizeInSettings = Array.from(container.querySelectorAll("button")).find(
     (button) => button.title === "Minimize",
   );
   check("settings view keeps the minimize button", !!minimizeInSettings);
 
+  await waitForSelection();
+
+  await waitFor(
+    () =>
+      !!container.querySelector(
+        'button[aria-controls="collapsible-category-document_events"]',
+      ),
+  );
   const categoryToggle = container.querySelector(
     'button[aria-controls="collapsible-category-document_events"]',
   );
@@ -249,8 +284,15 @@ async function run() {
   const categoryCheckbox = container.querySelector(
     'input[type="checkbox"]',
   );
+  const documentEventsCount = categoryCount("document_events");
   categoryCheckbox?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(120);
+  await waitFor(
+    () =>
+      categoryCount("document_events") !== documentEventsCount &&
+      container
+        .querySelector('button[aria-controls="collapsible-category-document_events"]')
+        ?.getAttribute("aria-expanded") === "false",
+  );
   check(
     "checking a category does not expand it",
     container
@@ -258,7 +300,12 @@ async function run() {
       ?.getAttribute("aria-expanded") === "false",
   );
   categoryToggle?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(120);
+  await waitFor(
+    () =>
+      container
+        .querySelector('button[aria-controls="collapsible-category-document_events"]')
+        ?.getAttribute("aria-expanded") === "true",
+  );
   check(
     "the disclosure button expands the category",
     container
@@ -282,12 +329,22 @@ async function run() {
     searchInput.dispatchEvent(new window.Event("input", { bubbles: true }));
   };
   setSearchValue("mousedown");
-  await wait(120);
+  await waitFor(
+    () =>
+      categoryHeaders().length === 1 &&
+      categoryHeaders()[0].includes("mouse_action_events"),
+  );
   check(
     "search keeps only categories with a matching event",
     categoryHeaders().length === 1 &&
       categoryHeaders()[0].includes("mouse_action_events"),
     categoryHeaders().join(","),
+  );
+  await waitFor(
+    () =>
+      container
+        .querySelector('button[aria-controls="collapsible-category-mouse_action_events"]')
+        ?.getAttribute("aria-expanded") === "true",
   );
   check(
     "search expands the matching category",
@@ -295,18 +352,29 @@ async function run() {
       .querySelector('button[aria-controls="collapsible-category-mouse_action_events"]')
       ?.getAttribute("aria-expanded") === "true",
   );
+  await waitFor(
+    () => /mousedown/.test(panelText()) && !/dblclick/.test(panelText()),
+  );
   check(
     "search narrows the events inside a category",
     /mousedown/.test(panelText()) && !/dblclick/.test(panelText()),
     panelText().replace(/\s+/g, " ").slice(0, 160),
   );
   setSearchValue("play");
-  await wait(120);
+  await waitFor(
+    () =>
+      container
+        .querySelector('button[aria-controls="collapsible-category-media_events"]')
+        ?.getAttribute("aria-expanded") === "true",
+  );
   check(
     "search expands every category with a match",
     container
       .querySelector('button[aria-controls="collapsible-category-media_events"]')
       ?.getAttribute("aria-expanded") === "true",
+  );
+  await waitFor(
+    () => /playing/.test(panelText()) && !/dblclick/.test(panelText()),
   );
   check(
     "search reveals the matching events of the category",
@@ -314,7 +382,11 @@ async function run() {
     panelText().replace(/\s+/g, " ").slice(0, 160),
   );
   setSearchValue("");
-  await wait(120);
+  await waitFor(
+    () =>
+      categoryHeaders().length > 1 &&
+      categoryHeaders().some((id) => id.includes("document_events")),
+  );
   check(
     "clearing the search restores the full list",
     categoryHeaders().length > 1 &&
@@ -328,13 +400,14 @@ async function run() {
   check("settings view shows the dashboard (home) button", !!homeButton);
   const panelRoot = container.querySelector("h3").parentElement.parentElement;
   const settingsRoot = panelRoot.lastElementChild;
+  await waitFor(() => settingsRoot.style.opacity === "1");
   check("settings animates in", settingsRoot.style.opacity === "1", settingsRoot.style.opacity);
 
   const settingsBack = Array.from(container.querySelectorAll("button")).find(
     (button) => button.getAttribute("aria-label") === "Back",
   );
   settingsBack?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(60);
+  await waitFor(() => settingsRoot.style.opacity === "0");
   check(
     "settings animates out before leaving",
     settingsRoot.style.opacity === "0",
@@ -345,7 +418,7 @@ async function run() {
     headerTitle() === "Settings",
     headerTitle(),
   );
-  await wait(250);
+  await waitFor(() => headerTitle() === "Event Inspector");
   check(
     "the animated exit returns to the list view",
     headerTitle() === "Event Inspector",
@@ -364,74 +437,74 @@ async function run() {
   );
   check("list view shows the settings button", !!settingsButton);
   settingsButton?.dispatchEvent(new window.MouseEvent("mouseover", { bubbles: true }));
-  await wait(60);
+  await waitFor(() => settingsButton.style.transform === "scale(1.08)");
   check(
     "hover feedback scales the action icon",
     settingsButton.style.transform === "scale(1.08)",
     settingsButton.style.transform,
   );
   settingsButton?.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true }));
-  await wait(60);
+  await waitFor(() => settingsButton.style.transform === "scale(1)");
   check(
     "leaving resets the action icon",
     settingsButton.style.transform === "scale(1)",
     settingsButton.style.transform,
   );
   settingsButton?.dispatchEvent(new window.MouseEvent("mousedown", { bubbles: true }));
-  await wait(60);
+  await waitFor(() => settingsButton.style.transform === "scale(0.92)");
   check(
     "active feedback presses the action icon",
     settingsButton.style.transform === "scale(0.92)",
     settingsButton.style.transform,
   );
   settingsButton?.dispatchEvent(new window.MouseEvent("mouseup", { bubbles: true }));
-  await wait(60);
+  await wait(0);
 
   const clearButton = Array.from(container.querySelectorAll("button")).find(
     (button) => button.title === "Clear events",
   );
   check("clear button has a title", !!clearButton);
   clearButton?.dispatchEvent(new window.MouseEvent("mouseover", { bubbles: true }));
-  await wait(60);
+  await waitFor(() => clearButton.style.transform === "scale(1.08)");
   check(
     "clear button has hover feedback",
     clearButton.style.transform === "scale(1.08)",
     clearButton.style.transform,
   );
   clearButton?.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true }));
-  await wait(60);
+  await wait(0);
 
   const pauseButton = Array.from(container.querySelectorAll("button")).find(
     (button) => button.textContent === "On" || button.textContent === "Off",
   );
   pauseButton?.dispatchEvent(new window.MouseEvent("mouseover", { bubbles: true }));
-  await wait(60);
+  await waitFor(() => pauseButton.style.transform === "scale(1.04)");
   check(
     "pause toggle has hover feedback",
     pauseButton.style.transform === "scale(1.04)",
     pauseButton.style.transform,
   );
   pauseButton?.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true }));
-  await wait(60);
+  await wait(0);
 
   const closeButton = Array.from(container.querySelectorAll("button")).find(
     (button) => button.title === "Close",
   );
   closeButton?.dispatchEvent(new window.MouseEvent("mouseover", { bubbles: true }));
-  await wait(60);
+  await waitFor(() => closeButton.style.transform === "scale(1.06)");
   check(
     "close button has hover feedback",
     closeButton.style.transform === "scale(1.06)",
     closeButton.style.transform,
   );
   closeButton?.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true }));
-  await wait(60);
+  await wait(0);
 
   const minimize = Array.from(container.querySelectorAll("button")).find(
     (button) => button.title === "Minimize",
   );
   minimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(150);
+  await waitFor(() => !container.querySelector("div")?.textContent?.includes("Native"));
   check(
     "minimize keeps the section title",
     headerTitle() === "Event Inspector",
@@ -441,16 +514,24 @@ async function run() {
     "minimized list hides the event list",
     !container.querySelector("div")?.textContent?.includes("Native"),
   );
+  await waitFor(
+    () =>
+      window.getComputedStyle(container.querySelector("h3").parentElement).borderBottomWidth === "0px",
+  );
   check(
     "minimized panel drops the header bottom border",
     window.getComputedStyle(container.querySelector("h3").parentElement).borderBottomWidth === "0px",
   );
   minimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(150);
+  await waitFor(() => !!container.querySelector("div")?.textContent?.includes("Native"));
   check(
     "expanding restores the list view",
     headerTitle() === "Event Inspector",
     headerTitle(),
+  );
+  await waitFor(
+    () =>
+      window.getComputedStyle(container.querySelector("h3").parentElement).borderBottomWidth === "1px",
   );
   check(
     "expanded panel keeps the header bottom border",
@@ -462,13 +543,13 @@ async function run() {
     (button) => button.title === "Settings",
   );
   gearForSettings?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(150);
+  await waitFor(() => headerTitle() === "Settings");
   const settingsMinimize = Array.from(container.querySelectorAll("button")).find(
     (button) => button.title === "Minimize",
   );
   check("settings view exposes the minimize button", !!settingsMinimize);
   settingsMinimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(150);
+  await waitFor(() => !/EVENT CATEGORIES/.test(container.textContent));
   check(
     "minimize in settings keeps the section title",
     headerTitle() === "Settings",
@@ -479,7 +560,7 @@ async function run() {
     !/EVENT CATEGORIES/.test(container.textContent),
   );
   settingsMinimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(150);
+  await waitFor(() => /EVENT CATEGORIES/.test(container.textContent));
   check(
     "expanding restores the settings view",
     headerTitle() === "Settings",
@@ -490,7 +571,7 @@ async function run() {
     (button) => button.getAttribute("aria-label") === "Back",
   );
   leaveSettings?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(300);
+  await waitFor(() => headerTitle() === "Event Inspector");
   check(
     "settings returns to the list view before the detail check",
     headerTitle() === "Event Inspector",
@@ -506,14 +587,19 @@ async function run() {
   );
   if (!detailRow) {
     customGroupBadge?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-    await wait(150);
+    await waitFor(
+      () =>
+        !!Array.from(container.querySelectorAll("span")).find(
+          (node) => node.textContent === "lab-quiet-composed",
+        ),
+    );
     detailRow = Array.from(container.querySelectorAll("span")).find(
       (node) => node.textContent === "lab-quiet-composed",
     );
   }
   check("detail row is available", !!detailRow);
   detailRow?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(200);
+  await waitFor(() => headerTitle() === "Event Detail");
   check("detail view opens again", headerTitle() === "Event Detail", headerTitle());
 
   const detailMinimize = Array.from(container.querySelectorAll("button")).find(
@@ -521,7 +607,7 @@ async function run() {
   );
   check("detail view exposes the minimize button", !!detailMinimize);
   detailMinimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(150);
+  await waitFor(() => !/Event Path/.test(container.textContent));
   check(
     "minimize in detail keeps the section title",
     headerTitle() === "Event Detail",
@@ -534,22 +620,30 @@ async function run() {
 
   // An expanded group without events must not leave a gap under its header
   detailMinimize?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(150);
+  await waitFor(() => /Event Path/.test(container.textContent));
   const detailBack = Array.from(container.querySelectorAll("button")).find(
     (button) => button.getAttribute("aria-label") === "Back",
   );
   detailBack?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(300);
+  await waitFor(() => headerTitle() === "Event Inspector");
   const clearAll = Array.from(container.querySelectorAll("button")).find(
     (button) => button.title === "Clear events",
   );
   clearAll?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(200);
+  await waitFor(
+    () => lastSpanText('button[aria-controls="collapsible-group-custom"]') === "0",
+  );
   const customChevron = container.querySelector(
     'button[aria-controls="collapsible-group-custom"]',
   );
   customChevron?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(150);
+  await waitFor(() => {
+    const groupContent = container.querySelector("#collapsible-group-custom");
+    return (
+      !!groupContent &&
+      window.getComputedStyle(groupContent).paddingTop === "0px"
+    );
+  });
   const emptyGroupContent = container.querySelector("#collapsible-group-custom");
   check(
     "an empty expanded group leaves no gap under the header",
@@ -563,6 +657,10 @@ async function run() {
     const match = (container.textContent || "").match(/Native\s*(\d+)/);
     return match ? Number(match[1]) : 0;
   };
+  const enabledCategories = () =>
+    store["event-inspector-config"]?.enabledCategories ?? [];
+  const waitForCategories = (predicate) =>
+    waitFor(() => predicate(enabledCategories()));
   const clickFirstButton = (predicate) => {
     const button = Array.from(container.querySelectorAll("button")).find(predicate);
     button?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
@@ -576,15 +674,18 @@ async function run() {
     );
   const openSettings = async () => {
     clickFirstButton((button) => button.title === "Settings");
-    await wait(250);
+    await waitFor(() => headerTitle() === "Settings");
+    await waitForSelection();
   };
   const toggleMouseActions = async () => {
     await openSettings();
     const checkbox = container.querySelector('input[aria-label="Mouse Actions"]');
     checkbox?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-    await wait(250);
+    await waitForCategories((categories) =>
+      categories.includes("mouse_action_events"),
+    );
     backToEvents();
-    await wait(300);
+    await waitFor(() => headerTitle() === "Event Inspector");
   };
 
   await openSettings();
@@ -596,9 +697,11 @@ async function run() {
     'input[aria-label="Mouse Actions"]',
   );
   mouseActionsCheckbox?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await wait(250);
+  await waitForCategories((categories) =>
+    !categories.includes("mouse_action_events"),
+  );
   backToEvents();
-  await wait(300);
+  await waitFor(() => headerTitle() === "Event Inspector");
 
   window.document
     .getElementById("target")
