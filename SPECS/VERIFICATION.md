@@ -295,6 +295,10 @@ inferior) y la fila de interfaz comparte esa misma conducta visual: fondo
 selección de un grupo ya no se codifica en el fondo, sino en la casilla
 (marcada o indeterminate) y en el color del contador.
 
+En una tercera iteración se reduce la sangría entre niveles del árbol: la base
+pasa de `20px` a `8px` y el paso por nivel de `16px` a `10px`, de modo que los
+niveles se leen como 0 / 8 / 18 / 28 px.
+
 | Comprobacion | Resultado |
 | --- | --- |
 | `pnpm build` | PASS |

@@ -5,8 +5,8 @@ import { CollapsibleRow } from "../../shared/CollapsibleRow";
 import { settingsStyles } from "../../styles/components";
 import { THEME } from "../../theme";
 
-const INTERFACE_INDENT_BASE = 20;
-const INTERFACE_INDENT_STEP = 16;
+const INTERFACE_INDENT_BASE = 8;
+const INTERFACE_INDENT_STEP = 10;
 
 interface InterfaceTreeProps {
   node: NativeInterfaceTreeNode;

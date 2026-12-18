@@ -49,6 +49,9 @@ cadena de herencia de las interfaces.
   que los eventos como por ej animationcancel» — las filas se separan entre sí
   y la fila de interfaz comparte la conducta visual de la fila de evento.
 
+- S9: «haz que haya menos sangria entre seccione» — la sangría de cada nivel
+  del árbol se reduce.
+
 ## Tasks
 
 | ID | Specs | Tarea | Ruta | Commit |
@@ -62,6 +65,7 @@ cadena de herencia de las interfaces.
 | T7 | S1, S3 | Documentación: contrato de Settings en `SPECS/SPEC.md`, estado de verificación en `SPECS/VERIFICATION.md`, guía del agente y especificación heredada de Settings | `SPECS/**`, `AGENTS.md` | `91dbe89` |
 | T8 | S7 | Identidad visual de la fila de evento de Settings: fondo `bgLight`, radio `6px`, nombre en monoespaciada semibold y hover más claro (`border`), conservando casilla, contenido y medidas | `src/presentation/ui/styles/components.ts`, `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | `bff8095` |
 | T9 | S8 | Separación entre filas y conducta visual compartida de la fila de interfaz: `4px` de separación, fondo `bgLight`, radio `6px`, etiqueta semibold y hover más claro | `src/presentation/ui/styles/components.ts`, `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | `7bd005e` |
+| T10 | S9 | Reducir la sangría entre niveles del árbol: base `8px` y paso `10px` | `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | — |
 
 ## Log
 
@@ -140,3 +144,8 @@ cadena de herencia de las interfaces.
   legible en la casilla (marcada o indeterminate) y en el color del contador
   (verde, naranja o atenuado). Además, las filas se separan con `4px` de
   margen inferior, porque quedaban pegadas entre sí.
+
+- L12 (18/12/2026): «haz que haya menos sangria entre seccione». Decisión del
+  orquestador: la base de sangría pasa de `20px` a `8px` y el paso por nivel de
+  `16px` a `10px` (`INTERFACE_INDENT_BASE` / `INTERFACE_INDENT_STEP`), de modo que
+  los niveles del árbol se leen como 0 / 8 / 18 / 28 px sin perder la jerarquía.
