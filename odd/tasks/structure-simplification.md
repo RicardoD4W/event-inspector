@@ -41,6 +41,7 @@ funcionalidad.
 | T8 | S1, S2, S4 | El page hook se vuelve a inyectar tras navegar o cerrar la pestaña (bug: los eventos custom se pierden en silencio) y se elimina el segundo sistema de intercepción de eventos custom, muerto en el contexto aislado | `src/background.ts`, `src/infrastructure/event-capture/CustomEventInterceptor.ts`, `src/presentation/ui/CaptureBridge.ts`, `demo/**` | `563e4fd` + `be184d3` |
 | T9 | S1, S2, S4 | Color de highlight duplicado en tres módulos, exports y estilos muertos, y deriva del banco y del demo con el protocolo del page hook | `src/presentation/ui/theme.ts`, `src/presentation/ui/styles/**`, `src/presentation/ui/Panel.tsx`, `scripts/verify/harness.html`, `demo/**` | `6e0137d` + `a5a8e01` |
 | T10 | S1, S4, S6 | Cierre de T7-T9: `SPECS/VERIFICATION.md`, `SPECS/SPEC.md` y `AGENTS.md` al día, y limpieza del export muerto que dejó T8 | `SPECS/**`, `AGENTS.md`, `src/infrastructure/event-capture/NativeEventCapture.ts` | `34da345` + `9c275e4` |
+| T11 | S1, S2, S4 | N8 (build): el script de build repite tres veces la misma configuración y dos veces los mismos helpers de copia, y nunca limpia los artefactos viejos de `dist/` | `scripts/build.mjs` | `159999e` |
 
 ## Log
 
@@ -367,3 +368,27 @@ funcionalidad.
 - L37 (verificación T10): `pnpm typecheck` limpio; `pnpm test` con 73/73 checks
   del banco y 79 tests de Vitest en 17 ficheros; `pnpm test:e2e` con 5 tests de
   Playwright.
+- L38 (T11, N8 en el script de build): `scripts/build.mjs` repite tres veces
+  la misma forma de `build({ configFile: false, build: { lib: ... }, define })`
+  y define dos helpers de copia casi idénticos; además nunca retira los
+  artefactos viejos de `dist/`, así que un fichero retirado del proyecto
+  puede seguir sirviéndose desde el build. Objetivo: una sola función de
+  build para los dos bundles en formato librería, un solo helper de copia,
+  las opciones compartidas en una constante y la limpieza de los artefactos
+  conocidos antes de compilar.
+- L39 (ejecución T11): `scripts/build.mjs` declara `SHARED_BUILD_OPTIONS`
+  (las opciones comunes de los tres builds), `BUILD_ARTIFACTS` (los cinco
+  artefactos que produce) y `cleanStaleArtifacts()`, que borra solo esos
+  ficheros de `dist/` antes de compilar (nunca el directorio entero ni nada
+  fuera de `dist/`). Los dos bundles en formato librería salen de una única
+  función `buildLibrary({ entry, name, fileName, plugins })`; el service worker
+  conserva su bloque propio con `rollupOptions.input` y `output.format 'es'`,
+  para no cambiar la forma de su salida. Las dos copias usan un único helper
+  `copyToDist()`. Commit `159999e` (+67/-50).
+- L40 (verificación T11): comprobación diferencial de la salida: los SHA-256
+  de `bootstrap.js`, `content-script.js`, `background.js`, `page-hook.js` y
+  `manifest.json` son idénticos con el script anterior y con el nuevo, y los
+  ficheros ajenos al build (`favicon.svg`, `icons.svg`) sobreviven a la
+  limpieza. `pnpm typecheck` limpio; `pnpm test` con 73/73 checks del banco y
+  79 tests de Vitest en 17 ficheros; `pnpm test:e2e` con 5 tests de
+  Playwright. Verificado por el padre.
