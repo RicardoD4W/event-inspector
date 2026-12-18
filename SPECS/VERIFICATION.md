@@ -180,14 +180,19 @@ Estado: VERIFICADO (T1-T11). Plan y evidencia: `odd/tasks/structure-simplificati
 | Suite unitaria + de integración (Vitest) | PASS — 79 tests en 17 ficheros |
 | E2E en Chromium (Playwright) | PASS — 5 tests |
 
-Pendiente conocido, fuera del alcance de esta feature:
+Limitaciones conocidas, aceptadas por el humano (18/12/2026), fuera del alcance
+de esta feature:
 
 - La entidad de dominio depende del DOM: `EventRecord` conserva la referencia
-  al elemento (`targetElement: Element`) y al camino compuesto, así que la
-  capa de dominio depende del navegador. Cambia un contrato, queda a decisión
-  del humano.
+  al elemento (`targetElement: Element`) y al camino compuesto, porque el panel
+  los necesita vivos para resaltar el elemento en la página y pintar el árbol
+  DOM del detalle. El coste es que los tests de esa capa corren en jsdom, el
+  store retiene nodos vivos y la entidad no se puede serializar. Se acepta tal
+  cual: no hay tarea abierta.
 - Los eventos despachados dentro de un iframe no se capturan: el page hook se
-  inyecta solo en el frame principal (`demo/README.md`).
+  inyecta solo en el frame principal (`demo/README.md`). Inyectar en todos los
+  frames multiplicaría el coste en páginas con muchos iframes. Se acepta tal
+  cual: no hay tarea abierta.
 - La verificación manual en Chrome del tramo icono -> inyección del content
   script sigue siendo manual (limitación conocida de Playwright, ver arriba).
 

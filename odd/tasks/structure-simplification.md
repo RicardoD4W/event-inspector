@@ -409,3 +409,9 @@ funcionalidad.
   deshabilita su grupo). Siguen abiertos y a decisión del humano: N1 (la
   entidad de dominio conserva la referencia al elemento) y la captura en
   iframes.
+- L43 (decisión del humano, 18/12/2026): «esta bien así» — N1 (la entidad de
+  dominio conserva `targetElement: Element` y depende del navegador) y la
+  captura en iframes (el page hook solo se inyecta en el frame principal) se
+  aceptan tal cual. No abren tarea: quedan registradas como limitaciones
+  conocidas en `SPECS/VERIFICATION.md`. Con esta decisión no queda ninguna
+  decisión pendiente de esta feature.
