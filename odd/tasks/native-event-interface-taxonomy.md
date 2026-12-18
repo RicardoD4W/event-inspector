@@ -82,7 +82,7 @@ cadena de herencia de las interfaces.
 | T10 | S9 | Reducir la sangría entre niveles del árbol: base `8px` y paso `10px` | `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | `2e79e32` |
 | T11 | S10 | Sangría uniforme por nivel: cada nivel suma exactamente `INTERFACE_INDENT_STEP` (`10px`), con las filas de evento alineadas con las interfaces hijas de su propia interfaz | `src/presentation/ui/pages/Settings/InterfaceTree.tsx`, `src/presentation/ui/styles/components.ts` | `e9a51f5` |
 | T12 | S11 | Ancho uniforme de las cajas: la sangría pasa a `margin-left` por fila y el contenido de cada interfaz se queda sin relleno lateral, para que todas las cajas terminen en el mismo borde derecho | `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | `057e54c` |
-| T13 | S12 | Altura uniforme de los botones de la cabecera: el botón On/Off deja de fijar su propia altura y se estira con el resto de la fila de acciones | `src/presentation/ui/styles/components.ts`, `tests/e2e/panel-ui.spec.ts` | — |
+| T13 | S12 | Altura uniforme de los botones de la cabecera: el botón On/Off deja de fijar su propia altura y se estira con el resto de la fila de acciones | `src/presentation/ui/styles/components.ts`, `tests/e2e/panel-ui.spec.ts` | `c727316` |
 
 ## Log
 
