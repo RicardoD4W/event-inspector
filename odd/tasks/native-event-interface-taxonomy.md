@@ -77,7 +77,7 @@ cadena de herencia de las interfaces.
 | T9 | S8 | Separación entre filas y conducta visual compartida de la fila de interfaz: `4px` de separación, fondo `bgLight`, radio `6px`, etiqueta semibold y hover más claro | `src/presentation/ui/styles/components.ts`, `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | `7bd005e` |
 | T10 | S9 | Reducir la sangría entre niveles del árbol: base `8px` y paso `10px` | `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | `2e79e32` |
 | T11 | S10 | Sangría uniforme por nivel: cada nivel suma exactamente `INTERFACE_INDENT_STEP` (`10px`), con las filas de evento alineadas con las interfaces hijas de su propia interfaz | `src/presentation/ui/pages/Settings/InterfaceTree.tsx`, `src/presentation/ui/styles/components.ts` | `e9a51f5` |
-| T12 | S11 | Ancho uniforme de las cajas: la sangría pasa a `margin-left` por fila y el contenido de cada interfaz se queda sin relleno lateral, para que todas las cajas terminen en el mismo borde derecho | `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | — |
+| T12 | S11 | Ancho uniforme de las cajas: la sangría pasa a `margin-left` por fila y el contenido de cada interfaz se queda sin relleno lateral, para que todas las cajas terminen en el mismo borde derecho | `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | `057e54c` |
 
 ## Log
 
@@ -180,3 +180,4 @@ cadena de herencia de las interfaces.
   se hereda) y el contenido de cada interfaz se queda con `padding-left` y
   `padding-right` a 0. Medido en Chromium: bordes derechos 364 px en todos los
   niveles; bordes izquierdos 2 / 12 / 22 / 32 px.
+
