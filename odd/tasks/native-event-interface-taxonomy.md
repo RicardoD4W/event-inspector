@@ -43,6 +43,11 @@ cadena de herencia de las interfaces.
   claro, los bordes redondeados y que cuando haces hover se vea mas claro, no
   tienes que modificar su contenido ni quitar su checkbox ni su altura o
   anchura».
+- S8: «vale, ahoira los eventos tienen la misma estetica pero fijate que estan
+  muy pegados entre si ( [Image #1] ) Además tmb etsaria bien que las categorias
+  y subcategorias como Event o UIevent tenga el mismo corportaminento visual
+  que los eventos como por ej animationcancel» — las filas se separan entre sí
+  y la fila de interfaz comparte la conducta visual de la fila de evento.
 
 ## Tasks
 
@@ -56,6 +61,7 @@ cadena de herencia de las interfaces.
 | T6 | S1, S2, S5, S6 | Tests: árbol y catálogo (unit), migración y valores por defecto (unit), árbol de Settings (integración), banco del bundle con los nuevos identificadores | `tests/unit/**`, `tests/integration/**`, `scripts/test-bundle.mjs` | `cf6c848` + `d327ea3` |
 | T7 | S1, S3 | Documentación: contrato de Settings en `SPECS/SPEC.md`, estado de verificación en `SPECS/VERIFICATION.md`, guía del agente y especificación heredada de Settings | `SPECS/**`, `AGENTS.md` | `91dbe89` |
 | T8 | S7 | Identidad visual de la fila de evento de Settings: fondo `bgLight`, radio `6px`, nombre en monoespaciada semibold y hover más claro (`border`), conservando casilla, contenido y medidas | `src/presentation/ui/styles/components.ts`, `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | `bff8095` |
+| T9 | S8 | Separación entre filas y conducta visual compartida de la fila de interfaz: `4px` de separación, fondo `bgLight`, radio `6px`, etiqueta semibold y hover más claro | `src/presentation/ui/styles/components.ts`, `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | — |
 
 ## Log
 
@@ -126,3 +132,11 @@ cadena de herencia de las interfaces.
   (monoespaciada, peso 600, `THEME.fg`), conservando la casilla, el contenido
   y las medidas de la fila, según la aclaración del humano. El estado de
   selección queda a cargo de la casilla, que se mantiene.
+- L11 (18/12/2026): segunda iteración visual. Decisión del orquestador: la fila
+  de interfaz deja de codificar la selección en el fondo (antes `bgLight` con
+  todo el subárbol marcado, `bgDark` con selección parcial y transparente sin
+  selección) y adopta la misma conducta que la fila de evento: fondo `bgLight`
+  permanente, radio `6px` y hover `THEME.border`; el estado de selección sigue
+  legible en la casilla (marcada o indeterminate) y en el color del contador
+  (verde, naranja o atenuado). Además, las filas se separan con `4px` de
+  margen inferior, porque quedaban pegadas entre sí.

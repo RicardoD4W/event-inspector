@@ -628,11 +628,12 @@ export const settingsStyles = {
     fontFamily: FONTS.mono,
   },
   interfaceRow: {
-    marginBottom: "2px",
+    marginBottom: "4px",
   },
   interfaceHeader: {
     padding: "6px 10px",
-    borderRadius: "4px",
+    borderRadius: "6px",
+    background: THEME.bgLight,
     cursor: "pointer",
     transition: `background ${TIMING.fast} ease`,
   },
@@ -647,6 +648,7 @@ export const settingsStyles = {
     flexShrink: 0,
     fontSize: "12px",
     fontFamily: FONTS.mono,
+    fontWeight: 600,
     color: THEME.fg,
   },
   interfaceParent: {
@@ -663,6 +665,7 @@ export const settingsStyles = {
     alignItems: "center",
     gap: "8px",
     padding: "4px 8px",
+    marginBottom: "4px",
     borderRadius: "6px",
     background: THEME.bgLight,
     cursor: "pointer",

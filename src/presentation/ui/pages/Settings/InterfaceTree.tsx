@@ -104,23 +104,12 @@ function InterfaceGroup({
       expanded={isExpanded}
       onToggle={handleToggle}
       rowStyle={settingsStyles.interfaceRow}
-      headerStyle={{
-        ...settingsStyles.interfaceHeader,
-        background: isFullSelected
-          ? THEME.bgLight
-          : isPartialSelected
-            ? THEME.bgDark
-            : "transparent",
-      }}
+      headerStyle={settingsStyles.interfaceHeader}
       onHeaderMouseEnter={(e) => {
-        if (!isFullSelected && !isPartialSelected) {
-          e.currentTarget.style.background = THEME.bgDark;
-        }
+        e.currentTarget.style.background = THEME.border;
       }}
       onHeaderMouseLeave={(e) => {
-        if (!isFullSelected && !isPartialSelected) {
-          e.currentTarget.style.background = "transparent";
-        }
+        e.currentTarget.style.background = THEME.bgLight;
       }}
       headerControls={
         <input

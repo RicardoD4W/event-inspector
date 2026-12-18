@@ -351,6 +351,8 @@ vez, en la interfaz más específica que lo documenta.
 | Casilla de interfaz | marca y desmarca todos los eventos de su subárbol, y queda indeterminate cuando la selección es parcial |
 | Casilla de evento | conserva su propia casilla, independiente del resto del subárbol |
 | Fila de evento | comparte la identidad visual del registro del log (`eventStyles.eventItem`): fondo `bgLight`, radio `6px`, nombre en monoespaciada semibold (`fg`) y hover más claro (`border`); conserva su casilla, su contenido y sus medidas |
+| Fila de interfaz | misma conducta visual que la fila de evento: fondo `bgLight`, radio `6px`, etiqueta de interfaz en monoespaciada semibold (`fg`) y hover más claro (`border`); el estado de selección se lee en la casilla y en el color del contador, no en el fondo |
+| Separación | las filas llevan `4px` de margen inferior, para que no queden pegadas entre sí |
 | Contador | `seleccionados/total` sobre los eventos del subárbol, no solo sobre los propios de la fila |
 | Padre | la fila muestra `extends <interfaz padre>`; la raíz no muestra padre |
 | Expansión inicial | la interfaz raíz empieza expandida; las anidadas, colapsadas |
