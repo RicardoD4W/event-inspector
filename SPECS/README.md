@@ -8,10 +8,11 @@ progreso.
 
 | Documento | Cambio | Estado |
 |---|---|---|
-| `clean-arch.md` | Reorganización de la capa de presentación (Clean Architecture) | En progreso — ver `odd/tasks/clean-architecture-ui-refactor.md` |
+| `clean-arch.md` | Reorganización de la capa de presentación (Clean Architecture) | Completada — ver `odd/tasks/clean-architecture-ui-refactor.md` (T1-T6) |
 | `settings-enhanced.md` | Panel de Settings con selección granular por evento | Sustituida por la taxonomía de interfaces nativas (ver `SPEC.md`); el documento se conserva como registro |
 | `settings-fixes.md` | Ajustes finales de Settings (título, BackButton inline, botón minimize) | Implementada |
 | `settings-scroll.md` | Scroll estilizado en Settings | Implementada |
+| Taxonomía de interfaces nativas | Agrupación de los eventos nativos por la interfaz del DOM (MDN) | Completada — la spec vive en `SPEC.md` (§ «Taxonomía de interfaces nativas») y el avance en `odd/tasks/native-event-interface-taxonomy.md` (T1-T13) |
 | `DESIGN.md` | Sistema de diseño: paleta Nord, tipografías, timings, componentes | Vigente (fuente de `src/presentation/ui/theme.ts`) |
 | `SPEC.md` | Especificación general del producto y changelog de cambios | Vigente |
 | `VERIFICATION.md` | Resultado de la verificación manual en Chrome (antes `PROGRESS.md`) | Vigente |

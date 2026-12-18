@@ -196,3 +196,16 @@ cadena de herencia de las interfaces.
   test E2E que mide la altura de los cinco botones de la cabecera (RED con la
   altura fija, GREEN sin ella).
 
+- L16 (cierre de la feature): la tabla de tareas queda sin ninguna fila
+  pendiente: T1-T13 están cerradas y commiteadas (`cf6c848`, `d327ea3`,
+  `91dbe89`, `bff8095`, `7bd005e`, `2e79e32`, `e9a51f5`, `057e54c`, `c727316`).
+  La taxonomía de interfaces nativas queda vigente en `SPECS/SPEC.md` (sección
+  «Taxonomía de interfaces nativas») y su verificación en
+  `SPECS/VERIFICATION.md`. Comprobación final de esta feature: `pnpm build`
+  PASS, `pnpm typecheck` PASS, `pnpm test` PASS (75/75 checks del banco del
+  bundle, 95 tests de Vitest en 18 ficheros) y `pnpm test:e2e` PASS (6 tests,
+  con la comprobación de altura uniforme de los botones de cabecera). La
+  entrega sigue en rebanadas sobre la rama
+  `feature/native-event-interface-taxonomy`; el cierre de la rama (push y PR)
+  es una decisión del humano.
+

@@ -33,7 +33,7 @@ con la extensión cargada.
 | T2 | S1, S3 | Extraer las funciones puras a módulos testeables (`formatDetail`, `eventsToCategories`/`categoriesToEvents`, geometría del highlight) y escribir los tests unitarios en `tests/unit/` | worker | `63415d9` refactor(domain): move the event category catalogue to the domain layer + `795dd2a` test(unit): cover formatDetail, categories, highlight geometry and css selector |
 | T3 | S1, S3 | Tests de integración de componentes con Vitest + jsdom + Testing Library en `tests/integration/` (panel, settings con filtro, detalle, payload, badges) | worker | `dd31c7d` test(integration): cover the panel components with testing library |
 | T4 | S1, S3 | Tests E2E con Playwright en `tests/e2e/`: extensión cargada desde `dist/` en Chromium y flujo de UI del panel sobre la página de demo | worker | `e8f86a9` test(e2e): cover the extension and the panel in a real chromium |
-| T5 | S1, S2, S4 | Cierre: `pnpm test` ejecuta unit + integración, `pnpm test:e2e` aparte; documentar los comandos en `AGENTS.md` y corregir `SPECS/VERIFICATION.md` con el estado real | inline | pendiente |
+| T5 | S1, S2, S4 | Cierre: `pnpm test` ejecuta unit + integración, `pnpm test:e2e` aparte; documentar los comandos en `AGENTS.md` y corregir `SPECS/VERIFICATION.md` con el estado real | inline | `007efac` + `b025d1d` |
 
 ## Log
 

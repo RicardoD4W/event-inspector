@@ -17,8 +17,8 @@ Fecha: 2026-12-17
 | Integración (artefacto) | Node + jsdom | `scripts/test-bundle.mjs` | el bundle compilado `dist/content-script.js` con el hook de página real |
 | E2E | Playwright | `tests/e2e/` | Chromium real: extensión cargada desde `dist/` y flujo de UI del panel |
 
-Volumen actual: 73 checks del banco del bundle, 63 tests unitarios (12
-ficheros), 16 de integración (5 ficheros) y 5 E2E.
+Volumen actual: 75 checks del banco del bundle, 95 tests de Vitest (unitarios
+e integración, 18 ficheros) y 6 E2E.
 
 Comandos: `pnpm test` (build + bundle + unit + integración), `pnpm test:unit`,
 `pnpm test:integration`, `pnpm test:e2e` (compila `dist/` y lanza Playwright),

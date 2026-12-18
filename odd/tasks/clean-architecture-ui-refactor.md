@@ -68,3 +68,9 @@ proyecto.
   nativa y custom, canal de `page-hook`, navegación lista → detalle → lista,
   lista → Settings → lista, minimize con título completo) y build limpio desde
   cero sin errores de TypeScript.
+- L10 (cierre de la feature): la tabla de tareas queda sin ninguna fila
+  pendiente: T1-T6 están cerradas y commiteadas (`6454064`, `fe77f9b`,
+  `4827e9e`, `df33156`, `7de70fa` y `docs(agents): refresh architecture notes
+  after refactor`). El documento `SPECS/clean-arch.md` pasa a estado
+  «Completada» en `SPECS/README.md`; la arquitectura que describe sigue vigente
+  en el código, así que el documento se conserva como registro y no se archiva.
