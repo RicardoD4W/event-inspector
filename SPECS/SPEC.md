@@ -350,6 +350,7 @@ vez, en la interfaz más específica que lo documenta.
 | Niveles | interfaz > interfaz > … > evento, con un nivel desplegable por interfaz |
 | Casilla de interfaz | marca y desmarca todos los eventos de su subárbol, y queda indeterminate cuando la selección es parcial |
 | Casilla de evento | conserva su propia casilla, independiente del resto del subárbol |
+| Fila de evento | comparte la identidad visual del registro del log (`eventStyles.eventItem`): fondo `bgLight`, radio `6px`, nombre en monoespaciada semibold (`fg`) y hover más claro (`border`); conserva su casilla, su contenido y sus medidas |
 | Contador | `seleccionados/total` sobre los eventos del subárbol, no solo sobre los propios de la fila |
 | Padre | la fila muestra `extends <interfaz padre>`; la raíz no muestra padre |
 | Expansión inicial | la interfaz raíz empieza expandida; las anidadas, colapsadas |

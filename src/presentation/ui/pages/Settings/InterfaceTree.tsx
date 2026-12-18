@@ -46,10 +46,10 @@ function InterfaceEventRow({
     <label
       style={settingsStyles.eventRow}
       onMouseEnter={(e) => {
-        e.currentTarget.style.background = THEME.bgDark;
+        e.currentTarget.style.background = THEME.border;
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.background = "transparent";
+        e.currentTarget.style.background = THEME.bgLight;
       }}
     >
       <input
@@ -58,14 +58,7 @@ function InterfaceEventRow({
         onChange={(e) => handleChange(e.target.checked)}
         style={settingsStyles.eventCheckbox}
       />
-      <span
-        style={{
-          ...settingsStyles.eventName,
-          color: selected ? THEME.fgMuted : THEME.fgDim,
-        }}
-      >
-        {eventName}
-      </span>
+      <span style={settingsStyles.eventName}>{eventName}</span>
     </label>
   );
 }
