@@ -55,7 +55,7 @@ cadena de herencia de las interfaces.
 | T5 | S1, S3 | El filtro de captura se deriva de los nombres de evento habilitados | `src/presentation/ui/CaptureBridge.ts`, `src/presentation/entry/content-script.tsx` | `d327ea3` |
 | T6 | S1, S2, S5, S6 | Tests: árbol y catálogo (unit), migración y valores por defecto (unit), árbol de Settings (integración), banco del bundle con los nuevos identificadores | `tests/unit/**`, `tests/integration/**`, `scripts/test-bundle.mjs` | `cf6c848` + `d327ea3` |
 | T7 | S1, S3 | Documentación: contrato de Settings en `SPECS/SPEC.md`, estado de verificación en `SPECS/VERIFICATION.md`, guía del agente y especificación heredada de Settings | `SPECS/**`, `AGENTS.md` | `91dbe89` |
-| T8 | S7 | Identidad visual de la fila de evento de Settings: fondo `bgLight`, radio `6px`, nombre en monoespaciada semibold y hover más claro (`border`), conservando casilla, contenido y medidas | `src/presentation/ui/styles/components.ts`, `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | — |
+| T8 | S7 | Identidad visual de la fila de evento de Settings: fondo `bgLight`, radio `6px`, nombre en monoespaciada semibold y hover más claro (`border`), conservando casilla, contenido y medidas | `src/presentation/ui/styles/components.ts`, `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | `bff8095` |
 
 ## Log
 
