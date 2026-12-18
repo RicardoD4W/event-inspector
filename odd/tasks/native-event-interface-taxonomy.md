@@ -71,7 +71,7 @@ cadena de herencia de las interfaces.
 | T8 | S7 | Identidad visual de la fila de evento de Settings: fondo `bgLight`, radio `6px`, nombre en monoespaciada semibold y hover más claro (`border`), conservando casilla, contenido y medidas | `src/presentation/ui/styles/components.ts`, `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | `bff8095` |
 | T9 | S8 | Separación entre filas y conducta visual compartida de la fila de interfaz: `4px` de separación, fondo `bgLight`, radio `6px`, etiqueta semibold y hover más claro | `src/presentation/ui/styles/components.ts`, `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | `7bd005e` |
 | T10 | S9 | Reducir la sangría entre niveles del árbol: base `8px` y paso `10px` | `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | `2e79e32` |
-| T11 | S10 | Sangría uniforme por nivel: cada nivel suma exactamente `INTERFACE_INDENT_STEP` (`10px`), con las filas de evento alineadas con las interfaces hijas de su propia interfaz | `src/presentation/ui/pages/Settings/InterfaceTree.tsx`, `src/presentation/ui/styles/components.ts` | — |
+| T11 | S10 | Sangría uniforme por nivel: cada nivel suma exactamente `INTERFACE_INDENT_STEP` (`10px`), con las filas de evento alineadas con las interfaces hijas de su propia interfaz | `src/presentation/ui/pages/Settings/InterfaceTree.tsx`, `src/presentation/ui/styles/components.ts` | `e9a51f5` |
 
 ## Log
 
@@ -165,3 +165,5 @@ cadena de herencia de las interfaces.
   interfaz. El relleno izquierdo de la cabecera de interfaz baja de `10px`
   a `8px` para que la casilla de interfaz y la casilla de evento queden
   alineadas. Medido en Chromium: 14 / 24 / 34 / 44 px.
+
+
