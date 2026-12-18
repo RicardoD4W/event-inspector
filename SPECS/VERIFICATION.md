@@ -304,6 +304,14 @@ nivel que las interfaces hijas de su propia interfaz. Medido en Chromium sobre
 la demo desplegada, las casillas quedan en 14 / 24 / 34 / 44 px de izquierda a
 derecha, un salto constante de `10px` por nivel.
 
+En una quinta iteración las cajas de todos los niveles terminan en el mismo
+borde derecho. La causa era el `padding-right: 2%` que `collapsibleStyles.content`
+aplica al contenido de cada interfaz: cada nivel acortaba la caja por la
+derecha. La sangría pasa a aplicarse como `margin-left` en cada fila y el
+contenido de cada interfaz se queda sin relleno lateral. Medido en Chromium: los
+bordes derechos son 364 px en todos los niveles y los izquierdos 2 / 12 / 22 /
+32 px.
+
 | Comprobacion | Resultado |
 | --- | --- |
 | `pnpm build` | PASS |

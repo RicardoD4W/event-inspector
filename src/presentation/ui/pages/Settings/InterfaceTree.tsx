@@ -28,10 +28,12 @@ interface InterfaceGroupProps {
 function InterfaceEventRow({
   eventName,
   selected,
+  indent,
   onToggleEvent,
 }: {
   eventName: string;
   selected: boolean;
+  indent: number;
   onToggleEvent: (eventName: string, checked: boolean) => Promise<void>;
 }) {
   const handleChange = useCallback(
@@ -43,7 +45,7 @@ function InterfaceEventRow({
 
   return (
     <label
-      style={settingsStyles.eventRow}
+      style={{ ...settingsStyles.eventRow, marginLeft: indent }}
       onMouseEnter={(e) => {
         e.currentTarget.style.background = THEME.border;
       }}
@@ -102,7 +104,10 @@ function InterfaceGroup({
       id={`interface-${path}`}
       expanded={isExpanded}
       onToggle={handleToggle}
-      rowStyle={settingsStyles.interfaceRow}
+      rowStyle={{
+        ...settingsStyles.interfaceRow,
+        marginLeft: depth > 0 ? INTERFACE_INDENT_STEP : 0,
+      }}
       headerStyle={settingsStyles.interfaceHeader}
       onHeaderMouseEnter={(e) => {
         e.currentTarget.style.background = THEME.border;
@@ -150,7 +155,8 @@ function InterfaceGroup({
       }
       contentStyle={{
         ...settingsStyles.interfaceContent,
-        paddingLeft: `${INTERFACE_INDENT_STEP}px`,
+        paddingLeft: 0,
+        paddingRight: 0,
       }}
     >
       {node.children.map((child) => (
@@ -171,6 +177,7 @@ function InterfaceGroup({
           key={eventName}
           eventName={eventName}
           selected={selectedEvents.has(eventName)}
+          indent={INTERFACE_INDENT_STEP}
           onToggleEvent={onToggleEvent}
         />
       ))}

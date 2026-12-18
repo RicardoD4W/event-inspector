@@ -354,6 +354,7 @@ vez, en la interfaz más específica que lo documenta.
 | Fila de interfaz | misma conducta visual que la fila de evento: fondo `bgLight`, radio `6px`, etiqueta de interfaz en monoespaciada semibold (`fg`) y hover más claro (`border`); el estado de selección se lee en la casilla y en el color del contador, no en el fondo |
 | Separación | las filas llevan `4px` de margen inferior, para que no queden pegadas entre sí |
 | Sangría | cada nivel se desplaza exactamente `10px` respecto al anterior (`INTERFACE_INDENT_STEP`): el nivel 0 arranca en el margen del panel, y las filas de evento quedan en el mismo nivel que las interfaces hijas de su propia interfaz |
+| Ancho de las cajas | todas las cajas terminan en el mismo borde derecho: la sangría se aplica con `margin-left` en cada fila, y el contenido de cada interfaz no aplica relleno lateral (`padding-left` / `padding-right` a 0) |
 | Contador | `seleccionados/total` sobre los eventos del subárbol, no solo sobre los propios de la fila |
 | Padre | la fila muestra `extends <interfaz padre>`; la raíz no muestra padre |
 | Expansión inicial | la interfaz raíz empieza expandida; las anidadas, colapsadas |
