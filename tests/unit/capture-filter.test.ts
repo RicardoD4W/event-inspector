@@ -13,8 +13,7 @@ import {
   startCapture,
   stopCapture,
 } from "../../src/infrastructure/event-capture/NativeEventCapture";
-import { categoriesToEvents } from "../../src/application/categories";
-import { DEFAULT_ENABLED_CATEGORIES } from "../../src/domain/entities/AppConfig";
+import { DEFAULT_ENABLED_EVENTS } from "../../src/domain/entities/AppConfig";
 
 const LEGACY_NATIVE_EVENT_TYPES = [
   "click",
@@ -33,13 +32,20 @@ const LEGACY_NATIVE_EVENT_TYPES = [
   "scroll",
 ];
 
-describe("default enabled categories", () => {
+describe("default enabled events", () => {
   it("covers every event captured before the filter existed", () => {
-    const captured = categoriesToEvents(DEFAULT_ENABLED_CATEGORIES);
+    const captured = new Set(DEFAULT_ENABLED_EVENTS);
 
     for (const eventType of LEGACY_NATIVE_EVENT_TYPES) {
       expect(captured.has(eventType)).toBe(true);
     }
+  });
+
+  it("does not enable the events that were never enabled by default", () => {
+    const captured = new Set(DEFAULT_ENABLED_EVENTS);
+
+    expect(captured.has("play")).toBe(false);
+    expect(captured.has("touchstart")).toBe(false);
   });
 });
 
@@ -66,8 +72,8 @@ describe("native capture binding", () => {
     expect(boundTypes()).toEqual(["click"]);
   });
 
-  it("does not bind the events of the disabled categories", () => {
-    startCapture(categoriesToEvents(["keyboard_events"]));
+  it("does not bind the events that are not enabled", () => {
+    startCapture(["keydown"]);
 
     expect(boundTypes()).toContain("keydown");
     expect(boundTypes()).not.toContain("click");
@@ -94,7 +100,7 @@ describe("native capture binding", () => {
     ]);
   });
 
-  it("captures only the events of the enabled categories", () => {
+  it("captures only the events that are enabled", () => {
     startCapture(["click"]);
 
     document.body.dispatchEvent(new MouseEvent("click", { bubbles: true }));

@@ -74,7 +74,7 @@ describe("ConfigStore", () => {
         [STORAGE_KEY]: {
           newValue: {
             panelPosition: null,
-            enabledCategories: [],
+            enabledEvents: [],
             highlightColor: "#123456",
           },
         },
@@ -97,5 +97,57 @@ describe("ConfigStore", () => {
     await loadConfig();
 
     expect(getHighlightColor()).toBe(DEFAULT_HIGHLIGHT_COLOR);
+  });
+
+  it("migrates the legacy category ids into event names", async () => {
+    const { store } = stubChrome();
+    store[STORAGE_KEY] = {
+      panelPosition: null,
+      enabledCategories: ["keyboard_events"],
+      highlightColor: "#ffcc00",
+    };
+
+    const { loadConfig } = await import(
+      "../../src/infrastructure/store/ConfigStore"
+    );
+
+    const config = await loadConfig();
+
+    expect(config.enabledEvents).toEqual(["keydown", "keypress", "keyup"]);
+  });
+
+  it("keeps the stored event names without migrating them", async () => {
+    const { store } = stubChrome();
+    store[STORAGE_KEY] = {
+      panelPosition: null,
+      enabledEvents: ["click"],
+      enabledCategories: ["keyboard_events"],
+      highlightColor: "#ffcc00",
+    };
+
+    const { loadConfig } = await import(
+      "../../src/infrastructure/store/ConfigStore"
+    );
+
+    const config = await loadConfig();
+
+    expect(config.enabledEvents).toEqual(["click"]);
+  });
+
+  it("keeps an empty selection instead of restoring the defaults", async () => {
+    const { store } = stubChrome();
+    store[STORAGE_KEY] = {
+      panelPosition: null,
+      enabledEvents: [],
+      highlightColor: "#ffcc00",
+    };
+
+    const { loadConfig } = await import(
+      "../../src/infrastructure/store/ConfigStore"
+    );
+
+    const config = await loadConfig();
+
+    expect(config.enabledEvents).toEqual([]);
   });
 });

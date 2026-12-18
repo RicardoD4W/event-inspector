@@ -5,18 +5,32 @@
  */
 
 import type { AppConfig, PanelPosition } from "../../domain/entities/AppConfig";
-import type { EventCategory } from "../../domain/entities/EventCategories";
-import { DEFAULT_CONFIG, DEFAULT_ENABLED_CATEGORIES, DEFAULT_HIGHLIGHT_COLOR } from "../../domain/entities/AppConfig";
+import { DEFAULT_CONFIG, DEFAULT_ENABLED_EVENTS, DEFAULT_HIGHLIGHT_COLOR } from "../../domain/entities/AppConfig";
+import { legacyCategoriesToEvents } from "../../domain/entities/LegacyEventCategories";
 
 const STORAGE_KEY = "event-inspector-config";
+
+interface StoredConfig extends Partial<AppConfig> {
+  enabledCategories?: string[];
+}
 
 let configPromise: Promise<AppConfig> | null = null;
 let currentConfig: AppConfig = DEFAULT_CONFIG;
 
-function normalizeConfig(stored?: Partial<AppConfig>): AppConfig {
+function migrateLegacyCategories(categoryIds: readonly string[]): string[] {
+  return [...legacyCategoriesToEvents(categoryIds)].sort();
+}
+
+function normalizeConfig(stored?: StoredConfig): AppConfig {
+  const enabledEvents = stored?.enabledEvents ?? (
+    stored?.enabledCategories
+      ? migrateLegacyCategories(stored.enabledCategories)
+      : DEFAULT_ENABLED_EVENTS
+  );
+
   return {
     panelPosition: stored?.panelPosition ?? null,
-    enabledCategories: stored?.enabledCategories ?? DEFAULT_ENABLED_CATEGORIES,
+    enabledEvents,
     highlightColor: stored?.highlightColor ?? DEFAULT_HIGHLIGHT_COLOR,
   };
 }
@@ -27,7 +41,7 @@ function normalizeConfig(stored?: Partial<AppConfig>): AppConfig {
 function readConfigFromStorage(): Promise<AppConfig> {
   return new Promise((resolve) => {
     chrome.storage.local.get(STORAGE_KEY, (result) => {
-      const stored = result[STORAGE_KEY] as AppConfig | undefined;
+      const stored = result[STORAGE_KEY] as StoredConfig | undefined;
 
       if (!stored) {
         chrome.storage.local.set({ [STORAGE_KEY]: DEFAULT_CONFIG }, () => {
@@ -84,11 +98,11 @@ export async function savePanelPosition(position: PanelPosition): Promise<void> 
 }
 
 /**
- * Update enabled categories
+ * Update the enabled native events
  */
-export async function saveCategories(categories: EventCategory[]): Promise<void> {
+export async function saveEnabledEvents(events: string[]): Promise<void> {
   const config = await loadConfig();
-  await saveConfig({ ...config, enabledCategories: categories });
+  await saveConfig({ ...config, enabledEvents: [...events].sort() });
 }
 
 /**
@@ -106,7 +120,7 @@ export function subscribeToConfigChanges(callback: (config: AppConfig) => void):
   chrome.storage?.onChanged?.addListener((changes, areaName) => {
     if (areaName !== "local" || !changes[STORAGE_KEY]) return;
 
-    const stored = changes[STORAGE_KEY].newValue as AppConfig | undefined;
+    const stored = changes[STORAGE_KEY].newValue as StoredConfig | undefined;
     const config = normalizeConfig(stored);
     currentConfig = config;
     configPromise = Promise.resolve(config);
