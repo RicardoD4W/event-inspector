@@ -35,7 +35,7 @@ proyecto.
 | T3 | S3 | Extraer `ui/pages/EventList/` y `ui/pages/EventDetail/` desde `Panel.tsx` | inline | `4827e9e` refactor(ui): extract event list and detail pages |
 | T4 | S3, S4, S5 | Adoptar `ui/shared/Header.tsx` y `ui/hooks/useNavigation.ts` conservando los requisitos de Settings | inline | `df33156` refactor(ui): adopt shared header and navigation hook |
 | T5 | S3 | Limpieza: borrar `src/infrastructure/event-capture/page-hook.ts` (código muerto), estilos no usados y el objeto `styles` vacío | inline | `7de70fa` chore(ui): remove dead page hook and duplicated theme |
-| T6 | S6, S7 | Verificación: build limpio, banco funcional del bundle compilado y actualización de `AGENTS.md` | inline | `docs(agents): refresh architecture notes after refactor` |
+| T6 | S6, S7 | Verificación: build limpio, banco funcional del bundle compilado y actualización de `AGENTS.md` | inline | `46c0f52` docs(agents): refresh architecture notes after refactor |
 
 ## Log
 
