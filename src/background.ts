@@ -32,7 +32,6 @@ async function injectScripts(tabId: number): Promise<void> {
     });
 
     pageHookInjectedTabs.add(tabId);
-    console.log('[Event Inspector] Scripts injected into tab:', tabId);
   } catch (error) {
     console.error('[Event Inspector] Failed to inject scripts:', error);
   }
@@ -62,7 +61,6 @@ chrome.action.onClicked.addListener(async (tab) => {
     await chrome.tabs.sendMessage(tabId, { action: 'toggle' });
   } catch {
     // Content script not ready yet - try again
-    console.log('[Event Inspector] Retrying...');
     setTimeout(async () => {
       try {
         await injectScripts(tabId);
@@ -73,5 +71,3 @@ chrome.action.onClicked.addListener(async (tab) => {
     }, 500);
   }
 });
-
-console.log('[Event Inspector] Background service worker loaded');

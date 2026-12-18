@@ -105,6 +105,4 @@
 
     return descriptor;
   }
-
-  console.log("[EventInspector] Page hook installed");
 })();
