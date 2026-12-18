@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { EventList } from "../../src/presentation/ui/pages/EventList/EventList";
 import type { EventRecord } from "../../src/domain/entities/EventRecord";
 
@@ -52,6 +52,25 @@ describe("EventList", () => {
     expect(within(nativeHeader).getByText("1")).toBeTruthy();
     expect(within(customHeader).getByText("Custom")).toBeTruthy();
     expect(within(customHeader).getByText("1")).toBeTruthy();
+  });
+
+  it("renders each event row as a native button named after the event", () => {
+    render(
+      <EventList
+        nativeEvents={[makeEvent()]}
+        customEvents={[]}
+        nativeCollapsed={false}
+        customCollapsed={false}
+        onToggleNative={vi.fn()}
+        onToggleCustom={vi.fn()}
+        onEventClick={vi.fn()}
+      />
+    );
+
+    const row = screen.getByRole("button", { name: /mousedown/ });
+
+    expect(row.tagName).toBe("BUTTON");
+    expect(within(row).getByText("mousedown")).toBeTruthy();
   });
 
   it("leaves no gap under an expanded group without events", () => {

@@ -7,6 +7,7 @@ export interface CollapsibleRowProps {
   expanded: boolean;
   onToggle: () => void;
   header: ReactNode;
+  headerControls?: ReactNode;
   children?: ReactNode;
   rowStyle?: CSSProperties;
   headerStyle?: CSSProperties;
@@ -15,16 +16,12 @@ export interface CollapsibleRowProps {
   onHeaderMouseLeave?: (e: MouseEvent<HTMLDivElement>) => void;
 }
 
-/**
- * Disclosure row: a clickable header with a chevron that shows or hides its
- * content. The whole header toggles; the chevron is a real button exposing
- * aria-expanded and aria-controls.
- */
 export function CollapsibleRow({
   id,
   expanded,
   onToggle,
   header,
+  headerControls,
   children,
   rowStyle,
   headerStyle,
@@ -43,23 +40,22 @@ export function CollapsibleRow({
     <div style={rowStyle}>
       <div
         style={{ ...collapsibleStyles.header, ...headerStyle }}
-        onClick={onToggle}
         onMouseEnter={onHeaderMouseEnter}
         onMouseLeave={onHeaderMouseLeave}
       >
+        {headerControls}
         <button
           type="button"
           aria-expanded={expanded}
           aria-controls={contentId}
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggle();
-          }}
-          style={collapsibleStyles.chevronButton}
+          onClick={onToggle}
+          style={collapsibleStyles.toggleButton}
         >
-          <ChevronIcon style={collapsibleStyles.chevronIcon(expanded)} />
+          <span style={collapsibleStyles.chevron}>
+            <ChevronIcon style={collapsibleStyles.chevronIcon(expanded)} />
+          </span>
+          {header}
         </button>
-        {header}
       </div>
       <div
         id={contentId}

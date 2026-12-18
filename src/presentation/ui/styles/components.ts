@@ -246,9 +246,15 @@ export const scrollStyles = {
 // Event items
 export const eventStyles = {
   eventItem: {
+    width: "100%",
+    marginBottom: "4px",
     padding: "6px 10px 6px 14px",
     borderRadius: "6px",
+    border: "none",
     background: THEME.bgLight,
+    color: "inherit",
+    font: "inherit",
+    textAlign: "left",
     cursor: "pointer",
     display: "flex",
     alignItems: "center",
@@ -372,15 +378,25 @@ export const collapsibleStyles = {
     alignItems: "center",
     gap: "8px",
   },
-  chevronButton: {
+  toggleButton: {
     display: "flex",
     alignItems: "center",
+    gap: "8px",
+    flex: 1,
+    minWidth: 0,
     background: "none",
     border: "none",
     padding: 0,
     margin: 0,
-    color: THEME.fgDim,
+    color: "inherit",
+    font: "inherit",
+    textAlign: "left",
     cursor: "pointer",
+  },
+  chevron: {
+    display: "flex",
+    alignItems: "center",
+    color: THEME.fgDim,
   },
   chevronIcon: (expanded: boolean) => ({
     transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
@@ -391,7 +407,7 @@ export const collapsibleStyles = {
     paddingLeft: "2%",
     paddingRight: "2%",
   },
-};
+} satisfies Record<string, CSSProperties | ((expanded: boolean) => CSSProperties)>;
 
 // Detail view
 export const detailStyles = {

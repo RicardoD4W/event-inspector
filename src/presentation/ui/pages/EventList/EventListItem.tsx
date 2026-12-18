@@ -12,7 +12,8 @@ export function EventListItem({ event, onClick }: EventListItemProps) {
   const [hovered, setHovered] = useState(false);
 
   return (
-    <div
+    <button
+      type="button"
       style={{
         ...eventStyles.eventItem,
         ...(hovered ? eventStyles.eventItemHover : {}),
@@ -24,6 +25,6 @@ export function EventListItem({ event, onClick }: EventListItemProps) {
       <span style={eventStyles.eventName}>{event.name}</span>
       <span style={eventStyles.eventTarget}>{event.target}</span>
       <span style={eventStyles.eventTime}>{formatTime(event.timestamp)}</span>
-    </div>
+    </button>
   );
 }

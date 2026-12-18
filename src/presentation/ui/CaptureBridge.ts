@@ -41,6 +41,7 @@ export function applyCaptureFilter(
   categories: AppConfig["enabledCategories"],
 ): void {
   startCapture(categoriesToEvents(categories));
+  (window as any).__eventInspectorCaptureReady__ = true;
 }
 
 export async function resolveEnabledCategories(): Promise<

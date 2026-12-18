@@ -23,7 +23,11 @@ export interface PanelHost {
 function PanelView() {
   const [state, setLocalState] = useState<AppState>(getState());
 
-  useEffect(() => subscribe(setLocalState), []);
+  useEffect(() => {
+    const unsubscribe = subscribe(setLocalState);
+    (window as any).__eventInspectorPanelReady__ = true;
+    return unsubscribe;
+  }, []);
 
   return (
     <Panel

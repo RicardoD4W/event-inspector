@@ -87,20 +87,20 @@ function CategoryRow({
           e.currentTarget.style.background = "transparent";
         }
       }}
+      headerControls={
+        <input
+          type="checkbox"
+          aria-label={category.label}
+          checked={isFullSelected}
+          ref={(el) => {
+            if (el) el.indeterminate = isPartialSelected;
+          }}
+          onChange={(e) => onToggleCategory(category.id, e.target.checked)}
+          style={settingsStyles.categoryCheckbox}
+        />
+      }
       header={
         <>
-          <input
-            type="checkbox"
-            aria-label={category.label}
-            checked={isFullSelected}
-            ref={(el) => {
-              if (el) el.indeterminate = isPartialSelected;
-            }}
-            onClick={(e) => e.stopPropagation()}
-            onChange={(e) => onToggleCategory(category.id, e.target.checked)}
-            style={settingsStyles.categoryCheckbox}
-          />
-
           <span
             style={{
               ...settingsStyles.categoryLabel,
