@@ -223,3 +223,60 @@ la configuración, sobre el store del stub de `chrome.storage`. Antes fallaba
 | Suite unitaria + de integración (Vitest) | PASS — 86 tests en 18 ficheros |
 | E2E en Chromium (Playwright) | PASS — 5 tests |
 | Revisión visual en Chromium (demo desplegado) | PASS — contador alineado a la derecha, chevron dentro del botón, checkbox de categoría fuera del botón, 4 px entre filas de evento |
+
+## Taxonomía de interfaces nativas en Settings
+
+Fecha: 2026-12-18
+
+Estado: VERIFICADO.
+
+La lista de eventos nativos de Settings ya no se agrupa por categorías
+funcionales (Document, Mouse Actions, Hover, Touch, Media, WebSocket, Worker,
+IndexedDB…), sino por la interfaz del DOM a la que pertenece cada evento,
+siguiendo la cadena de herencia: `Event > UIEvent > MouseEvent > PointerEvent >
+<evento>`. La clasificación es la que declara MDN en la sección «Event type» de
+la página de cada evento, y el catálogo vive en el dominio
+(`src/domain/entities/NativeEventInterfaces.ts`); la taxonomía funcional
+anterior se ha retirado.
+
+Cada interfaz es una fila desplegable con su propia casilla, que marca y
+desmarca todos los eventos de su subárbol, un contador `seleccionados/total` y
+la etiqueta `extends <interfaz padre>`. La interfaz raíz arranca expandida y
+las anidadas, plegadas. La búsqueda filtra el árbol por nombre de interfaz o
+por nombre de evento.
+
+La configuración persistida cambia de formato: `enabledCategories` (identificadores
+de categoría) pasa a `enabledEvents` (nombres de evento). La configuración
+heredada se migra una vez al cargar, resolviendo cada identificador de categoría
+a sus eventos. Esto corrige el defecto registrado antes en este mismo
+documento: con el formato anterior, una categoría con solo algunos de sus
+eventos marcados no se conservaba al recargar.
+
+| Comprobacion | Resultado |
+| --- | --- |
+| `pnpm build` | PASS |
+| `pnpm typecheck` | PASS |
+| Banco del bundle compilado (`scripts/test-bundle.mjs`) | PASS — 75/75 checks |
+| Suite unitaria + de integración (Vitest) | PASS — 95 tests en 18 ficheros |
+| E2E en Chromium (Playwright) | PASS — 5 tests |
+| Revisión visual en Chromium (demo desplegado) | PASS — árbol `Event > UIEvent > MouseEvent > PointerEvent`, contador alineado a la derecha, `extends …` truncado con el texto completo en el `title`, casilla por interfaz y por evento |
+
+### Verificación independiente
+
+Fecha: 2026-12-18
+
+Verificador: `gentle-ai-verify`, sobre una copia aislada del repositorio, con
+las suites completas y mutation testing (mutar el código y comprobar que los
+tests lo detectan).
+
+| Punto verificado | Veredicto |
+| --- | --- |
+| Migración de la configuración persistida | PASS — las 28 ids heredadas resuelven a sus eventos, la unión de varias ids coincide, `DEFAULT_ENABLED_EVENTS` coincide con la unión de las categorías heredadas por defecto, una selección vacía no cae a los valores por defecto y una configuración ya guardada con `enabledEvents` no se remigra |
+| Catálogo = taxonomía heredada | PASS — 109 eventos en ambos, conjuntos idénticos, sin duplicados ni pérdidas, todos los padres existen, una sola raíz |
+| Cadena de herencia y render | PASS — las 25 interfaces son alcanzables desde la raíz, sin ciclos, los 109 eventos aparecen exactamente una vez, con contador `seleccionados/total` y etiqueta `extends <padre>` |
+| El filtro de captura sigue filtrando | PASS — los listeners ligados son exactamente los nombres de evento habilitados, también con configuración heredada y con selección vacía |
+| Los tests fijan el comportamiento | PARTIAL — el mutation testing detecta la migración desactivada, la selección vacía que cae a los valores por defecto, la remigración, un evento retirado del catálogo y una rama perdida en el árbol; no detecta un evento listado en dos interfaces (el test era una tautología) |
+| Comportamientos del Settings anterior | PARTIAL — se conservan la casilla de grupo, el contador, la casilla por evento, la búsqueda por nombre, el autoguardado y la persistencia; cambian el título de la sección (`Event Categories` → `Native Events`) y las etiquetas funcionales, y la búsqueda ya no casa con etiquetas functionales con espacio |
+
+Sin defectos de bloqueo. La implementación cumple T1, T4 y el fondo de T6.
+

@@ -9,7 +9,7 @@ progreso.
 | Documento | Cambio | Estado |
 |---|---|---|
 | `clean-arch.md` | Reorganización de la capa de presentación (Clean Architecture) | En progreso — ver `odd/tasks/clean-architecture-ui-refactor.md` |
-| `settings-enhanced.md` | Panel de Settings con selección granular por categoría | Implementada (código en staging), pendiente de commit |
+| `settings-enhanced.md` | Panel de Settings con selección granular por evento | Sustituida por la taxonomía de interfaces nativas (ver `SPEC.md`); el documento se conserva como registro |
 | `settings-fixes.md` | Ajustes finales de Settings (título, BackButton inline, botón minimize) | Implementada |
 | `settings-scroll.md` | Scroll estilizado en Settings | Implementada |
 | `DESIGN.md` | Sistema de diseño: paleta Nord, tipografías, timings, componentes | Vigente (fuente de `src/presentation/ui/theme.ts`) |

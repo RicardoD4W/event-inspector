@@ -1,7 +1,7 @@
 # Event Inspector — SPEC.md
 
 Generated: 2026-04-23
-Last Updated: 2026-12-17
+Last Updated: 2026-12-18
 Status: `in-progress`
 
 ---
@@ -13,6 +13,41 @@ Chrome Extension que captura y muestra eventos DOM en tiempo real. Panel DevTool
 ---
 
 ## Changes
+
+### Change: `native-event-interface-taxonomy` ✅ COMPLETED
+
+**Fecha:** 2026-12-18
+
+Plan, specs y evidencia: `odd/tasks/native-event-interface-taxonomy.md`.
+
+#### Tasks
+
+| # | Task | Status |
+|---|------|--------|
+| 1 | T1 — Catálogo de interfaces nativas en el dominio | ✅ |
+| 2 | T2 — Retiro de la taxonomía funcional | ✅ |
+| 3 | T3 — Settings como árbol anidado de filas desplegables | ✅ |
+| 4 | T4 — Persistencia por nombre de evento con migración de la configuración heredada | ✅ |
+| 5 | T5 — Filtro de captura derivado de los nombres de evento | ✅ |
+| 6 | T6 — Tests del árbol, del catálogo, de la migración y de Settings | ✅ |
+| 7 | T7 — Cierre documental (esta spec, la guía del agente y la spec heredada de Settings) | ✅ |
+
+#### Cambios de comportamiento
+
+- Los eventos nativos de Settings se agrupan por la interfaz DOM del evento
+  (MDN), siguiendo la cadena de herencia: `Event > UIEvent > MouseEvent >
+  PointerEvent`. La taxonomía funcional anterior (Document, Mouse Actions,
+  Hover, Touch, Media, WebSocket, Worker, IndexedDB…) desaparece.
+- Cada fila de interfaz es desplegable y lleva su propia casilla, que marca y
+  desmarca todos los eventos de su subárbol; cada evento conserva su casilla.
+- La selección se persiste por nombre de evento (`enabledEvents`), no por
+  identificador de grupo (`enabledCategories`).
+- La configuración heredada se migra una sola vez, al cargarla: cada
+  identificador de categoría se resuelve a sus eventos.
+- El filtro de captura se deriva directamente de los nombres de evento
+  habilitados.
+
+---
 
 ### Change: `structural-simplification` ✅ COMPLETED
 
@@ -258,7 +293,7 @@ All styles as inline React.CSSProperties with THEME constants.
 
 ## Collapsible rows
 
-Both the event list groups (Native / Custom) and the settings categories use
+Both the event list groups (Native / Custom) and the settings interface rows use
 the same shared component: `src/presentation/ui/shared/CollapsibleRow.tsx`.
 
 | Element | Contract |
@@ -266,7 +301,7 @@ the same shared component: `src/presentation/ui/shared/CollapsibleRow.tsx`.
 | Disclosure | a single native `<button>` with `aria-expanded` + `aria-controls` wraps the chevron and the header content; it is focusable and toggles the section with Enter/Space |
 | Chevron | shared SVG icon that rotates 0/90deg, rendered inside the disclosure button |
 | Content | mounted only when expanded, hidden with `display: none` otherwise |
-| Nested inputs | a control that has to stay outside the disclosure button (the settings category checkbox) is rendered in the `headerControls` slot, so it selects without expanding the section |
+| Nested inputs | a control that has to stay outside the disclosure button (the settings interface checkbox) is rendered in the `headerControls` slot, so it selects without expanding the section |
 
 - The chevron is a single shared SVG (`src/icons/chevron.icon.tsx`), never a
   text glyph.
@@ -288,17 +323,71 @@ component: `src/presentation/ui/shared/BackButton.tsx`.
 ## Settings event search
 
 The settings view has a search input next to the back button that narrows the
-event list to the events the user wants to mark.
+native event tree to the interfaces and events the user wants to mark.
 
 | Element | Contract |
 |---------|----------|
 | Input | `input[type="search"]` with `aria-label="Search events"` |
 | Layout | aligned to the right of the row, 45% of the row width and the same height as the back button (36px) |
-| Match | case-insensitive substring on the event name |
-| Categories | kept only when at least one of their events matches, otherwise hidden |
-| Expansion | while the search is active the matching categories are expanded, so the matching events are visible without clicking |
+| Match | case-insensitive substring on the interface name or on the event name |
+| Interfaces | kept when the interface name matches or when at least one of its events matches; the ancestors of a matching interface are kept too, so the path to it stays visible |
+| Expansion | while the search is active the matching interfaces are expanded, so the matching events are visible without clicking |
 | Empty result | the list shows `No events match "<query>"` |
 | Scope | filters the visible list only, it never changes the selection |
+
+## Taxonomía de interfaces nativas
+
+La lista de eventos nativos de Settings se agrupa por la interfaz DOM a la que
+pertenece cada evento, con MDN como fuente de verdad. La jerarquía es la
+cadena de herencia de las interfaces, de modo que cada evento aparece una sola
+vez, en la interfaz más específica que lo documenta.
+
+| Elemento | Contrato |
+|----------|---------|
+| Catálogo | `src/domain/entities/NativeEventInterfaces.ts`: cada entrada es `{ name, parent, events }`, con la interfaz padre y los eventos que MDN documenta como instancias suyas |
+| Árbol | `buildNativeInterfaceTree()` (capa de aplicación) construye el árbol de herencia a partir del catálogo; la vista no mantiene ninguna lista de grupos propia |
+| Raíz | `Event`; de ahí cuelgan `UIEvent` y las interfaces que heredan directamente de `Event` (ClipboardEvent, AnimationEvent, MessageEvent, StorageEvent, …) |
+| Niveles | interfaz > interfaz > … > evento, con un nivel desplegable por interfaz |
+| Casilla de interfaz | marca y desmarca todos los eventos de su subárbol, y queda indeterminate cuando la selección es parcial |
+| Casilla de evento | conserva su propia casilla, independiente del resto del subárbol |
+| Contador | `seleccionados/total` sobre los eventos del subárbol, no solo sobre los propios de la fila |
+| Padre | la fila muestra `extends <interfaz padre>`; la raíz no muestra padre |
+| Expansión inicial | la interfaz raíz empieza expandida; las anidadas, colapsadas |
+| Búsqueda | filtra por nombre de interfaz o por nombre de evento, conservando la ascendencia de lo que coincide |
+
+- El catálogo del dominio es la única fuente de verdad del agrupamiento: si
+  cambia la taxonomía, cambia `NativeEventInterfaces.ts`, no la vista.
+- La jerarquía decide la forma del árbol: cada nodo se inserta bajo su interfaz
+  padre, de modo que `PointerEvent` cuelga de `MouseEvent` y `MouseEvent` de
+  `UIEvent`.
+- El árbol se dibuja en `src/presentation/ui/pages/Settings/InterfaceTree.tsx` y
+  el filtro de captura consume los mismos nombres de evento que la vista
+  muestra.
+
+## Contrato de configuración
+
+La configuración persistida vive en `chrome.storage.local`, bajo la clave
+`event-inspector-config`, y es responsabilidad de `ConfigStore`.
+
+| Elemento | Contrato |
+|----------|---------|
+| Formato | `AppConfig` = `{ panelPosition, enabledEvents, highlightColor }` |
+| Selección | `enabledEvents` es una lista de **nombres de evento** (los mismos strings que aparecen en la fila del evento), no de identificadores de grupo |
+| Persistencia | `saveEnabledEvents()` guarda la lista ordenada de nombres; cada cambio de casilla se guarda de inmediato |
+| Defecto corregido | una selección parcial sobrevive a la recarga, porque lo que se guarda son eventos concretos y no el estado de un grupo |
+
+### Migración de la configuración heredada
+
+| Entrada | Resultado |
+|---------|-----------|
+| Configuración con `enabledEvents` | se usa tal cual |
+| Configuración heredada con `enabledCategories` | se resuelve una sola vez a nombres de evento con `legacyCategoriesToEvents()` y el catálogo heredado (`src/domain/entities/LegacyEventCategories.ts`) |
+| Configuración ausente | se siembra con `DEFAULT_CONFIG` |
+
+- El catálogo heredado existe solo para la migración: no agrupa nada y no se
+  usa para el filtro de captura.
+- La migración ocurre al normalizar la configuración, tanto en la lectura
+  inicial como en los cambios notificados por `chrome.storage`.
 
 ## Event type badges
 

@@ -85,9 +85,12 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 - `demo/inspector-scenario.html` — Interactive scenario: panel deployed + one button per event variant
 - `demo/events-lab.html` — Automatic self-check of the capture matrix
 - `SPECS/SPEC.md` — Spec with acceptance criteria
+- `src/domain/entities/NativeEventInterfaces.ts` — Native event catalogue (interface → parent → events), the only source of truth for the Settings grouping
+- `src/application/nativeInterfaces.ts` — Pure tree builder, subtree collection and search filter over the catalogue
 - `SPECS/README.md` — Index of specs (active vs archived)
 - `SPECS/VERIFICATION.md` — Verification status
-- `odd/tasks/structure-simplification.md` — Tracker of the structural simplification (current feature)
+- `odd/tasks/native-event-interface-taxonomy.md` — Tracker of the native event interface taxonomy (current feature)
+- `odd/tasks/structure-simplification.md` — Tracker of the structural simplification
 - `odd/tasks/clean-architecture-ui-refactor.md` — Tracker of the Clean Architecture refactor
 - [.agents/model-assignments.md](./.agents/model-assignments.md) — Model assignments for SDD phases
 - [.atl/skill-registry.md](./.atl/skill-registry.md) — Project skill registry
@@ -104,13 +107,17 @@ Chrome Extension content scripts run in an **isolated JavaScript context** — t
 
 - **Extension loads via Chrome**, not browser. Dev server useless for extension testing.
 - **Context isolation is real** — page events need page-hook.js injected separately.
-- Native events are captured by window listeners derived from the enabled categories: the Settings selection really filters what is captured.
+- Native events are captured by window listeners derived from the enabled event names: the Settings selection really filters what is captured.
 - `process.env.NODE_ENV` is inlined at build time by `scripts/build.mjs`; the bundles need no runtime polyfill.
 - The state store owns the captured events and the pause flag: `NativeEventCapture` publishes into it and never keeps its own copy.
 - The content context never hooks `dispatchEvent`: only the page hook does, and it is re-injected after a navigation.
 - One selector dialect: the page hook sends element descriptors, not selector strings, and `formatSelector()` is the only formatter.
+- One native event catalogue: `src/domain/entities/NativeEventInterfaces.ts` is the only source of truth for how the native events are grouped. The old functional categories (Document, Mouse Actions, Media…) are gone, and the legacy catalogue in `src/domain/entities/LegacyEventCategories.ts` survives only to migrate old configurations.
+- The interface hierarchy drives the tree: each interface declares its parent (`parent`) and its events, and `buildNativeInterfaceTree()` hangs every node under that parent (`Event > UIEvent > MouseEvent > PointerEvent`). A new event belongs to the most specific interface MDN documents it under; never hand-group events in the UI.
+- The persisted configuration holds event names (`enabledEvents`), not group ids: a legacy configuration (`enabledCategories`) is migrated once, on load, by resolving every category id to its events. The legacy ids must not be reintroduced in the saved format.
+- One selection model: the checkbox of an interface row toggles every event of its subtree, and the individual event checkboxes keep their own state. The same names feed the capture filter and the saved configuration.
 - One highlight system: `highlightTarget()` is the only one, and it uses the configured highlight colour.
 - Custom section is expanded by default in the panel.
 - `document.head` is null at `document_start` — use `document.documentElement` in bootstrap.
-- Every disclosure row (event groups, settings categories) is a single native `<button>` with `aria-expanded` + `aria-controls`: the chevron and the label live inside it, and any nested control (the settings category checkbox) is rendered in the `headerControls` slot so it stays in the accessibility tree.
+- Every disclosure row (event groups, settings interfaces) is a single native `<button>` with `aria-expanded` + `aria-controls`: the chevron and the label live inside it, and any nested control (the settings interface checkbox) is rendered in the `headerControls` slot so it stays in the accessibility tree.
 - `window.__eventInspectorCaptureReady__` and `window.__eventInspectorPanelReady__` mark that the capture is armed and that the panel has subscribed to the event store. The bundle tests wait for them: in jsdom the React scheduler lands late, so a captured event can sit in the store without the panel ever rendering it.
