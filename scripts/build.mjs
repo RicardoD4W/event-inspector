@@ -2,6 +2,7 @@
  * Custom build script for Chrome Extension
  *
  * Build order:
+ * 0. Remove the stale artifacts of a previous build from dist
  * 1. bootstrap.ts → Font preload (runs first)
  * 2. content-script.ts → IIFE (script clásico, tiene acceso a customElements)
  * 3. background.ts → ES module (service worker)
@@ -12,7 +13,7 @@ import { build } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
-import { copyFileSync, mkdirSync, existsSync } from 'fs'
+import { copyFileSync, mkdirSync, existsSync, unlinkSync } from 'fs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
@@ -20,32 +21,66 @@ const DIST = resolve(ROOT, 'dist')
 
 const PROCESS_ENV_DEFINES = { 'process.env.NODE_ENV': JSON.stringify('production') }
 
+const SHARED_BUILD_OPTIONS = {
+  configFile: false,
+  build: {
+    outDir: DIST,
+    emptyOutDir: false,
+  },
+  define: PROCESS_ENV_DEFINES,
+}
+
+const BUILD_ARTIFACTS = [
+  'bootstrap.js',
+  'content-script.js',
+  'background.js',
+  'page-hook.js',
+  'manifest.json',
+]
+
 // Ensure dist exists
 if (!existsSync(DIST)) {
   mkdirSync(DIST, { recursive: true })
 }
 
-async function buildBootstrap() {
-  console.log('Building bootstrap (font preload)...')
+function cleanStaleArtifacts() {
+  for (const artifact of BUILD_ARTIFACTS) {
+    const artifactPath = resolve(DIST, artifact)
+    if (existsSync(artifactPath)) {
+      unlinkSync(artifactPath)
+    }
+  }
+}
 
+async function buildLibrary({ entry, name, fileName, plugins = [] }) {
   await build({
-    configFile: false,
+    ...SHARED_BUILD_OPTIONS,
+    plugins,
     build: {
+      ...SHARED_BUILD_OPTIONS.build,
       lib: {
-        entry: resolve(ROOT, 'src/bootstrap.ts'),
-        name: 'EventInspectorBootstrap',
-        fileName: () => 'bootstrap.js',
+        entry: resolve(ROOT, entry),
+        name,
+        fileName: () => fileName,
         formats: ['iife'],
       },
-      outDir: DIST,
-      emptyOutDir: false,
       rollupOptions: {
         output: {
+          // IIFE format - single self-contained file
           inlineDynamicImports: true,
         },
       },
     },
-    define: PROCESS_ENV_DEFINES,
+  })
+}
+
+async function buildBootstrap() {
+  console.log('Building bootstrap (font preload)...')
+
+  await buildLibrary({
+    entry: 'src/bootstrap.ts',
+    name: 'EventInspectorBootstrap',
+    fileName: 'bootstrap.js',
   })
 
   console.log('✓ bootstrap.js built')
@@ -54,27 +89,11 @@ async function buildBootstrap() {
 async function buildContentScript() {
   console.log('Building content-script (IIFE)...')
 
-  await build({
-    configFile: false,
+  await buildLibrary({
+    entry: 'src/presentation/entry/content-script.tsx',
+    name: 'EventInspector',
+    fileName: 'content-script.js',
     plugins: [react()],
-    build: {
-      lib: {
-        entry: resolve(ROOT, 'src/presentation/entry/content-script.tsx'),
-        name: 'EventInspector',
-        fileName: () => 'content-script.js',
-        formats: ['iife'],
-      },
-      outDir: DIST,
-      emptyOutDir: false,
-      // Bundle everything - no external deps for content script
-      rollupOptions: {
-        output: {
-          // IIFE format - single self-contained file
-          inlineDynamicImports: true,
-        },
-      },
-    },
-    define: PROCESS_ENV_DEFINES,
   })
 
   console.log('✓ content-script.js built')
@@ -82,12 +101,11 @@ async function buildContentScript() {
 
 async function buildBackground() {
   console.log('Building background (ES module)...')
-  
+
   await build({
-    configFile: false,
+    ...SHARED_BUILD_OPTIONS,
     build: {
-      outDir: DIST,
-      emptyOutDir: false,
+      ...SHARED_BUILD_OPTIONS.build,
       rollupOptions: {
         input: resolve(ROOT, 'src/background.ts'),
         output: {
@@ -96,23 +114,31 @@ async function buildBackground() {
         },
       },
     },
-    define: PROCESS_ENV_DEFINES,
   })
-  
+
   console.log('✓ background.js built')
 }
 
+function copyToDist(relativeSource, fileName) {
+  copyFileSync(resolve(ROOT, relativeSource), resolve(DIST, fileName))
+  console.log(`✓ ${fileName} copied`)
+}
+
 function copyManifest() {
-  const manifestSrc = resolve(ROOT, 'manifest.json')
-  const manifestDest = resolve(DIST, 'manifest.json')
-  copyFileSync(manifestSrc, manifestDest)
-  console.log('✓ manifest.json copied')
+  copyToDist('manifest.json', 'manifest.json')
+}
+
+function copyPageHook() {
+  if (existsSync(resolve(ROOT, 'src/page-hook.js'))) {
+    copyToDist('src/page-hook.js', 'page-hook.js')
+  }
 }
 
 async function main() {
   console.log('\n📦 Event Inspector - Build\n')
 
   try {
+    cleanStaleArtifacts()
     await buildBootstrap()
     await buildContentScript()
     await buildBackground()
@@ -123,15 +149,6 @@ async function main() {
   } catch (error) {
     console.error('\n❌ Build failed:', error)
     process.exit(1)
-  }
-}
-
-function copyPageHook() {
-  const src = resolve(ROOT, 'src/page-hook.js')
-  const dest = resolve(DIST, 'page-hook.js')
-  if (existsSync(src)) {
-    copyFileSync(src, dest)
-    console.log('✓ page-hook.js copied')
   }
 }
 
