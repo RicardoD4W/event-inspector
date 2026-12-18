@@ -1,25 +1,25 @@
 # Feature: Clean Architecture UI refactor (event-inspector)
 
 Refactor de la capa de presentación del Event Inspector siguiendo la spec
-`SPECS/clean-arch.md`, más el triaje de la carpeta de especificaciones del
+`SPECS/archive/clean-architecture/clean-arch.md`, más el triaje de la carpeta de especificaciones del
 proyecto.
 
 ## Specs
 
 - S1: «vamos a meterle un refactor de buenas practicas» — la refactorización se
-  guía por `SPECS/clean-arch.md` (estructura objetivo de `src/presentation/ui/`)
+  guía por `SPECS/archive/clean-architecture/clean-arch.md` (estructura objetivo de `src/presentation/ui/`)
   y por el tracker previo `PROGRESS_CLEAN_ARCH.md` (fases 3 a 6 pendientes).
 - S2: «mira si la car`peta SPEC/ sirve ara algo y si no la borramos» — SPECS
   `SPECS/` se conserva porque contiene specs activas, el sistema de diseño
   (`DESIGN.md`), la página de prueba manual (`test-custom-events.html`) y el
   índice de verificación; solo se archivan las specs de cambios completados y
   se versiona el directorio.
-- S3: `SPECS/clean-arch.md` exige estructura objetivo:
+- S3: `SPECS/archive/clean-architecture/clean-arch.md` exige estructura objetivo:
   `ui/theme.ts`, `ui/styles/components.ts`, `ui/hooks/useNavigation.ts`,
   `ui/shared/{Header,BackButton}.tsx`, `ui/pages/EventList/`, `ui/pages/EventDetail/`.
-- S4: `SPECS/settings-fixes.md` exige que el botón minimize exista también en la
+- S4: `SPECS/archive/settings-fixes/settings-fixes.md` exige que el botón minimize exista también en la
   vista de Settings y que el título muestre «Event Inspector ⚡» completo.
-- S5: `SPECS/settings-enhanced.md` exige categorías colapsadas por defecto,
+- S5: `SPECS/archive/settings-enhanced/settings-enhanced.md` exige categorías colapsadas por defecto,
   selección granular por evento y contador «X/Y».
 - S6: `AGENTS.md` describe la arquitectura y los comandos; debe seguir siendo
   cierto tras el refactor.
@@ -47,7 +47,7 @@ proyecto.
 - L3 (decisión): `PROGRESS.md` se renombra a `SPECS/VERIFICATION.md`; upstream
   ya lo había borrado (`2da1c30 Delete PROGRESS.md`) y el fichero local estaba
   modificado en staging, lo que garantiza un conflicto al rebase.
-- L4 (desviación documentada): `SPECS/clean-arch.md` prevé `pages/*/styles.ts`
+- L4 (desviación documentada): `SPECS/archive/clean-architecture/clean-arch.md` prevé `pages/*/styles.ts`
   por página; se implementa una fuente única de estilos
   (`ui/styles/components.ts`) para no reintroducir la duplicación que el
   refactor elimina.
@@ -71,6 +71,22 @@ proyecto.
 - L10 (cierre de la feature): la tabla de tareas queda sin ninguna fila
   pendiente: T1-T6 están cerradas y commiteadas (`6454064`, `fe77f9b`,
   `4827e9e`, `df33156`, `7de70fa` y `docs(agents): refresh architecture notes
-  after refactor`). El documento `SPECS/clean-arch.md` pasa a estado
+  after refactor`). El documento `SPECS/archive/clean-architecture/clean-arch.md` pasa a estado
   «Completada» en `SPECS/README.md`; la arquitectura que describe sigue vigente
-  en el código, así que el documento se conserva como registro y no se archiva.
+  en el código, así que el documento se conserva como registro.
+- L11 (cierre documental, 18/12/2026): las cuatro specs ya terminadas o
+  sustituidas (`clean-arch.md`, `settings-fixes.md`, `settings-scroll.md` y
+  `settings-enhanced.md`) se archivan en `SPECS/archive/<cambio>/` con su
+  banner de estado, y `SPECS/README.md` queda con la tabla de activas (solo
+  `SPEC.md`, `DESIGN.md`, `VERIFICATION.md` y el fixture manual) y la de
+  archivo. `SPECS/` no se borra: `SPEC.md`, `DESIGN.md` (fuente de
+  `src/presentation/ui/theme.ts`), `VERIFICATION.md` y
+  `test-custom-events.html` siguen vigentes y referenciados desde `AGENTS.md`
+  y `demo/README.md`. Las casillas obsoletas se actualizan: los «Pendientes a
+  decisión» de `SPEC.md` pasan a «Limitaciones conocidas (aceptadas)» según la
+  decisión L43 de la feature de simplificación estructural, el roadmap de
+  `SPEC.md` se etiqueta como funcionalidades futuras y la sección de
+  accesibilidad de `DESIGN.md` refleja lo que ya está implementado (ARIA,
+  navegación por teclado) y lo que no (`:focus-visible` y anuncios a lector de
+  pantalla). Verificación del estado: `pnpm typecheck` y `pnpm test` en verde
+  (banco 75/75, 95 tests).

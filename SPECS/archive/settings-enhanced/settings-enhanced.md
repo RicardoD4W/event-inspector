@@ -13,11 +13,16 @@
 >
 > Este documento se conserva como registro de las decisiones de la selección
 > granular que siguen vigentes (auto-guardado, contador, sin botón de guardar).
+> La lista de criterios de aceptación del final es histórica: describe el
+> contrato de la agrupación funcional, ya sustituida, y no se vuelve a
+> verificar contra la implementación actual.
 
 ## Change: Enhanced Settings with granular event selection
 
 ### Summary
+
 Agregar selección granular de eventos por grupo, con:
+
 - Filas desplegables (una por interfaz del árbol)
 - Selección individual de eventos
 - Contador "X/Y" en vez de cantidad total
@@ -46,6 +51,7 @@ Agregar selección granular de eventos por grupo, con:
 | Desmarcar un evento de un subárbol completo | La casilla de la interfaz queda en estado indeterminado (selección parcial) |
 
 **Semántica:**
+
 - Interfaz marcada = "todos los eventos del subárbol seleccionados" (X/Y = Y/Y)
 - Interfaz desmarcada = "selección parcial o ninguno" (X/Y < Y/Y)
 
@@ -84,7 +90,7 @@ y los persiste ya resueltos como nombres de evento.
 
 | File | Action |
 | --- | --- |
-| `SPECS/settings-enhanced.md` | CREATE - this spec (SUPERADA) |
+| `SPECS/archive/settings-enhanced/settings-enhanced.md` | CREATE - this spec (SUPERADA) |
 | `src/domain/entities/NativeEventInterfaces.ts` | CREATE - catálogo de interfaces nativas (MDN), única fuente de verdad del agrupamiento |
 | `src/application/nativeInterfaces.ts` | CREATE - constructor del árbol, coleta del subárbol y filtro de búsqueda |
 | `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | CREATE - árbol anidado de filas desplegables |

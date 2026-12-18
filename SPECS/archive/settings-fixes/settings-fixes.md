@@ -7,17 +7,20 @@
 ## Requirements
 
 ### 1. Título del panel
+
 - Título completo siempre visible: **"Event Inspector"**, **"Event Detail"**, **"Settings"**
 - Sin emojis en los títulos
 - El título **no cambia** al contraer ni al expandir: el estado lo comunica el
   icono del botón (contraer/expandir)
 
 ### 2. BackButton en Settings
+
 - NO debe ocupar todo el ancho
 - Debe ocupar solo lo que ocupe su contenido
 - Estilo: inline-block, no stretch
 
 ### 3. Botón minimize en Settings
+
 - **Agregar** botón de maximizar/minimizar en la screen de Settings
 - Mismo comportamiento que en Event List
 
@@ -27,7 +30,7 @@
 
 | File | Action |
 |------|--------|
-| `SPECS/settings-fixes.md` | CREATE - this spec |
+| `SPECS/archive/settings-fixes/settings-fixes.md` | CREATE - this spec |
 | `src/presentation/ui/Panel.tsx` | Fix title + add minimize in settings |
 | `src/presentation/ui/SettingsPanel.tsx` | Fix BackButton width |
 | `src/presentation/ui/BackButton.tsx` | Add inline prop |

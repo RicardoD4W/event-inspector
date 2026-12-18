@@ -89,9 +89,13 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 - `src/application/nativeInterfaces.ts` — Pure tree builder, subtree collection and search filter over the catalogue
 - `SPECS/README.md` — Index of specs (active vs archived)
 - `SPECS/VERIFICATION.md` — Verification status
-- `odd/tasks/native-event-interface-taxonomy.md` — Tracker of the native event interface taxonomy (current feature)
-- `odd/tasks/structure-simplification.md` — Tracker of the structural simplification
-- `odd/tasks/clean-architecture-ui-refactor.md` — Tracker of the Clean Architecture refactor
+- `SPECS/archive/**` — Completed and superseded specs, kept as a decision record
+- `odd/tasks/native-event-interface-taxonomy.md` — Tracker of the native event interface taxonomy (closed)
+- `odd/tasks/structure-simplification.md` — Tracker of the structural simplification (closed)
+- `odd/tasks/clean-architecture-ui-refactor.md` — Tracker of the Clean Architecture refactor (closed)
+- `odd/tasks/testing-suite.md` — Tracker of the testing suite (closed)
+- `docs/architecture/**` — C4 context and containers, deployment and non-functional requirements
+- `docs/glossary.md` — Domain glossary
 - [.agents/model-assignments.md](./.agents/model-assignments.md) — Model assignments for SDD phases
 - [.atl/skill-registry.md](./.atl/skill-registry.md) — Project skill registry
 

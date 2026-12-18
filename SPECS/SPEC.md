@@ -82,13 +82,17 @@ Plan, specs y evidencia: `odd/tasks/structure-simplification.md`.
 - Los eventos custom se capturan solo a través del page hook, que corre en el
   contexto de la página.
 
-#### Pendientes a decisión
+#### Limitaciones conocidas (aceptadas)
 
-- La entidad de dominio depende del DOM y del dialecto de selectores.
-- El mapeo categoría↔evento es con pérdida: desmarcar un evento deshabilita la
-  categoría entera.
+- La entidad de dominio depende del DOM y del dialecto de selectores: el evento
+  conservado mantiene la referencia al elemento (`targetElement: Element`).
 - Los eventos dentro de un iframe no se capturan (el hook se inyecta solo en el
   frame principal).
+
+Ambas se aceptan tal cual y quedan registradas como limitaciones conocidas. El
+mapeo categoría↔evento con pérdida ya no aplica: la configuración persistida
+guarda nombres de evento (`enabledEvents`), así que desmarcar un evento no
+deshabilita su grupo.
 
 ---
 
@@ -246,7 +250,10 @@ All styles as inline React.CSSProperties with THEME constants.
 
 ---
 
-## Pending Features
+## Roadmap — funcionalidades futuras
+
+Ninguna de estas pertenece al cierre actual: son ampliaciones del producto, no
+trabajo pendiente de las features abiertas.
 
 - [ ] Filter events by type/name
 - [ ] Search events

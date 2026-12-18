@@ -259,10 +259,16 @@ const [isExiting, setIsExiting] = useState(false);
 
 ### Needs Improvement
 
-- [ ] ARIA labels on buttons
-- [ ] Keyboard navigation (Tab, Enter, Escape)
-- [ ] Focus visible styles
-- [ ] Screen reader announcements
+- [x] ARIA labels on buttons — `aria-label` en la búsqueda, el botón de volver y
+      los nodos del árbol; `aria-expanded` + `aria-controls` en las filas
+      desplegables
+- [x] Keyboard navigation (Tab, Enter, Escape) — los controles son `<button>`
+      nativos (Tab y Enter) y el resumen del evento es enfocable con
+      `role="button"`, `tabIndex={0}` y activación con Enter o Espacio; no hay
+      atajo de Escape
+- [ ] Focus visible styles — los estilos del panel no definen `:focus-visible`
+- [ ] Screen reader announcements — no hay región `aria-live` que anuncie los
+      eventos capturados
 
 ---
 

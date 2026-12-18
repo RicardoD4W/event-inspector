@@ -20,7 +20,7 @@ funcionalidad.
   `pnpm test:e2e` deben quedar en verde tras cada rebanada; el banco jsdom
   (`scripts/test-bundle.mjs`), la suite unitaria y la E2E son la red de
   seguridad de este refactor.
-- S5: el plan es el del proyecto: `SPECS/clean-arch.md` (capas domain →
+- S5: el plan es el del proyecto: `SPECS/archive/clean-architecture/clean-arch.md` (capas domain →
   application → infrastructure → presentation, dependencias hacia dentro) y
   `AGENTS.md` (comandos y arquitectura) siguen siendo la referencia.
 - S6: los cambios se aplican en rebanadas revisables (un commit por bloque),
