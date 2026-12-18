@@ -54,4 +54,4 @@ No hay servidor, base de datos, cuentas ni API: todo se ejecuta en el navegador 
 
 Cada documento indica el código que describe (`sources`) y el commit en el que se comprobó por última vez (`verified`). Con `/skill:architecture-docs check` se ve qué ha cambiado desde entonces, y con `/skill:architecture-docs update` se actualiza.
 
-Las specs de producto y los trackers de cambio viven fuera de `docs/`: `SPECS/` (especificación y verificación) y `odd/tasks/` (avance de cada cambio).
+Los trackers de cambio viven fuera de `docs/`, en `odd/tasks/` (avance y decisiones de cada cambio). La especificación de producto y el registro de verificación se eliminaron con `SPECS/` el 18/12/2026 y siguen consultables en el historial de git.

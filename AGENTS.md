@@ -67,7 +67,7 @@ dist/
 
 ## How to Test Custom Events
 
-1. Open test page: `SPECS/test-custom-events.html`
+1. Open test page: `demo/test-custom-events.html`
 2. Click extension icon
 3. Fire custom event: `document.body.dispatchEvent(new CustomEvent('test', { bubbles: true }))`
 4. Check "Custom" section in panel
@@ -84,12 +84,9 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 - `scripts/verify/harness.html` — Browser-side check of the built bundle
 - `demo/inspector-scenario.html` — Interactive scenario: panel deployed + one button per event variant
 - `demo/events-lab.html` — Automatic self-check of the capture matrix
-- `SPECS/SPEC.md` — Spec with acceptance criteria
+- `demo/test-custom-events.html` — Manual fixture for custom event capture
 - `src/domain/entities/NativeEventInterfaces.ts` — Native event catalogue (interface → parent → events), the only source of truth for the Settings grouping
 - `src/application/nativeInterfaces.ts` — Pure tree builder, subtree collection and search filter over the catalogue
-- `SPECS/README.md` — Index of specs (active vs archived)
-- `SPECS/VERIFICATION.md` — Verification status
-- `SPECS/archive/**` — Completed and superseded specs, kept as a decision record
 - `odd/tasks/native-event-interface-taxonomy.md` — Tracker of the native event interface taxonomy (closed)
 - `odd/tasks/structure-simplification.md` — Tracker of the structural simplification (closed)
 - `odd/tasks/clean-architecture-ui-refactor.md` — Tracker of the Clean Architecture refactor (closed)

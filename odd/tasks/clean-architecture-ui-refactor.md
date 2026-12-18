@@ -90,3 +90,16 @@ proyecto.
   navegación por teclado) y lo que no (`:focus-visible` y anuncios a lector de
   pantalla). Verificación del estado: `pnpm typecheck` y `pnpm test` en verde
   (banco 75/75, 95 tests).
+- L12 (decisión del humano, 18/12/2026): «elimina los specs/ ya esta todo
+  cerrado» — `SPECS/` se elimina por completo, sin archivo. Se borran
+  `SPEC.md`, `DESIGN.md`, `VERIFICATION.md`, `README.md` y `archive/**`. El
+  único fichero con valor funcional que no se destruye es el fixture manual
+  `test-custom-events.html`, que se traslada a `demo/test-custom-events.html`
+  (donde ya viven las demás páginas de prueba manual) y se actualizan las
+  referencias en `AGENTS.md` y `demo/README.md`. Los documentos borrados siguen
+  consultables en el historial de git (`git show 035211c:SPECS/SPEC.md`,
+  `git show 035211c:SPECS/DESIGN.md`, `git show 035211c:SPECS/VERIFICATION.md`).
+  Las rutas `SPECS/...` que aparecen en los logs de estos trackers son
+  referencias históricas a ficheros ya eliminados. La documentación de
+  arquitectura que sí se mantiene en `docs/` se reanccla a las fuentes que
+  sobreviven (`AGENTS.md`, `src/**`, `odd/tasks/**`).

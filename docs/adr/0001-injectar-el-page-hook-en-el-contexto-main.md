@@ -5,7 +5,7 @@ sources:
   - AGENTS.md
   - src/background.ts
   - src/page-hook.js
-  - SPECS/VERIFICATION.md
+  - odd/tasks/structure-simplification.md
 verified: d961607
 status: current
 ---
@@ -16,7 +16,7 @@ status: current
 - **Date:** TBD (no consta en el repositorio)
 - **Deciders:** TBD
 - **Affects:** [captura de eventos](../features/event-capture/README.md), [contenedores](../architecture/c4-containers.md)
-- **Origen de la decisión:** reconstruido a partir de `AGENTS.md` (§ Context Isolation) y `SPECS/VERIFICATION.md`; no procede de una conversación registrada.
+- **Origen de la decisión:** reconstruido a partir de `AGENTS.md` (§ Context Isolation) y `odd/tasks/structure-simplification.md`; no procede de una conversación registrada.
 
 ## Contexto
 

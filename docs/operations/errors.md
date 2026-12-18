@@ -23,7 +23,7 @@ La extensión no define códigos de error: los fallos se registran en la consola
 | Categoría heredada desconocida | Un id de `enabledCategories` no existe en el catálogo heredado | Ese id se ignora en silencio durante la migración | no | — (`src/domain/entities/LegacyEventCategories.ts:77`) |
 | Selector no resoluble para un evento custom | `document.querySelector(formatSelector(...))` lanza o no encuentra el elemento | El evento se registra con `document.body` como objetivo | no | — (`src/presentation/ui/CaptureBridge.ts:112-122`) |
 | Elemento ya desconectado al resaltar | El objetivo se desconectó entre la captura y el clic | No se muestra resaltado | no | — (`src/presentation/ui/shared/highlightTarget.ts:14`) |
-| Evento dentro del iframe | El evento se dispara en un documento embebido con su propio contexto | No se captura | no | Limitación documentada en `SPECS/SPEC.md` (§ Pendientes a decisión) |
+| Evento dentro del iframe | El evento se dispara en un documento embebido con su propio contexto | No se captura | no | Limitación documentada en `odd/tasks/structure-simplification.md` (L43) |
 
 ## Notas
 

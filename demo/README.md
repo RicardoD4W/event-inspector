@@ -72,6 +72,6 @@ y propagar el `postMessage` desde cada frame.
 
 ## Diff con la página antigua
 
-`SPECS/test-custom-events.html` sigue siendo útil como fixture manual, pero
+`demo/test-custom-events.html` sigue siendo útil como fixture manual, pero
 afirmaba que el shadow root cerrado *no* debe capturarse: con el hook actual sí
 se captura. El laboratorio refleja el comportamiento real.
