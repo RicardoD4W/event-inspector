@@ -5,7 +5,6 @@ import { CollapsibleRow } from "../../shared/CollapsibleRow";
 import { settingsStyles } from "../../styles/components";
 import { THEME } from "../../theme";
 
-const INTERFACE_INDENT_BASE = 8;
 const INTERFACE_INDENT_STEP = 10;
 
 interface InterfaceTreeProps {
@@ -151,7 +150,7 @@ function InterfaceGroup({
       }
       contentStyle={{
         ...settingsStyles.interfaceContent,
-        paddingLeft: `${INTERFACE_INDENT_BASE + depth * INTERFACE_INDENT_STEP}px`,
+        paddingLeft: `${INTERFACE_INDENT_STEP}px`,
       }}
     >
       {node.children.map((child) => (

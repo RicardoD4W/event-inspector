@@ -631,7 +631,7 @@ export const settingsStyles = {
     marginBottom: "4px",
   },
   interfaceHeader: {
-    padding: "6px 10px",
+    padding: "6px 8px",
     borderRadius: "6px",
     background: THEME.bgLight,
     cursor: "pointer",

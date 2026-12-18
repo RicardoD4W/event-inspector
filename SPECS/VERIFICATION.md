@@ -296,8 +296,13 @@ selección de un grupo ya no se codifica en el fondo, sino en la casilla
 (marcada o indeterminate) y en el color del contador.
 
 En una tercera iteración se reduce la sangría entre niveles del árbol: la base
-pasa de `20px` a `8px` y el paso por nivel de `16px` a `10px`, de modo que los
-niveles se leen como 0 / 8 / 18 / 28 px.
+pasa de `20px` a `8px` y el paso por nivel de `16px` a `10px`.
+
+En una cuarta iteración la sangría queda uniforme: cada nivel se desplaza
+exactamente `10px` respecto al anterior, con las filas de evento en el mismo
+nivel que las interfaces hijas de su propia interfaz. Medido en Chromium sobre
+la demo desplegada, las casillas quedan en 14 / 24 / 34 / 44 px de izquierda a
+derecha, un salto constante de `10px` por nivel.
 
 | Comprobacion | Resultado |
 | --- | --- |
