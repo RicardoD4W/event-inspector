@@ -68,6 +68,27 @@ test("opens the settings view and filters the native events by their DOM interfa
   await expect(panel.getByText("KeyboardEvent", { exact: true })).toHaveCount(0);
 });
 
+test("keeps every header action button at the same height", async ({ page }) => {
+  const panel = await openPanel(page);
+
+  const buttons = [
+    panel.getByTitle("Clear events"),
+    panel.getByRole("button", { name: "On" }),
+    panel.getByTitle("Minimize"),
+    panel.getByTitle("Settings"),
+    panel.getByTitle("Close"),
+  ];
+
+  const heights: number[] = [];
+  for (const button of buttons) {
+    await expect(button).toBeVisible();
+    const box = await button.boundingBox();
+    heights.push(Math.round(box?.height ?? 0));
+  }
+
+  expect(new Set(heights).size).toBe(1);
+});
+
 test("renders the event detail payload behind an icon back control", async ({ page }) => {
   const panel = await openPanel(page);
 

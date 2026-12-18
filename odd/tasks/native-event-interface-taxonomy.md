@@ -62,6 +62,10 @@ cadena de herencia de las interfaces.
   es para que veas que se quedan cortas por la derecha» — todas las cajas
   terminan en el mismo borde derecho.
 
+- S12: «el boton on /off es distinto a los demás, es mas bajo, haz que sea
+  igual de alto que los demas» — el botón On/Off de la cabecera tiene la misma
+  altura que el resto de botones de acción.
+
 ## Tasks
 
 | ID | Specs | Tarea | Ruta | Commit |
@@ -78,6 +82,7 @@ cadena de herencia de las interfaces.
 | T10 | S9 | Reducir la sangría entre niveles del árbol: base `8px` y paso `10px` | `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | `2e79e32` |
 | T11 | S10 | Sangría uniforme por nivel: cada nivel suma exactamente `INTERFACE_INDENT_STEP` (`10px`), con las filas de evento alineadas con las interfaces hijas de su propia interfaz | `src/presentation/ui/pages/Settings/InterfaceTree.tsx`, `src/presentation/ui/styles/components.ts` | `e9a51f5` |
 | T12 | S11 | Ancho uniforme de las cajas: la sangría pasa a `margin-left` por fila y el contenido de cada interfaz se queda sin relleno lateral, para que todas las cajas terminen en el mismo borde derecho | `src/presentation/ui/pages/Settings/InterfaceTree.tsx` | `057e54c` |
+| T13 | S12 | Altura uniforme de los botones de la cabecera: el botón On/Off deja de fijar su propia altura y se estira con el resto de la fila de acciones | `src/presentation/ui/styles/components.ts`, `tests/e2e/panel-ui.spec.ts` | — |
 
 ## Log
 
@@ -180,4 +185,14 @@ cadena de herencia de las interfaces.
   se hereda) y el contenido de cada interfaz se queda con `padding-left` y
   `padding-right` a 0. Medido en Chromium: bordes derechos 364 px en todos los
   niveles; bordes izquierdos 2 / 12 / 22 / 32 px.
+
+- L15 (18/12/2026): «el boton on /off es distinto a los demás, es mas bajo,
+  haz que sea igual de alto que los demas». Causa: `buttonStyles.btnToggle`
+  fijaba `height: "26px"`, y con el estirado por defecto de la fila de
+  acciones (`headerStyles.actions`) los demás botones tomaban la altura de la
+  fila (30 px en la vista de lista), de modo que el On/Off quedaba 4 px más
+  bajo. Solución: se elimina la altura fija y el botón se estira como los
+  demás, conservando su ancho de 44 px y la etiqueta centrada. Cubierto con un
+  test E2E que mide la altura de los cinco botones de la cabecera (RED con la
+  altura fija, GREEN sin ella).
 

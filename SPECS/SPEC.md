@@ -277,7 +277,7 @@ All styles as inline React.CSSProperties with THEME constants.
 | Button | Feedback | Notes |
 |--------|----------|-------|
 | Clear events | hover + active | title `Clear events` |
-| Pause toggle (On/Off) | hover + active | fixed 44×26 box, label centered |
+| Pause toggle (On/Off) | hover + active | 44px wide, label centered, same height as the other header actions |
 | Minimize / Expand | hover + active | icon swaps, title follows the state |
 | Settings (gear) | hover + active | only in the list view |
 | Dashboard (home) | hover + active | only in the settings view, returns to the event list |
@@ -286,6 +286,8 @@ All styles as inline React.CSSProperties with THEME constants.
 - Hover: slight scale up + brightness + shadow.
 - Active (pressed): scale down + darker brightness, no shadow.
 - Every action button exposes a `title` for accessibility and tooltips.
+- All the header action buttons share the same height: the actions row stretches
+  them equally and none of them sets its own height.
 - Titles of the panel sections never contain emojis and never change when the
   view is collapsed.
 

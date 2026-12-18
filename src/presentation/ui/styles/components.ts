@@ -141,7 +141,6 @@ export const buttonStyles: ButtonStyles = {
     fontWeight: 600,
     transition: `all ${TIMING.fast} ease`,
     width: "44px",
-    height: "26px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",

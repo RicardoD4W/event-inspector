@@ -312,11 +312,18 @@ contenido de cada interfaz se queda sin relleno lateral. Medido en Chromium: los
 bordes derechos son 364 px en todos los niveles y los izquierdos 2 / 12 / 22 /
 32 px.
 
+En una sexta iteración los botones de acción de la cabecera comparten la misma
+altura. La causa era que `buttonStyles.btnToggle` fijaba su propia altura
+(`26px`), mientras el resto de los botones la toman del estirado de la fila de
+acciones: el botón On/Off quedaba 4 px más bajo que sus vecinos. Se elimina la
+altura fija y el botón se estira como los demás. Comprobado en Chromium con un
+test E2E que mide la altura de los cinco botones de la cabecera.
+
 | Comprobacion | Resultado |
 | --- | --- |
 | `pnpm build` | PASS |
 | `pnpm typecheck` | PASS |
 | Banco del bundle compilado (`scripts/test-bundle.mjs`) | PASS — 75/75 checks |
 | Suite unitaria + de integración (Vitest) | PASS — 95 tests en 18 ficheros |
-| E2E en Chromium (Playwright) | PASS — 5 tests |
+| E2E en Chromium (Playwright) | PASS — 6 tests |
 | Revisión visual en Chromium (demo desplegado) | PASS — la fila de evento se ve con fondo claro, bordes redondeados y hover más claro, igual que el registro del log |
