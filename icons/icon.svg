@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Event Inspector">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E3440" />
+      <stop offset="1" stop-color="#1D2430" />
+    </linearGradient>
+    <linearGradient id="bolt" x1="0.2" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#8FBCBB" />
+      <stop offset="0.45" stop-color="#88C0D0" />
+      <stop offset="1" stop-color="#81A1C1" />
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.4" r="0.55">
+      <stop offset="0" stop-color="#88C0D0" stop-opacity="0.26" />
+      <stop offset="1" stop-color="#88C0D0" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect x="0" y="0" width="128" height="128" rx="26" fill="url(#tile)" />
+  <rect x="1" y="1" width="126" height="126" rx="25" fill="none" stroke="#ECEFF4" stroke-opacity="0.09" stroke-width="2" />
+  <circle cx="64" cy="56" r="46" fill="url(#glow)" />
+  <g id="orbit">
+    <circle cx="64" cy="58" r="42" fill="none" stroke="#88C0D0" stroke-opacity="0.22" stroke-width="2" />
+    <path d="M64 16 A42 42 0 0 1 100 40" fill="none" stroke="#88C0D0" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round" />
+  </g>
+
+  <g id="mark">
+    <path
+      id="bolt"
+      d="M78 12 L40 74 H60 L52 116 L92 50 H70 Z"
+      fill="url(#bolt)"
+      stroke="url(#bolt)"
+      stroke-width="7"
+      stroke-linejoin="round"
+    />
+  </g>
+
+  <g id="detail">
+    <circle cx="52" cy="114" r="9" fill="#D08770" />
+    <circle cx="52" cy="114" r="9" fill="none" stroke="#1D2430" stroke-width="2.5" />
+  </g>
+</svg>

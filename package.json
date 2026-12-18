@@ -12,6 +12,7 @@
     "test:e2e": "pnpm build && playwright test",
     "test:all": "pnpm test && pnpm test:e2e",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "icons": "node scripts/generate-icons.mjs",
     "verify:harness": "node scripts/verify/serve.mjs",
     "demo": "node scripts/verify/serve.mjs"
   },

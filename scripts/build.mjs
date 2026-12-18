@@ -6,14 +6,14 @@
  * 1. bootstrap.ts → Font preload (runs first)
  * 2. content-script.ts → IIFE (script clásico, tiene acceso a customElements)
  * 3. background.ts → ES module (service worker)
- * 4. Copy manifest.json to dist
+ * 4. Copy manifest.json and the icons to dist
  */
 
 import { build } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
-import { copyFileSync, mkdirSync, existsSync, unlinkSync } from 'fs'
+import { copyFileSync, cpSync, mkdirSync, existsSync, unlinkSync, rmSync } from 'fs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
@@ -38,6 +38,8 @@ const BUILD_ARTIFACTS = [
   'manifest.json',
 ]
 
+const BUILD_ARTIFACT_DIRS = ['icons']
+
 // Ensure dist exists
 if (!existsSync(DIST)) {
   mkdirSync(DIST, { recursive: true })
@@ -48,6 +50,13 @@ function cleanStaleArtifacts() {
     const artifactPath = resolve(DIST, artifact)
     if (existsSync(artifactPath)) {
       unlinkSync(artifactPath)
+    }
+  }
+
+  for (const artifactDir of BUILD_ARTIFACT_DIRS) {
+    const artifactPath = resolve(DIST, artifactDir)
+    if (existsSync(artifactPath)) {
+      rmSync(artifactPath, { recursive: true, force: true })
     }
   }
 }
@@ -134,6 +143,16 @@ function copyPageHook() {
   }
 }
 
+function copyIcons() {
+  const iconsPath = resolve(ROOT, 'icons')
+  if (!existsSync(iconsPath)) {
+    return
+  }
+
+  cpSync(iconsPath, resolve(DIST, 'icons'), { recursive: true })
+  console.log('✓ icons copied')
+}
+
 async function main() {
   console.log('\n📦 Event Inspector - Build\n')
 
@@ -144,6 +163,7 @@ async function main() {
     await buildBackground()
     copyManifest()
     copyPageHook()
+    copyIcons()
 
     console.log('\n✅ Build complete!\n')
   } catch (error) {

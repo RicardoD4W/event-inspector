@@ -3,6 +3,10 @@
 > A Chrome extension that captures and displays all events fired on any web page in real-time.
 
 <p align="center">
+  <img src="icons/icon128.png" width="96" alt="Event Inspector icon" />
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/React-19-blue?style=flat-square&logo=react" alt="React">
   <img src="https://img.shields.io/badge/TypeScript-6.0-blue?style=flat-square&logo=typescript" alt="TypeScript">
   <img src="https://img.shields.io/badge/Vite-8.0-purple?style=flat-square&logo=vite" alt="Vite">
