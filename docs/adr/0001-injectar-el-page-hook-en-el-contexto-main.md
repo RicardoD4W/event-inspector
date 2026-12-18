@@ -6,7 +6,7 @@ sources:
   - src/background.ts
   - src/page-hook.js
   - SPECS/VERIFICATION.md
-verified: 035211c
+verified: d961607
 status: current
 ---
 
