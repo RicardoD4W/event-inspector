@@ -158,7 +158,7 @@ manual: `chrome://extensions` -> Load unpacked -> `dist/`.
 
 Fecha: 2026-12-17
 
-Estado: VERIFICADO (T1-T9). Plan y evidencia: `odd/tasks/structure-simplification.md`.
+Estado: VERIFICADO (T1-T11). Plan y evidencia: `odd/tasks/structure-simplification.md`.
 
 | Rebanada | Commit | Qué cierra |
 |---|---|---|
@@ -170,6 +170,8 @@ Estado: VERIFICADO (T1-T9). Plan y evidencia: `odd/tasks/structure-simplificatio
 | T7 | `b982cf9` | El store es el único dueño de los eventos capturados y de la bandera de pausa; sin dependencia circular con la captura |
 | T8 | `563e4fd` + `be184d3` | El page hook se reinyecta tras navegar o cerrar la pestaña; se elimina el interceptor muerto del contexto aislado |
 | T9 | `6e0137d` + `a5a8e01` | Color de highlight en una sola fuente, estilos muertos fuera, banco y demo con el protocolo vigente |
+| T10 | `34da345` + `9c275e4` | Cierre documental de T7-T9 (`SPECS/VERIFICATION.md`, `SPECS/SPEC.md`, `AGENTS.md`) y limpieza del export muerto que dejó T8 |
+| T11 | `159999e` | El build declara una sola configuración compartida y borra los artefactos obsoletos de `dist/` (salida idéntica verificada por SHA-256) |
 
 | Comprobacion | Resultado |
 |---|---|
@@ -180,13 +182,18 @@ Estado: VERIFICADO (T1-T9). Plan y evidencia: `odd/tasks/structure-simplificatio
 
 Pendiente conocido, fuera del alcance de esta feature:
 
-- La entidad de dominio depende del DOM y del dialecto de selectores, y el
-  mapeo categoría↔evento es con pérdida: desmarcar un evento deshabilita la
-  categoría entera. Ambos cambian contratos y quedan a decisión del humano.
+- La entidad de dominio depende del DOM: `EventRecord` conserva la referencia
+  al elemento (`targetElement: Element`) y al camino compuesto, así que la
+  capa de dominio depende del navegador. Cambia un contrato, queda a decisión
+  del humano.
 - Los eventos despachados dentro de un iframe no se capturan: el page hook se
   inyecta solo en el frame principal (`demo/README.md`).
 - La verificación manual en Chrome del tramo icono -> inyección del content
   script sigue siendo manual (limitación conocida de Playwright, ver arriba).
+
+Resuelto por la taxonomía de interfaces nativas: el mapeo categoría↔evento con
+pérdida ya no existe. La configuración persistida guarda nombres de evento
+(`enabledEvents`), de modo que desmarcar un evento no deshabilita su grupo.
 
 ## Disclosure accesible (CollapsibleRow)
 

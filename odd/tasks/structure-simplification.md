@@ -403,3 +403,9 @@ funcionalidad.
   no un PR único. Quedan tres decisiones para el humano, anotadas en L35 y en
   `SPECS/VERIFICATION.md`: la pureza de la entidad de dominio (N1), el mapeo
   categoría↔evento con pérdida (N3) y la captura en iframes.
+- L42 (actualización posterior): de los tres puntos de L35/L41, N3 queda
+  resuelto por la taxonomía de interfaces nativas (la configuración persistida
+  guarda nombres de evento, `enabledEvents`, así que desmarcar un evento no
+  deshabilita su grupo). Siguen abiertos y a decisión del humano: N1 (la
+  entidad de dominio conserva la referencia al elemento) y la captura en
+  iframes.
