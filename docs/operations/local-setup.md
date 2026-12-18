@@ -1,0 +1,68 @@
+---
+title: Ejecución local
+owner: TBD
+sources:
+  - package.json
+  - scripts/build.mjs
+  - scripts/dev.mjs
+  - scripts/verify/serve.mjs
+verified: 035211c
+status: current
+---
+
+# Ejecutarlo localmente
+
+Objetivo: desde un clon recién hecho hasta una extensión cargable en Chrome en menos de 15 minutos.
+
+## Requisitos previos
+
+| Herramienta | Versión | Fuente |
+|---|---|---|
+| Node.js | Compatible con ES2023 y `node:test`-era moderna; el proyecto no fija versión (no hay `.nvmrc` ni campo `engines`) | `tsconfig.json` (`"target": "es2023"`) |
+| pnpm | Versión no fijada en el repositorio; usa el lockfile `pnpm-lock.yaml` | `package.json` |
+| Chrome | Versión con soporte de Manifest V3 y `chrome.scripting.executeScript` con `world: "MAIN"` | `manifest.json` |
+
+## Pasos
+
+```bash
+# 1. Dependencias
+pnpm install
+
+# 2. Typecheck
+pnpm typecheck
+
+# 3. Build de la extensión -> dist/
+pnpm build
+
+# 4. Cargar en Chrome
+#    chrome://extensions -> activar "Modo de desarrollador" -> "Cargar descomprimida"
+#    -> seleccionar la carpeta dist/
+```
+
+Para el ciclo de desarrollo con reconstrucción automática y servidor local de demo:
+
+```bash
+pnpm dev
+```
+
+`pnpm dev` compila, levanta el servidor en `http://127.0.0.1:8177` (variable `PORT` para cambiarlo) y vuelve a compilar cuando cambian `src/`, `public/` o `manifest.json` (`scripts/dev.mjs:18`, `scripts/dev.mjs:52-61`).
+
+## Verificar
+
+| Qué | Cómo | Salida esperada |
+|---|---|---|
+| Build correcto | `pnpm build` | `✅ Build complete!` (`scripts/build.mjs:148`) |
+| Bundle real en jsdom | `pnpm test` | Pruebas de bundle (`scripts/test-bundle.mjs`) + unitarias + de integración en verde |
+| Extensión en Chromium real | `pnpm test:e2e` | Playwright carga `dist/` y conduce el panel |
+| Extensión a mano | Cargar `dist/` y pulsar el icono en cualquier página | El panel aparece y lista los eventos al interactuar |
+| Demo sin extensión | `pnpm demo` y abrir `http://127.0.0.1:8177/demo/inspector-scenario.html` | Página de escenario con un botón por variante de evento |
+
+## Problemas frecuentes
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| El panel no aparece al pulsar el icono | El content script no está listo y el mensaje `toggle` se pierde | El service worker reintenta a los 500 ms (`src/background.ts:62-71`); si persiste, recargar la pestaña |
+| No se capturan `CustomEvent` | El page hook no está inyectado en el contexto MAIN | Comprobar que `dist/page-hook.js` existe (se copia en el build, `scripts/build.mjs:131`) y que la pestaña se ha recargado tras la inyección |
+| Los eventos del propio panel aparecen en la lista | El root del panel no está registrado como zona excluida | `setPanelRoot` se llama al montar (`src/presentation/ui/PanelHost.tsx:49`); solo falla si el panel se montó sin host |
+| `pnpm test` falla antes de las pruebas | El build previo falló | Ejecutar `pnpm build` y leer el error del compilador |
+| La demo no carga | El puerto 8177 está ocupado | `PORT=8180 pnpm dev` |
