@@ -280,3 +280,20 @@ tests lo detectan).
 
 Sin defectos de bloqueo. La implementación cumple T1, T4 y el fondo de T6.
 
+### Identidad visual de la fila de evento
+
+Fecha: 2026-12-18
+
+La fila de evento de Settings adopta la estética del registro del log: fondo
+`bgLight`, radio `6px`, nombre en monoespaciada semibold y hover más claro
+(`border`). La fila conserva su casilla, su contenido y sus medidas; el estado
+de selección queda a cargo de la casilla.
+
+| Comprobacion | Resultado |
+| --- | --- |
+| `pnpm build` | PASS |
+| `pnpm typecheck` | PASS |
+| Banco del bundle compilado (`scripts/test-bundle.mjs`) | PASS — 75/75 checks |
+| Suite unitaria + de integración (Vitest) | PASS — 95 tests en 18 ficheros |
+| E2E en Chromium (Playwright) | PASS — 5 tests |
+| Revisión visual en Chromium (demo desplegado) | PASS — la fila de evento se ve con fondo claro, bordes redondeados y hover más claro, igual que el registro del log |
