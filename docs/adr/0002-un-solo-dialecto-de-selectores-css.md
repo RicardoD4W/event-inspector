@@ -6,7 +6,7 @@ sources:
   - src/infrastructure/css-selector/CssSelector.ts
   - src/infrastructure/event-capture/NativeEventCapture.ts
   - src/presentation/ui/CaptureBridge.ts
-verified: d961607
+verified: 5b4c613
 status: current
 ---
 

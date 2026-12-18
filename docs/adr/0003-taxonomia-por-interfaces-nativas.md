@@ -6,7 +6,7 @@ sources:
   - odd/tasks/native-event-interface-taxonomy.md
   - src/domain/entities/NativeEventInterfaces.ts
   - src/domain/entities/LegacyEventCategories.ts
-verified: d961607
+verified: 5b4c613
 status: current
 ---
 

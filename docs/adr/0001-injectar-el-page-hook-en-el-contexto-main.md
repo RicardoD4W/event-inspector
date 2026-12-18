@@ -6,7 +6,7 @@ sources:
   - src/background.ts
   - src/page-hook.js
   - odd/tasks/structure-simplification.md
-verified: d961607
+verified: 5b4c613
 status: current
 ---
 
