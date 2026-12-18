@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { SettingsPanel } from "../../src/presentation/ui/SettingsPanel";
+import { saveEnabledEvents } from "../../src/infrastructure/store/ConfigStore";
 
 vi.mock("../../src/infrastructure/store/ConfigStore", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../src/infrastructure/store/ConfigStore")>();
   return {
     ...actual,
-    saveCategories: vi.fn(async () => undefined),
+    saveEnabledEvents: vi.fn(async () => undefined),
   };
 });
 
@@ -14,13 +15,13 @@ afterEach(() => {
   cleanup();
 });
 
-function renderSettings() {
+function renderSettings(enabledEvents: string[] = ["click"]) {
   return render(
     <SettingsPanel
-      enabledCategories={["mouse_action_events"]}
+      enabledEvents={enabledEvents}
       highlightColor="#ffcc00"
       onSaveHighlightColor={vi.fn()}
-      onSaveCategories={vi.fn()}
+      onSaveEnabledEvents={vi.fn()}
       onBack={vi.fn()}
     />
   );
@@ -48,42 +49,73 @@ describe("SettingsPanel", () => {
     ).toBeTruthy();
   });
 
-  it("keeps only the matching category and event while searching", () => {
+  it("groups the native events by their DOM interface", () => {
     renderSettings();
 
-    const search = screen.getByLabelText("Search events");
-    fireEvent.change(search, { target: { value: "mousedown" } });
-
-    expect(screen.getByText("Mouse Actions")).toBeTruthy();
-    expect(screen.getByText("mousedown")).toBeTruthy();
-    expect(screen.queryByText("Document")).toBeNull();
-    expect(screen.queryByText("Mouse Movement")).toBeNull();
-    expect(screen.queryByText("Keyboard")).toBeNull();
+    expect(screen.getByRole("button", { name: /^Event/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^UIEvent/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^ClipboardEvent/ })).toBeTruthy();
+    expect(screen.queryByText("Mouse Actions")).toBeNull();
   });
 
-  it("expands the matching category automatically while the search is active", () => {
+  it("keeps only the matching branch and event while searching", () => {
     renderSettings();
 
     const search = screen.getByLabelText("Search events");
     fireEvent.change(search, { target: { value: "mousedown" } });
 
-    const expanded = screen.getAllByRole("button", { expanded: true });
-    expect(expanded).toHaveLength(1);
+    expect(screen.getByText("mousedown")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^MouseEvent/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^ClipboardEvent/ })).toBeNull();
+  });
+
+  it("expands the matching branch automatically while the search is active", () => {
+    renderSettings();
+
+    const search = screen.getByLabelText("Search events");
+    fireEvent.change(search, { target: { value: "mousedown" } });
+
+    expect(
+      screen.getByRole("button", { name: /^MouseEvent/ }).getAttribute("aria-expanded"),
+    ).toBe("true");
     expect(screen.getByText("mousedown")).toBeTruthy();
   });
 
-  it("restores the full list of categories when the search is cleared", () => {
+  it("restores the full interface tree when the search is cleared", () => {
     renderSettings();
 
     const search = screen.getByLabelText("Search events");
     fireEvent.change(search, { target: { value: "mousedown" } });
-    expect(screen.queryByText("Document")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^ClipboardEvent/ })).toBeNull();
 
     fireEvent.change(search, { target: { value: "" } });
 
-    expect(screen.getByText("Document")).toBeTruthy();
-    expect(screen.getByText("Mouse Actions")).toBeTruthy();
-    expect(screen.getByText("Keyboard")).toBeTruthy();
-    expect(screen.getByText("WebSocket")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^ClipboardEvent/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^UIEvent/ })).toBeTruthy();
+  });
+
+  it("saves the whole subtree when an interface checkbox is clicked", async () => {
+    renderSettings([]);
+
+    const checkbox = screen.getByRole("checkbox", { name: "ClipboardEvent" });
+    fireEvent.click(checkbox);
+
+    expect(saveEnabledEvents).toHaveBeenCalledWith([
+      "copy",
+      "cut",
+      "paste",
+    ]);
+  });
+
+  it("saves a single event when its checkbox is clicked", async () => {
+    renderSettings([]);
+
+    const search = screen.getByLabelText("Search events");
+    fireEvent.change(search, { target: { value: "mousedown" } });
+
+    const checkbox = screen.getByRole("checkbox", { name: "mousedown" });
+    fireEvent.click(checkbox);
+
+    expect(saveEnabledEvents).toHaveBeenCalledWith(["mousedown"]);
   });
 });

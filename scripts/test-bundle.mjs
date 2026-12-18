@@ -154,17 +154,17 @@ async function run() {
     const spans = toggle ? Array.from(toggle.querySelectorAll("span")) : [];
     return spans.length ? spans[spans.length - 1].textContent ?? "" : "";
   };
-  const categoryCount = (id) =>
-    lastSpanText(`button[aria-controls="collapsible-category-${id}"]`);
-  const categoryCounts = () =>
+  const interfaceCount = (path) =>
+    lastSpanText(`button[aria-controls="collapsible-interface-${path}"]`);
+  const interfaceCounts = () =>
     Array.from(
-      container.querySelectorAll('button[aria-controls^="collapsible-category-"]'),
+      container.querySelectorAll('button[aria-controls^="collapsible-interface-"]'),
     ).map((button) => {
       const spans = Array.from(button.querySelectorAll("span"));
       return spans.length ? spans[spans.length - 1].textContent ?? "" : "";
     });
   const selectionLoaded = () =>
-    categoryCounts().some((count) => /^[1-9]\d*\//.test(count));
+    interfaceCounts().some((count) => /^[1-9]\d*\//.test(count));
   const waitForSelection = () => waitFor(() => selectionLoaded());
 
   check(
@@ -269,56 +269,62 @@ async function run() {
   await waitFor(
     () =>
       !!container.querySelector(
-        'button[aria-controls="collapsible-category-document_events"]',
+        'button[aria-controls="collapsible-interface-Event"]',
       ),
   );
-  const categoryToggle = container.querySelector(
-    'button[aria-controls="collapsible-category-document_events"]',
+  const rootToggle = container.querySelector(
+    'button[aria-controls="collapsible-interface-Event"]',
   );
-  check("settings category exposes an accessible disclosure button", !!categoryToggle);
+  check("settings exposes an accessible disclosure button", !!rootToggle);
   check(
-    "settings category starts collapsed",
-    categoryToggle?.getAttribute("aria-expanded") === "false",
-    categoryToggle?.getAttribute("aria-expanded"),
+    "the interface tree starts with the root interface expanded",
+    rootToggle?.getAttribute("aria-expanded") === "true",
+    rootToggle?.getAttribute("aria-expanded"),
   );
-  const categoryCheckbox = container.querySelector(
-    'input[type="checkbox"]',
+  const uiEventToggle = container.querySelector(
+    'button[aria-controls="collapsible-interface-Event-UIEvent"]',
   );
-  const documentEventsCount = categoryCount("document_events");
-  categoryCheckbox?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  check(
+    "a nested interface starts collapsed",
+    uiEventToggle?.getAttribute("aria-expanded") === "false",
+    uiEventToggle?.getAttribute("aria-expanded"),
+  );
+  const uiEventCheckbox = container.querySelector('input[aria-label="UIEvent"]');
+  const uiEventCount = interfaceCount("Event-UIEvent");
+  uiEventCheckbox?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await waitFor(
     () =>
-      categoryCount("document_events") !== documentEventsCount &&
+      interfaceCount("Event-UIEvent") !== uiEventCount &&
       container
-        .querySelector('button[aria-controls="collapsible-category-document_events"]')
+        .querySelector('button[aria-controls="collapsible-interface-Event-UIEvent"]')
         ?.getAttribute("aria-expanded") === "false",
   );
   check(
-    "checking a category does not expand it",
+    "checking an interface does not expand it",
     container
-      .querySelector('button[aria-controls="collapsible-category-document_events"]')
+      .querySelector('button[aria-controls="collapsible-interface-Event-UIEvent"]')
       ?.getAttribute("aria-expanded") === "false",
   );
-  categoryToggle?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  uiEventToggle?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await waitFor(
     () =>
       container
-        .querySelector('button[aria-controls="collapsible-category-document_events"]')
+        .querySelector('button[aria-controls="collapsible-interface-Event-UIEvent"]')
         ?.getAttribute("aria-expanded") === "true",
   );
   check(
-    "the disclosure button expands the category",
+    "the disclosure button expands the interface",
     container
-      .querySelector('button[aria-controls="collapsible-category-document_events"]')
+      .querySelector('button[aria-controls="collapsible-interface-Event-UIEvent"]')
       ?.getAttribute("aria-expanded") === "true",
   );
 
   // Search filter in settings: narrows the event list to matching events
   const searchInput = container.querySelector('input[type="search"]');
   check("settings exposes the event search input", !!searchInput);
-  const categoryHeaders = () =>
+  const interfaceHeaders = () =>
     Array.from(
-      container.querySelectorAll('button[aria-controls^="collapsible-category-"]'),
+      container.querySelectorAll('button[aria-controls^="collapsible-interface-"]'),
     ).map((button) => button.getAttribute("aria-controls"));
   const setSearchValue = (value) => {
     const setter = Object.getOwnPropertyDescriptor(
@@ -331,67 +337,66 @@ async function run() {
   setSearchValue("mousedown");
   await waitFor(
     () =>
-      categoryHeaders().length === 1 &&
-      categoryHeaders()[0].includes("mouse_action_events"),
+      interfaceHeaders().length === 3 &&
+      interfaceHeaders().some((id) => id.includes("Event-UIEvent-MouseEvent")),
   );
   check(
-    "search keeps only categories with a matching event",
-    categoryHeaders().length === 1 &&
-      categoryHeaders()[0].includes("mouse_action_events"),
-    categoryHeaders().join(","),
+    "search keeps only the interfaces that lead to a matching event",
+    interfaceHeaders().length === 3 &&
+      interfaceHeaders().some((id) => id.includes("Event-UIEvent-MouseEvent")),
+    interfaceHeaders().join(","),
   );
   await waitFor(
     () =>
       container
-        .querySelector('button[aria-controls="collapsible-category-mouse_action_events"]')
+        .querySelector('button[aria-controls="collapsible-interface-Event-UIEvent-MouseEvent"]')
         ?.getAttribute("aria-expanded") === "true",
   );
   check(
-    "search expands the matching category",
+    "search expands the matching interface",
     container
-      .querySelector('button[aria-controls="collapsible-category-mouse_action_events"]')
+      .querySelector('button[aria-controls="collapsible-interface-Event-UIEvent-MouseEvent"]')
       ?.getAttribute("aria-expanded") === "true",
   );
   await waitFor(
     () => /mousedown/.test(panelText()) && !/dblclick/.test(panelText()),
   );
   check(
-    "search narrows the events inside a category",
+    "search narrows the events inside an interface",
     /mousedown/.test(panelText()) && !/dblclick/.test(panelText()),
     panelText().replace(/\s+/g, " ").slice(0, 160),
   );
   setSearchValue("play");
   await waitFor(
     () =>
-      container
-        .querySelector('button[aria-controls="collapsible-category-media_events"]')
-        ?.getAttribute("aria-expanded") === "true",
+      interfaceHeaders().length === 1 &&
+      interfaceHeaders()[0].includes("collapsible-interface-Event"),
   );
   check(
-    "search expands every category with a match",
-    container
-      .querySelector('button[aria-controls="collapsible-category-media_events"]')
-      ?.getAttribute("aria-expanded") === "true",
+    "search expands every interface with a match",
+    interfaceHeaders().length === 1 &&
+      interfaceHeaders()[0].includes("collapsible-interface-Event"),
+    interfaceHeaders().join(","),
   );
   await waitFor(
     () => /playing/.test(panelText()) && !/dblclick/.test(panelText()),
   );
   check(
-    "search reveals the matching events of the category",
+    "search reveals the matching events of the interface",
     /playing/.test(panelText()) && !/dblclick/.test(panelText()),
     panelText().replace(/\s+/g, " ").slice(0, 160),
   );
   setSearchValue("");
   await waitFor(
     () =>
-      categoryHeaders().length > 1 &&
-      categoryHeaders().some((id) => id.includes("document_events")),
+      interfaceHeaders().length > 1 &&
+      interfaceHeaders().some((id) => id.includes("Event-UIEvent")),
   );
   check(
     "clearing the search restores the full list",
-    categoryHeaders().length > 1 &&
-      categoryHeaders().some((id) => id.includes("document_events")),
-    categoryHeaders().join(","),
+    interfaceHeaders().length > 1 &&
+      interfaceHeaders().some((id) => id.includes("Event-UIEvent")),
+    interfaceHeaders().join(","),
   );
 
   const homeButton = Array.from(container.querySelectorAll("button")).find(
@@ -657,10 +662,9 @@ async function run() {
     const match = (container.textContent || "").match(/Native\s*(\d+)/);
     return match ? Number(match[1]) : 0;
   };
-  const enabledCategories = () =>
-    store["event-inspector-config"]?.enabledCategories ?? [];
-  const waitForCategories = (predicate) =>
-    waitFor(() => predicate(enabledCategories()));
+  const enabledEvents = () =>
+    store["event-inspector-config"]?.enabledEvents ?? [];
+  const waitForEvents = (predicate) => waitFor(() => predicate(enabledEvents()));
   const clickFirstButton = (predicate) => {
     const button = Array.from(container.querySelectorAll("button")).find(predicate);
     button?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
@@ -677,49 +681,60 @@ async function run() {
     await waitFor(() => headerTitle() === "Settings");
     await waitForSelection();
   };
-  const toggleMouseActions = async () => {
-    await openSettings();
-    const checkbox = container.querySelector('input[aria-label="Mouse Actions"]');
-    checkbox?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-    await waitForCategories((categories) =>
-      categories.includes("mouse_action_events"),
+  const expandInterface = async (path) => {
+    const toggle = container.querySelector(
+      `button[aria-controls="collapsible-interface-${path}"]`,
     );
+    toggle?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    await waitFor(
+      () =>
+        container
+          .querySelector(`button[aria-controls="collapsible-interface-${path}"]`)
+          ?.getAttribute("aria-expanded") === "true",
+    );
+  };
+  const toggleKeyboardEvents = async () => {
+    await openSettings();
+    await expandInterface("Event-UIEvent");
+    const checkbox = container.querySelector('input[aria-label="KeyboardEvent"]');
+    checkbox?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    await waitForEvents((events) => !events.includes("keydown"));
     backToEvents();
     await waitFor(() => headerTitle() === "Event Inspector");
   };
 
   await openSettings();
   check(
-    "settings exposes the category checkbox by label",
-    !!container.querySelector('input[aria-label="Mouse Actions"]'),
+    "settings exposes the interface checkbox by label",
+    !!container.querySelector('input[aria-label="UIEvent"]'),
   );
-  const mouseActionsCheckbox = container.querySelector(
-    'input[aria-label="Mouse Actions"]',
+  await expandInterface("Event-UIEvent");
+  const keyboardCheckbox = container.querySelector(
+    'input[aria-label="KeyboardEvent"]',
   );
-  mouseActionsCheckbox?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  await waitForCategories((categories) =>
-    !categories.includes("mouse_action_events"),
-  );
+  check("settings exposes the nested interface checkbox", !!keyboardCheckbox);
+  keyboardCheckbox?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await waitForEvents((events) => !events.includes("keydown"));
   backToEvents();
   await waitFor(() => headerTitle() === "Event Inspector");
 
   window.document
     .getElementById("target")
-    .dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    .dispatchEvent(new window.KeyboardEvent("keydown", { bubbles: true }));
   await waitFor(() => nativeBadgeCount() === 0);
   check(
-    "disabling a category stops the capture of its events",
+    "disabling an interface stops the capture of its events",
     nativeBadgeCount() === 0,
     `native count ${nativeBadgeCount()}`,
   );
 
-  await toggleMouseActions();
+  await toggleKeyboardEvents();
   window.document
     .getElementById("target")
-    .dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    .dispatchEvent(new window.KeyboardEvent("keydown", { bubbles: true }));
   await waitFor(() => nativeBadgeCount() === 1);
   check(
-    "re-enabling a category restores the capture of its events",
+    "re-enabling an interface restores the capture of its events",
     nativeBadgeCount() === 1,
     `native count ${nativeBadgeCount()}`,
   );

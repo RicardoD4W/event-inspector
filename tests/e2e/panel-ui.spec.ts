@@ -46,7 +46,7 @@ test("mounts the inspector panel on the demo page", async ({ page }) => {
   await expect(panel.getByRole("button", { name: "Settings" })).toBeVisible();
 });
 
-test("opens the settings view and filters the event categories with the search input", async ({
+test("opens the settings view and filters the native events by their DOM interface", async ({
   page,
 }) => {
   const panel = await openPanel(page);
@@ -59,13 +59,13 @@ test("opens the settings view and filters the event categories with the search i
   await expect(search).toBeVisible();
   await search.fill("click");
 
-  const categoryRows = panel.locator("button[aria-expanded]");
-  await expect(categoryRows).toHaveCount(1);
-  await expect(categoryRows).toHaveAttribute("aria-expanded", "true");
-  await expect(panel.getByText("Mouse Actions", { exact: true })).toBeVisible();
+  const interfaceRows = panel.locator("button[aria-expanded]");
+  await expect(interfaceRows).toHaveCount(4);
+  await expect(panel.getByText("MouseEvent", { exact: true })).toBeVisible();
+  await expect(panel.getByText("PointerEvent", { exact: true })).toBeVisible();
   await expect(panel.getByText("click", { exact: true })).toBeVisible();
   await expect(panel.getByText("auxclick", { exact: true })).toBeVisible();
-  await expect(panel.getByText("Keyboard", { exact: true })).toHaveCount(0);
+  await expect(panel.getByText("KeyboardEvent", { exact: true })).toHaveCount(0);
 });
 
 test("renders the event detail payload behind an icon back control", async ({ page }) => {

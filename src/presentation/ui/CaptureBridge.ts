@@ -3,7 +3,7 @@
  *
  * Connects the page hook (page context) and the content context capture
  * with the panel: the custom event interceptor, the postMessage channel
- * and the capture filter derived from the enabled categories.
+ * and the capture filter derived from the enabled events.
  */
 
 import {
@@ -17,10 +17,8 @@ import {
 } from "../../infrastructure/css-selector/CssSelector";
 import { loadConfig } from "../../infrastructure/store/ConfigStore";
 import { globalEventStore } from "../../infrastructure/store/StateStore";
-import { categoriesToEvents } from "../../application/categories";
 import { DEFAULT_CONFIG } from "../../domain/entities/AppConfig";
 import { generateEventId } from "../../domain/entities/EventRecord";
-import type { AppConfig } from "../../domain/entities/AppConfig";
 import type { EventRecord } from "../../domain/entities/EventRecord";
 
 export interface PageHookMessage {
@@ -37,21 +35,17 @@ export type TargetResolver = (
 
 const DISPLAY_ONLY_TAGS = ["window", "document"];
 
-export function applyCaptureFilter(
-  categories: AppConfig["enabledCategories"],
-): void {
-  startCapture(categoriesToEvents(categories));
+export function applyCaptureFilter(events: string[]): void {
+  startCapture(events);
   (window as any).__eventInspectorCaptureReady__ = true;
 }
 
-export async function resolveEnabledCategories(): Promise<
-  AppConfig["enabledCategories"]
-> {
+export async function resolveEnabledEvents(): Promise<string[]> {
   try {
     const config = await loadConfig();
-    return config.enabledCategories;
+    return config.enabledEvents;
   } catch {
-    return DEFAULT_CONFIG.enabledCategories;
+    return DEFAULT_CONFIG.enabledEvents;
   }
 }
 

@@ -10,7 +10,7 @@ vi.mock("../../src/infrastructure/store/ConfigStore", async (importOriginal) => 
   >();
   return {
     ...actual,
-    saveCategories: vi.fn(async () => undefined),
+    saveEnabledEvents: vi.fn(async () => undefined),
   };
 });
 
@@ -50,10 +50,10 @@ function renderEventList(onToggleNative = vi.fn()) {
 function renderSettings() {
   render(
     <SettingsPanel
-      enabledCategories={["mouse_action_events"]}
+      enabledEvents={["click"]}
       highlightColor="#ffcc00"
       onSaveHighlightColor={vi.fn()}
-      onSaveCategories={vi.fn()}
+      onSaveEnabledEvents={vi.fn()}
       onBack={vi.fn()}
     />
   );
@@ -98,28 +98,28 @@ describe("CollapsibleRow", () => {
     ).toBe(0);
   });
 
-  it("keeps the category checkbox outside the disclosure button", () => {
+  it("keeps the interface checkbox outside the disclosure button", () => {
     renderSettings();
 
-    const toggle = screen.getByRole("button", { name: /Mouse Actions/ });
-    const checkbox = screen.getByRole("checkbox", { name: "Mouse Actions" });
+    const toggle = screen.getByRole("button", { name: /^UIEvent/ });
+    const checkbox = screen.getByRole("checkbox", { name: "UIEvent" });
 
     expect(toggle.contains(checkbox)).toBe(false);
     expect(toggle.getAttribute("aria-controls")).toBe(
-      "collapsible-category-mouse_action_events"
+      "collapsible-interface-Event-UIEvent"
     );
   });
 
-  it("toggles the category without expanding it when its checkbox is clicked", () => {
+  it("selects the interface events without expanding it when its checkbox is clicked", () => {
     renderSettings();
 
-    const checkbox = screen.getByRole("checkbox", { name: "Mouse Actions" });
+    const checkbox = screen.getByRole("checkbox", { name: "UIEvent" });
     fireEvent.click(checkbox);
 
-    expect((checkbox as HTMLInputElement).checked).toBe(false);
+    expect((checkbox as HTMLInputElement).checked).toBe(true);
     expect(
       screen
-        .getByRole("button", { name: /Mouse Actions/ })
+        .getByRole("button", { name: /^UIEvent/ })
         .getAttribute("aria-expanded")
     ).toBe("false");
   });

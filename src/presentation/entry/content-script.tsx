@@ -10,7 +10,7 @@ import { PANEL_CONTAINER_ID, mountPanel } from "../ui/PanelHost";
 import {
   applyCaptureFilter,
   initCaptureBridge,
-  resolveEnabledCategories,
+  resolveEnabledEvents,
 } from "../ui/CaptureBridge";
 import { stopCapture } from "../../infrastructure/event-capture/NativeEventCapture";
 import { globalEventStore } from "../../infrastructure/store/StateStore";
@@ -40,7 +40,7 @@ async function createPanel(): Promise<void> {
   };
   window.addEventListener("event-inspector-close", handleClose);
 
-  applyCaptureFilter(await resolveEnabledCategories());
+  applyCaptureFilter(await resolveEnabledEvents());
 
   setPanelActive(true);
 }
@@ -70,7 +70,7 @@ initHooks();
 
 subscribeToConfigChanges((config) => {
   if (!getPanelActive()) return;
-  applyCaptureFilter(config.enabledCategories);
+  applyCaptureFilter(config.enabledEvents);
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {

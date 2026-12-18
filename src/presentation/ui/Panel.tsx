@@ -18,7 +18,6 @@ import {
   saveHighlightColor,
   savePanelPosition,
 } from "../../infrastructure/store/ConfigStore";
-import type { EventCategory } from "../../domain/entities/EventCategories";
 import { DEFAULT_HIGHLIGHT_COLOR } from "../../domain/entities/AppConfig";
 import { EXIT_DELAY_MS } from "./theme";
 import { LAYOUT } from "./styles/layout";
@@ -56,9 +55,7 @@ export function Panel(props: PanelProps) {
   const isSettings = view === "settings";
 
   const [configLoaded, setConfigLoaded] = useState(false);
-  const [enabledCategories, setEnabledCategories] = useState<EventCategory[]>(
-    [],
-  );
+  const [enabledEvents, setEnabledEvents] = useState<string[]>([]);
   const [highlightColor, setHighlightColor] = useState(
     DEFAULT_HIGHLIGHT_COLOR,
   );
@@ -142,8 +139,8 @@ export function Panel(props: PanelProps) {
     }, EXIT_DELAY_MS);
   }, [goBack]);
 
-  const handleSaveCategories = useCallback((categories: EventCategory[]) => {
-    setEnabledCategories(categories);
+  const handleSaveEnabledEvents = useCallback((events: string[]) => {
+    setEnabledEvents(events);
   }, []);
 
   const handleSaveHighlightColor = useCallback(async (color: string) => {
@@ -155,7 +152,7 @@ export function Panel(props: PanelProps) {
     if (configLoaded) return;
 
     loadConfig().then((config) => {
-      setEnabledCategories(config.enabledCategories);
+      setEnabledEvents(config.enabledEvents);
       setHighlightColor(config.highlightColor);
       if (config.panelPosition) {
         setPosition(config.panelPosition);
@@ -168,10 +165,10 @@ export function Panel(props: PanelProps) {
     if (isSettings) {
       return (
         <SettingsPanel
-          enabledCategories={enabledCategories}
+          enabledEvents={enabledEvents}
           highlightColor={highlightColor}
           onSaveHighlightColor={handleSaveHighlightColor}
-          onSaveCategories={handleSaveCategories}
+          onSaveEnabledEvents={handleSaveEnabledEvents}
           onBack={handleBack}
           isExiting={isExiting}
         />
