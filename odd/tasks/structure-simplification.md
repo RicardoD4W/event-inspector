@@ -40,6 +40,7 @@ funcionalidad.
 | T7 | S1, S2, S4 | M3 (reconstruido): el store es el único dueño de los eventos capturados; se elimina la dependencia circular `StateStore` ↔ `NativeEventCapture` y las tres implementaciones divergentes del borrado; la bandera de pausa vive en un solo sitio | `src/infrastructure/store/StateStore.ts`, `src/infrastructure/event-capture/NativeEventCapture.ts`, `src/presentation/ui/CaptureBridge.ts`, `src/presentation/entry/content-script.tsx` | `b982cf9` |
 | T8 | S1, S2, S4 | El page hook se vuelve a inyectar tras navegar o cerrar la pestaña (bug: los eventos custom se pierden en silencio) y se elimina el segundo sistema de intercepción de eventos custom, muerto en el contexto aislado | `src/background.ts`, `src/infrastructure/event-capture/CustomEventInterceptor.ts`, `src/presentation/ui/CaptureBridge.ts`, `demo/**` | `563e4fd` + `be184d3` |
 | T9 | S1, S2, S4 | Color de highlight duplicado en tres módulos, exports y estilos muertos, y deriva del banco y del demo con el protocolo del page hook | `src/presentation/ui/theme.ts`, `src/presentation/ui/styles/**`, `src/presentation/ui/Panel.tsx`, `scripts/verify/harness.html`, `demo/**` | `6e0137d` + `a5a8e01` |
+| T10 | S1, S4, S6 | Cierre de T7-T9: `SPECS/VERIFICATION.md`, `SPECS/SPEC.md` y `AGENTS.md` al día, y limpieza del export muerto que dejó T8 | `SPECS/**`, `AGENTS.md`, `src/infrastructure/event-capture/NativeEventCapture.ts` | `34da345` + `9c275e4` |
 
 ## Log
 
@@ -347,3 +348,22 @@ funcionalidad.
   en `scripts/build.mjs` (tres bloques de build casi idénticos) queda
   anotada como trabajo pendiente de baja prioridad: no afecta al
   comportamiento y el build es la entrada de la que depende todo.
+- L36 (ejecución T10): cierre documental de T7-T9.
+  `SPECS/VERIFICATION.md` refleja el volumen real de la suite (73 checks del
+  banco, 63 tests unitarios en 12 ficheros, 16 de integración en 5 ficheros,
+  5 E2E), pasa a estado VERIFICADO (T1-T9) y recoge las tres rebanadas
+  nuevas y los pendientes que quedan (entidad de dominio, mapeo con pérdida,
+  iframes y el bloqueante de accesibilidad de `CollapsibleRow.tsx:44`).
+  `SPECS/SPEC.md` amplía la entrada `structural-simplification` con T7-T9, los
+  tres cambios de comportamiento nuevos (reinyección del page hook al
+  navegar, la pausa se reinicia al cerrar el panel y los eventos custom se
+  capturan solo por el page hook) y la lista de pendientes a decisión.
+  `AGENTS.md` sustituye el gotcha obsoleto de `addCustomEvent()`/`syncEvents`
+  por los tres invariantes vigentes: el store es el dueño de los eventos y de
+  la pausa, el contexto de contenido nunca hookea `dispatchEvent` y el page
+  hook se reinyecta tras navegar. Además se retira `addCustomEvent()`, que T8
+  dejó sin consumidor (el interceptor era su único usuario) y que se
+  reemplazó por `addEventRecord()`. Commits `34da345` y `9c275e4`.
+- L37 (verificación T10): `pnpm typecheck` limpio; `pnpm test` con 73/73 checks
+  del banco y 79 tests de Vitest en 17 ficheros; `pnpm test:e2e` con 5 tests de
+  Playwright.
