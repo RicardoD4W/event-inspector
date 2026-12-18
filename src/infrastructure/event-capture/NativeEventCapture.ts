@@ -27,15 +27,6 @@ export interface CaptureInstance {
   setPanelRoot(root: Element): void;
   getEvents(): EventRecord[];
   clearEvents(): void;
-  addCustomEvent(
-    name: string,
-    targetElement: Element,
-    detail?: unknown,
-    displayTarget?: string,
-    composedPathSelectors?: string[],
-    composed?: boolean,
-    bubbles?: boolean,
-  ): EventRecord;
   addEventRecord(record: EventRecord): void;
 }
 
@@ -126,32 +117,6 @@ export function createCapture(options: CaptureOptions = {}): CaptureInstance {
       store.clearEvents();
     },
 
-    addCustomEvent(
-      name: string,
-      targetElement: Element,
-      detail?: unknown,
-      displayTarget?: string,
-      composedPathSelectors?: string[],
-      composed?: boolean,
-      bubbles?: boolean,
-    ): EventRecord {
-      const record: EventRecord = {
-        id: generateEventId(),
-        name,
-        eventType: 'custom',
-        target: displayTarget || getCssSelector(targetElement),
-        targetElement,
-        timestamp: Date.now(),
-        detail,
-        composedPathSelectors,
-        composed,
-        bubbles,
-      };
-
-      store.addEvent(record);
-      return record;
-    },
-
     addEventRecord(record: EventRecord): void {
       store.addEvent(record);
     },
@@ -201,29 +166,6 @@ export function clearEvents(): void {
  */
 export function getEvents(): EventRecord[] {
   return defaultCapture.getEvents();
-}
-
-/**
- * Add a custom event to the capture
- */
-export function addCustomEvent(
-  name: string,
-  targetElement: Element,
-  detail?: unknown,
-  displayTarget?: string,
-  composedPathSelectors?: string[],
-  composed?: boolean,
-  bubbles?: boolean,
-): EventRecord {
-  return defaultCapture.addCustomEvent(
-    name,
-    targetElement,
-    detail,
-    displayTarget,
-    composedPathSelectors,
-    composed,
-    bubbles,
-  );
 }
 
 /**

@@ -91,7 +91,14 @@ describe("createCapture", () => {
     const first = createCapture({ sink, store: firstStore });
     const second = createCapture({ sink, store: secondStore });
 
-    first.addCustomEvent("lab-event", document.body);
+    first.addEventRecord({
+      id: "evt_lab-event",
+      name: "lab-event",
+      eventType: "custom",
+      target: "body",
+      targetElement: document.body,
+      timestamp: Date.now(),
+    });
 
     expect(first.getEvents()).toHaveLength(1);
     expect(first.getEvents()[0].name).toBe("lab-event");

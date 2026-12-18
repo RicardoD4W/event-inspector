@@ -94,7 +94,7 @@ describe("capture publishing into an injected store", () => {
 
     globalEventStore.clearEvents();
 
-    capture.addCustomEvent("lab-event", document.body);
+    capture.addEventRecord(makeRecord("lab-event"));
 
     expect(store.getEvents().map((event) => event.name)).toEqual(["lab-event"]);
     expect(globalEventStore.getEvents()).toEqual([]);
