@@ -392,3 +392,14 @@ funcionalidad.
   limpieza. `pnpm typecheck` limpio; `pnpm test` con 73/73 checks del banco y
   79 tests de Vitest en 17 ficheros; `pnpm test:e2e` con 5 tests de
   Playwright. Verificado por el padre.
+- L41 (cierre de la feature): la tabla de tareas queda sin ninguna fila
+  pendiente: T1-T11 están cerradas y commiteadas. La rama
+  `refactor/clean-architecture-ui` acumula 10818 líneas authored desde
+  `master` en 53 commits; las rebanadas de esta feature son `34fd2b5` (plan),
+  `92382bd` (T1), `5f70fc7` (T2), `8fe7caa` (T3), `e80258a` (T4), `cacea74`
+  (T5), `0da95ef` (T6), `b982cf9` (T7), `563e4fd` + `be184d3` (T8),
+  `6e0137d` + `a5a8e01` (T9), `34da345` + `9c275e4` (T10) y `159999e` (T11).
+  El plan mantiene la entrega por rebanadas encadenadas (un PR por work unit),
+  no un PR único. Quedan tres decisiones para el humano, anotadas en L35 y en
+  `SPECS/VERIFICATION.md`: la pureza de la entidad de dominio (N1), el mapeo
+  categoría↔evento con pérdida (N3) y la captura en iframes.
