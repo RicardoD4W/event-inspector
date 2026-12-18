@@ -17,7 +17,7 @@ Fecha: 2026-12-17
 | Integración (artefacto) | Node + jsdom | `scripts/test-bundle.mjs` | el bundle compilado `dist/content-script.js` con el hook de página real |
 | E2E | Playwright | `tests/e2e/` | Chromium real: extensión cargada desde `dist/` y flujo de UI del panel |
 
-Volumen actual: 73 checks del banco del bundle, 53 tests unitarios (10
+Volumen actual: 73 checks del banco del bundle, 63 tests unitarios (12
 ficheros), 16 de integración (5 ficheros) y 5 E2E.
 
 Comandos: `pnpm test` (build + bundle + unit + integración), `pnpm test:unit`,
@@ -158,7 +158,7 @@ manual: `chrome://extensions` -> Load unpacked -> `dist/`.
 
 Fecha: 2026-12-17
 
-Estado: VERIFICADO (T1-T5). Plan y evidencia: `odd/tasks/structure-simplification.md`.
+Estado: VERIFICADO (T1-T9). Plan y evidencia: `odd/tasks/structure-simplification.md`.
 
 | Rebanada | Commit | Qué cierra |
 |---|---|---|
@@ -167,17 +167,25 @@ Estado: VERIFICADO (T1-T5). Plan y evidencia: `odd/tasks/structure-simplificatio
 | T3 | `8fe7caa` | Separación de responsabilidades de la UI (`content-script.tsx` de 238 a 90 líneas) |
 | T4 | `e80258a` | La selección de categorías de Settings filtra de verdad la captura |
 | T5 | `cacea74` | Un solo sistema de highlight, un solo dialecto de selectores, puerto muerto eliminado, costuras de test |
+| T7 | `b982cf9` | El store es el único dueño de los eventos capturados y de la bandera de pausa; sin dependencia circular con la captura |
+| T8 | `563e4fd` + `be184d3` | El page hook se reinyecta tras navegar o cerrar la pestaña; se elimina el interceptor muerto del contexto aislado |
+| T9 | `6e0137d` + `a5a8e01` | Color de highlight en una sola fuente, estilos muertos fuera, banco y demo con el protocolo vigente |
 
 | Comprobacion | Resultado |
 |---|---|
 | `pnpm typecheck` | PASS |
 | Banco del bundle compilado (`scripts/test-bundle.mjs`) | PASS — 73/73 checks |
-| Suite unitaria + de integración (Vitest) | PASS — 69 tests en 15 ficheros |
+| Suite unitaria + de integración (Vitest) | PASS — 79 tests en 17 ficheros |
 | E2E en Chromium (Playwright) | PASS — 5 tests |
 
 Pendiente conocido, fuera del alcance de esta feature:
 
 - `src/presentation/ui/CollapsibleRow.tsx:44` — el contenedor del grupo es un
   `div` clickable sin manejo de teclado (bloqueante de pi-lens preexistente).
-- La verificación manual en Chrome del tramo icono -> inyeccion del content
+- La entidad de dominio depende del DOM y del dialecto de selectores, y el
+  mapeo categoría↔evento es con pérdida: desmarcar un evento deshabilita la
+  categoría entera. Ambos cambian contratos y quedan a decisión del humano.
+- Los eventos despachados dentro de un iframe no se capturan: el page hook se
+  inyecta solo en el frame principal (`demo/README.md`).
+- La verificación manual en Chrome del tramo icono -> inyección del content
   script sigue siendo manual (limitación conocida de Playwright, ver arriba).

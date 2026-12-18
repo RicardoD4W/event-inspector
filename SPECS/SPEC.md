@@ -30,6 +30,9 @@ Plan, specs y evidencia: `odd/tasks/structure-simplification.md`.
 | 4 | T4 — El filtro de categorías filtra de verdad la captura | ✅ |
 | 5 | T5 — Un solo highlight, un solo dialecto de selectores, puerto muerto eliminado | ✅ |
 | 6 | T6 — Cierre documental (`SPECS/VERIFICATION.md`, `SPECS/SPEC.md`, `AGENTS.md`) | ✅ |
+| 7 | T7 — El store es el único dueño de los eventos capturados | ✅ |
+| 8 | T8 — El page hook se reinyecta al navegar; interceptor muerto eliminado | ✅ |
+| 9 | T9 — Color en una sola fuente, estilos muertos fuera, banco y demo al día | ✅ |
 
 #### Cambios de comportamiento
 
@@ -38,6 +41,19 @@ Plan, specs y evidencia: `odd/tasks/structure-simplification.md`.
 - El highlight del objetivo usa el color configurado en Settings.
 - Los selectores mostrados en el panel usan una sola gramática, la misma que
   genera la captura nativa y la de los eventos custom.
+- Tras navegar en la pestaña, los eventos custom se vuelven a capturar: el
+  page hook se reinstala en el siguiente click en el icono.
+- Cerrar el panel reinicia la pausa, de modo que reabrirlo vuelve a capturar.
+- Los eventos custom se capturan solo a través del page hook, que corre en el
+  contexto de la página.
+
+#### Pendientes a decisión
+
+- La entidad de dominio depende del DOM y del dialecto de selectores.
+- El mapeo categoría↔evento es con pérdida: desmarcar un evento deshabilita la
+  categoría entera.
+- Los eventos dentro de un iframe no se capturan (el hook se inyecta solo en el
+  frame principal).
 
 ---
 

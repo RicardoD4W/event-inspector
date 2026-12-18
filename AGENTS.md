@@ -106,7 +106,8 @@ Chrome Extension content scripts run in an **isolated JavaScript context** — t
 - **Context isolation is real** — page events need page-hook.js injected separately.
 - Native events are captured by window listeners derived from the enabled categories: the Settings selection really filters what is captured.
 - `process.env.NODE_ENV` is inlined at build time by `scripts/build.mjs`; the bundles need no runtime polyfill.
-- `addCustomEvent()` must call `syncEvents()` to update React state: the capture factory notifies through `notify()`, which defaults to `syncEvents`.
+- The state store owns the captured events and the pause flag: `NativeEventCapture` publishes into it and never keeps its own copy.
+- The content context never hooks `dispatchEvent`: only the page hook does, and it is re-injected after a navigation.
 - One selector dialect: the page hook sends element descriptors, not selector strings, and `formatSelector()` is the only formatter.
 - One highlight system: `highlightTarget()` is the only one, and it uses the configured highlight colour.
 - Custom section is expanded by default in the panel.
