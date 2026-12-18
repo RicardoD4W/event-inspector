@@ -180,8 +180,6 @@ Estado: VERIFICADO (T1-T9). Plan y evidencia: `odd/tasks/structure-simplificatio
 
 Pendiente conocido, fuera del alcance de esta feature:
 
-- `src/presentation/ui/CollapsibleRow.tsx:44` — el contenedor del grupo es un
-  `div` clickable sin manejo de teclado (bloqueante de pi-lens preexistente).
 - La entidad de dominio depende del DOM y del dialecto de selectores, y el
   mapeo categoría↔evento es con pérdida: desmarcar un evento deshabilita la
   categoría entera. Ambos cambian contratos y quedan a decisión del humano.
@@ -189,3 +187,39 @@ Pendiente conocido, fuera del alcance de esta feature:
   inyecta solo en el frame principal (`demo/README.md`).
 - La verificación manual en Chrome del tramo icono -> inyección del content
   script sigue siendo manual (limitación conocida de Playwright, ver arriba).
+
+## Disclosure accesible (CollapsibleRow)
+
+Fecha: 2026-12-18
+
+Estado: VERIFICADO.
+
+El encabezado de cada grupo y de cada categoría es ahora un único `<button>`
+nativo con `aria-expanded` y `aria-controls`: el chevron y el texto de la
+cabecera viven dentro del botón y el checkbox de Ajustes se renderiza fuera,
+en la ranura `headerControls`. Poner `role="button"` en el `div` habría
+ocultado el checkbox del árbol de accesibilidad, porque los descendientes de
+un botón son presentacionales.
+
+Cada fila de evento (`EventListItem`) es también un `<button>` nativo: es el
+único resto de la lista que quedaba como `div` clickable sin teclado.
+
+`window.__eventInspectorCaptureReady__` y `window.__eventInspectorPanelReady__`
+marcan que la captura está armada y que el panel se ha suscrito al store. El
+banco los espera: en jsdom el planificador de React llega tarde, así que un
+evento capturado puede quedarse en el store sin que el panel lo llegue a
+pintar nunca.
+
+El banco del bundle ya no espera con tiempos fijos: cada check espera al
+estado que afirma, con `waitFor` sobre la misma propiedad que lee (atributo
+`aria-expanded`, `style.transform`, `style.opacity`, texto del panel) y, para
+la configuración, sobre el store del stub de `chrome.storage`. Antes fallaba
+1 de cada 17 ejecuciones bajo carga.
+
+| Comprobacion | Resultado |
+| --- | --- |
+| `pnpm typecheck` | PASS |
+| Banco del bundle compilado (`scripts/test-bundle.mjs`) | PASS — 73/73 checks (8 seguidas + 6 en paralelo, todas en verde) |
+| Suite unitaria + de integración (Vitest) | PASS — 86 tests en 18 ficheros |
+| E2E en Chromium (Playwright) | PASS — 5 tests |
+| Revisión visual en Chromium (demo desplegado) | PASS — contador alineado a la derecha, chevron dentro del botón, checkbox de categoría fuera del botón, 4 px entre filas de evento |

@@ -263,10 +263,10 @@ the same shared component: `src/presentation/ui/shared/CollapsibleRow.tsx`.
 
 | Element | Contract |
 |---------|----------|
-| Header | whole row toggles the section |
-| Chevron | real `<button>` with `aria-expanded` + `aria-controls`, shared SVG icon that rotates |
+| Disclosure | a single native `<button>` with `aria-expanded` + `aria-controls` wraps the chevron and the header content; it is focusable and toggles the section with Enter/Space |
+| Chevron | shared SVG icon that rotates 0/90deg, rendered inside the disclosure button |
 | Content | mounted only when expanded, hidden with `display: none` otherwise |
-| Nested inputs | a checkbox inside the header stops propagation so it selects without expanding |
+| Nested inputs | a control that has to stay outside the disclosure button (the settings category checkbox) is rendered in the `headerControls` slot, so it selects without expanding the section |
 
 - The chevron is a single shared SVG (`src/icons/chevron.icon.tsx`), never a
   text glyph.

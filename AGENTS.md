@@ -112,3 +112,5 @@ Chrome Extension content scripts run in an **isolated JavaScript context** — t
 - One highlight system: `highlightTarget()` is the only one, and it uses the configured highlight colour.
 - Custom section is expanded by default in the panel.
 - `document.head` is null at `document_start` — use `document.documentElement` in bootstrap.
+- Every disclosure row (event groups, settings categories) is a single native `<button>` with `aria-expanded` + `aria-controls`: the chevron and the label live inside it, and any nested control (the settings category checkbox) is rendered in the `headerControls` slot so it stays in the accessibility tree.
+- `window.__eventInspectorCaptureReady__` and `window.__eventInspectorPanelReady__` mark that the capture is armed and that the panel has subscribed to the event store. The bundle tests wait for them: in jsdom the React scheduler lands late, so a captured event can sit in the store without the panel ever rendering it.
