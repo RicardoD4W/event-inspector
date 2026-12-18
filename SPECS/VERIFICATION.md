@@ -289,6 +289,12 @@ La fila de evento de Settings adopta la estética del registro del log: fondo
 (`border`). La fila conserva su casilla, su contenido y sus medidas; el estado
 de selección queda a cargo de la casilla.
 
+En una segunda iteración, las filas se separan entre sí (`4px` de margen
+inferior) y la fila de interfaz comparte esa misma conducta visual: fondo
+`bgLight` permanente, radio `6px`, etiqueta semibold y hover más claro. La
+selección de un grupo ya no se codifica en el fondo, sino en la casilla
+(marcada o indeterminate) y en el color del contador.
+
 | Comprobacion | Resultado |
 | --- | --- |
 | `pnpm build` | PASS |
