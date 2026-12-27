@@ -6,7 +6,7 @@ sources:
   - scripts/build.mjs
   - scripts/dev.mjs
   - scripts/verify/serve.mjs
-verified: 93016bb
+verified: 990e6ef
 status: current
 ---
 
@@ -58,6 +58,11 @@ pnpm dev
 | Extensión en Chromium real | `pnpm test:e2e` | Playwright carga `dist/` y conduce el panel |
 | Extensión a mano | Cargar `dist/` y pulsar el icono en cualquier página | El panel aparece y lista los eventos al interactuar |
 | Demo sin extensión | `pnpm demo` y abrir `http://127.0.0.1:8177/demo/inspector-scenario.html` | Página de escenario con un botón por variante de evento |
+| Paquete de la tienda | `pnpm package:store` | ZIP en `store/package/` con el manifiesto en la raíz |
+| Capturas de la tienda | `pnpm store:screenshots` | Tres PNG de 1280×800 en `store/screenshots/` |
+| Mosaico y título de la tienda | `pnpm store:promo` | PNG de 440×280 y de 1400×560 en `store/promo/` |
+
+Los tres guiones de la tienda necesitan el bundle construido (`pnpm build`) y el Chromium de Playwright instalado; el vídeo (`pnpm demo:video`) además necesita `ffmpeg` en el PATH.
 
 ## Problemas frecuentes
 

@@ -10,7 +10,7 @@ sources:
   - src/domain/entities/EventRecord.ts
   - src/presentation/ui/pages/EventList/EventList.tsx
   - src/presentation/ui/pages/EventDetail/EventDetail.tsx
-verified: 93016bb
+verified: 990e6ef
 status: current
 ---
 
@@ -18,7 +18,7 @@ status: current
 
 Registra los `CustomEvent` que dispara el JavaScript de una página y los muestra en el grupo «Custom» del panel. La detección ocurre en el contexto MAIN (donde vive el `dispatchEvent` original de la página) y el registro se escribe en el contexto del content script, que es donde está el panel.
 
-El «registro» no es un almacén independiente: los eventos custom y los nativos conviven en la misma lista en memoria de `globalEventStore` y solo se distinguen por `EventRecord.eventType` (`src/presentation/ui/Panel.tsx:36-37`). Esta funcionalidad documenta el camino custom completo: del `dispatchEvent` parcheado hasta la fila del panel.
+El «registro» no es un almacén independiente: los eventos custom y los nativos conviven en la misma lista en memoria de `globalEventStore` y solo se distinguen por `EventRecord.eventType` (`src/presentation/ui/Panel.tsx:38-39`). Esta funcionalidad documenta el camino custom completo: del `dispatchEvent` parcheado hasta la fila del panel.
 
 Casos de uso principales:
 
@@ -59,8 +59,8 @@ flowchart TB
 | Puente de captura | Recibe el mensaje del hook, normaliza los descriptores, resuelve el elemento vivo y construye el `EventRecord` | `src/presentation/ui/CaptureBridge.ts:106-157` |
 | Dialecto de selectores | Convierte cada descriptor en un selector CSS; es el único formateador del producto | `src/infrastructure/css-selector/CssSelector.ts:15-33` |
 | Registro de eventos | Almacén en memoria de los eventos y del flag de pausa; notifica a los suscriptores | `src/infrastructure/store/StateStore.ts:26-57` |
-| Lista del panel | Separa los registros `custom` de los `native` y los muestra bajo la insignia «Custom» | `src/presentation/ui/Panel.tsx:36-37`, `src/presentation/ui/pages/EventList/EventList.tsx:33-38,84-90` |
-| Detalle del evento | Muestra `detail`, `bubbles`, `composed` y el camino compuesto | `src/presentation/ui/pages/EventDetail/EventDetail.tsx:65-117` |
+| Lista del panel | Separa los registros `custom` de los `native` y los muestra bajo la insignia «Custom» | `src/presentation/ui/Panel.tsx:38-39`, `src/presentation/ui/pages/EventList/EventList.tsx:33-38,84-90` |
+| Detalle del evento | Muestra `detail`, `bubbles`, `composed` y el camino compuesto | `src/presentation/ui/pages/EventDetail/EventDetail.tsx:24`, filas propias del custom en `:85-106` |
 
 ## Depende de / lo usan
 

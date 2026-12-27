@@ -5,8 +5,7 @@ sources:
   - AGENTS.md
   - src/background.ts
   - src/page-hook.js
-  - historial de git (tracker `odd/tasks/structure-simplification.md`, eliminado el 2026-12-27)
-verified: 5b4c613
+verified: 990e6ef
 status: current
 ---
 

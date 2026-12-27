@@ -7,7 +7,7 @@ sources:
   - src/presentation/ui/CaptureBridge.ts
   - src/presentation/entry/content-script.tsx
   - src/presentation/ui/pages/EventDetail/EventDetail.tsx
-verified: 93016bb
+verified: 990e6ef
 status: current
 ---
 
@@ -118,6 +118,8 @@ sequenceDiagram
     end
     Detail->>Detail: muestra ComposedPathTree con composedPathSelectors
 ```
+
+El resumen del evento (nombre, tipo e insignia) es un `<button>` nativo: al pulsarlo se resalta el objetivo (`src/presentation/ui/pages/EventDetail/EventDetail.tsx:48-72`). Antes era un `div` con `role="button"` y su propio manejador de teclado; el cambio es equivalente en comportamiento y accesible por teclado sin código extra.
 
 `formatDetail` reintenta interpretar como JSON las cadenas que lo parecen y, ante estructuras circulares, cae a `String(detail)` (`src/presentation/ui/pages/EventDetail/formatDetail.ts:6-25`).
 

@@ -7,7 +7,7 @@ sources:
   - src/presentation/ui/SettingsPanel.tsx
   - src/infrastructure/store/ConfigStore.ts
   - src/presentation/ui/CaptureBridge.ts
-verified: 035211c
+verified: 990e6ef
 status: current
 ---
 
@@ -35,7 +35,7 @@ sequenceDiagram
     Cap->>Cap: startCapture(nuevos nombres)
 ```
 
-La casilla refleja el estado del subárbol: marcada si están todos los eventos, indeterminate si están algunos, desmarcada si no está ninguno (`src/presentation/ui/pages/Settings/InterfaceTree.tsx:84-89`).
+La casilla refleja el estado del subárbol: marcada si están todos los eventos, indeterminate si están algunos, desmarcada si no está ninguno (`src/presentation/ui/pages/Settings/InterfaceTree.tsx:90-95,125-133`).
 
 ## Alternar un evento individual
 
@@ -60,7 +60,7 @@ sequenceDiagram
     Hook-->>Panel: render del árbol filtrado
 ```
 
-Al buscar, las ramas se despliegan automáticamente (`searching` fuerza la expansión, `src/presentation/ui/pages/Settings/InterfaceTree.tsx:82`) y las filas sin coincidencia se eliminan.
+Al buscar, las ramas se despliegan automáticamente (`searching` fuerza la expansión, `src/presentation/ui/pages/Settings/InterfaceTree.tsx:88`) y las filas sin coincidencia se eliminan. Al salir de la búsqueda, el estado de expansión manual se descarta y vuelve a derivarse de la profundidad (`src/presentation/ui/pages/Settings/InterfaceTree.tsx:82-86`).
 
 ## Propagación a la captura
 

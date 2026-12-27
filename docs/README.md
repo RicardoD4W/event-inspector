@@ -17,7 +17,7 @@ No hay servidor, base de datos, cuentas ni API: todo se ejecuta en el navegador 
 |---|---|
 | [Contexto del sistema](architecture/c4-context.md) | Qué hace la extensión, para quién y qué sistemas externos toca |
 | [Contenedores](architecture/c4-containers.md) | Los cuatro guiones de la extensión y cómo se comunican |
-| [Despliegue](architecture/deployment.md) | Entornos, orden de build y carga en Chrome |
+| [Despliegue](architecture/deployment.md) | Entornos, orden de build, carga en Chrome, CI y empaquetado para la Chrome Web Store |
 | [Requisitos no funcionales](architecture/nfr.md) | Restricciones vigentes y objetivos aún sin decidir |
 
 ## Funcionalidades

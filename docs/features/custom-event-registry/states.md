@@ -7,7 +7,7 @@ sources:
   - src/presentation/ui/CaptureBridge.ts
   - src/presentation/ui/Panel.tsx
   - src/infrastructure/event-capture/NativeEventCapture.ts
-verified: 93016bb
+verified: 990e6ef
 status: current
 ---
 
@@ -50,5 +50,5 @@ stateDiagram-v2
 - **La pausa de los eventos custom depende de un mensaje asíncrono**: el hook solo conoce `isCapturing`, que se actualiza con el `postMessage` `__EVENT_INSPECTOR_SET_CAPTURE__`. `addEventRecord` no consulta `AppState.paused` (`src/infrastructure/event-capture/NativeEventCapture.ts:120-122,174`), de modo que un custom que ya está en vuelo puede registrarse tras pulsar pausa. Ninguna prueba cubre esta ventana.
 - **El cierre del panel no desactiva el hook**: al cerrar se reinicia la pausa a `false` y se llama a `stopCapture()`, que solo retira los escuchadores nativos (`src/presentation/entry/content-script.tsx:33-37`). La bandera `isCapturing` del hook conserva su valor, así que el hook puede seguir publicando custom sin panel abierto. Sin cobertura de prueba.
 - **El filtro de `enabledEvents` no actúa sobre los custom**: la lista de eventos habilitados solo enlaza y retira escuchadores nativos (`src/infrastructure/event-capture/NativeEventCapture.ts:75-95`); no existe forma de desactivar o filtrar por nombre los `CustomEvent`.
-- **El grupo «Custom» arranca colapsado**: `nativeCollapsed` y `customCollapsed` se inicializan en `true` (`src/presentation/ui/Panel.tsx:39-40`), lo que contradice la nota del `AGENTS.md` del proyecto («Custom section is expanded by default in the panel»). La contradicción no está resuelta en el código: `TBD (owner: TBD)`.
+- **El grupo «Custom» arranca colapsado**: `nativeCollapsed` y `customCollapsed` se inicializan en `true` (`src/presentation/ui/Panel.tsx:43-44`), lo que contradice la nota del `AGENTS.md` del proyecto («Custom section is expanded by default in the panel»). La contradicción no está resuelta en el código: `TBD (owner: TBD)`.
 - **El conjunto `pageHookInjectedTabs` vive en memoria del service worker**: si Chrome descarga el worker, el conjunto se pierde y la siguiente inyección repite el `executeScript`. Es seguro porque el hook es idempotente (`src/page-hook.js:2`), pero la reinyección no está garantizada hasta el siguiente clic en el icono.

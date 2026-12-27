@@ -3,10 +3,9 @@ title: "0004 — Capas Clean Architecture con dependencias hacia dentro"
 owner: TBD
 sources:
   - AGENTS.md
-  - historial de git (tracker `odd/tasks/clean-architecture-ui-refactor.md`, eliminado el 2026-12-27)
   - src/application/nativeInterfaces.ts
   - src/infrastructure/store/StateStore.ts
-verified: 93016bb
+verified: 990e6ef
 status: current
 ---
 

@@ -5,7 +5,7 @@ sources:
   - scripts/build.mjs
   - package.json
   - manifest.json
-verified: 93016bb
+verified: 990e6ef
 status: current
 ---
 
@@ -29,6 +29,8 @@ La reversión de una extensión de navegador consiste en volver a cargar un `dis
 | Manifiesto correcto | `node -e "console.log(require('./dist/manifest.json'))"` | `manifest_version: 3`, service worker de tipo `module` |
 | Captura en navegador real | `pnpm test:e2e` | Playwright monta el panel y captura un evento nativo |
 | Regresión de selección | `pnpm test` | La suite comprueba que la selección de Settings filtra la captura |
+| Paquete de publicación | `pnpm package:store` | ZIP en `store/package/` con `manifest.json` en la raíz |
+| Integración continua | `pnpm typecheck && pnpm test && pnpm test:e2e` | Mismo contrato que ejecuta `.github/workflows/ci.yml` |
 
 ## Reversión
 
@@ -40,4 +42,10 @@ No hay migraciones que revertir: la única persistencia es `event-inspector-conf
 
 ## Publicación
 
-No hay automatismo de publicación en el repositorio: ni empaquetado, ni credenciales de la Chrome Web Store, ni workflow de CI (`.github/` no existe). El proceso de salida a producción está sin definir y se documenta como pregunta abierta en [deployment](../architecture/deployment.md).
+El empaquetado está automatizado y la carga en la tienda es manual:
+
+1. `pnpm build` y `pnpm package:store` generan `store/package/event-inspector-<version>.zip` (`package.json:21`, `scripts/store/package-store-zip.mjs`).
+2. En el panel de la Chrome Web Store, «Upload new version» → subir ese ZIP.
+3. Escribir la versión y las notas de la versión → «Publish».
+
+No hay credenciales ni automatismo de publicación en el repositorio: el proceso de salida a producción depende de una persona con acceso al panel de la tienda. La versión vive en `manifest.json` y en `package.json`, y se suben a mano en ambos. La CI (`.github/workflows/ci.yml`) valida typecheck, tests y e2e en cada push y pull request, pero no publica nada.

@@ -4,7 +4,8 @@ owner: TBD
 sources:
   - src/**
   - scripts/**
-verified: 93016bb
+  - .github/workflows/**
+verified: 990e6ef
 status: current
 ---
 
@@ -30,9 +31,13 @@ Este proyecto no declara objetivos de servicio: no hay SLO, presupuesto de laten
 | Tamaño del bundle | Sin límite declarado | TBD |
 | Compatibilidad de navegador | Solo Chromium con Manifest V3 y `chrome.scripting` | `manifest.json:1-26` |
 | Iconos raster | Chrome no acepta SVG en el manifiesto: los PNG se renderizan desde `icons/icon.svg` con Chromium (Playwright), y por debajo de 48 px se simplifica el diseño | `manifest.json:6-11,19-24`, `scripts/generate-icons.mjs:18-19,21-42` |
+| Accesibilidad | El panel expone roles y etiquetas ARIA, declara una región viva para los eventos, inyecta un anillo de foco visible y respeta `prefers-reduced-motion` | `src/presentation/ui/Panel.tsx:171-195`, `src/presentation/ui/styles/focus.ts:14-28` |
+| Contraste de color | Los tokens del tema se ajustaron para que el texto atenuado y los contadores sean legibles sobre el fondo del panel | `src/presentation/ui/theme.ts:18-31`, `src/presentation/ui/pages/Settings/InterfaceTree.tsx:10-13` |
+| Iconos decorativos | Los SVG de la interfaz llevan `aria-hidden="true"`, de modo que no se anuncian | `src/icons/*.tsx` |
 
 ## Preguntas abiertas
 
 - ¿Se fija un máximo de eventos en memoria para evitar que una página con muchos eventos agote la pestaña? Hoy el registro no descarta nada (`src/infrastructure/store/StateStore.ts:47-49`).
 - ¿Se admite Firefox? El manifiesto y el código usan `chrome.*` de forma exclusiva.
 - ¿Se permite la petición a `fonts.googleapis.com` en el contexto de la página, o debe embeberse la tipografía para no hacer peticiones de red a páginas Visitadas?
+- ¿Se fija un presupuesto de tamaño del bundle? El paquete de publicación crece con cada icono y script, y nada lo mide.
