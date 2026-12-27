@@ -16,6 +16,7 @@ pnpm test:e2e         # end-to-end tests in Chromium (Playwright, needs dist/ bu
 pnpm test:all         # pnpm test + pnpm test:e2e
 pnpm typecheck        # tsc for src and for tests
 pnpm demo    # local server only (demo scenario, events lab, bundle harness)
+pnpm store:screenshots # Chrome Web Store screenshots, generated from the real panel (needs dist/)
 ```
 
 The actual build is in `scripts/build.mjs`, not just `vite build`. There is no
@@ -85,6 +86,10 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 - `demo/inspector-scenario.html` — Interactive scenario: panel deployed + one button per event variant
 - `demo/events-lab.html` — Automatic self-check of the capture matrix
 - `demo/test-custom-events.html` — Manual fixture for custom event capture
+- `store/listing.md` — Chrome Web Store listing material (descriptions, permissions justification, data disclosure)
+- `store/privacy-policy.md` — Privacy policy text for the store listing
+- `store/capture.html` — Page that mounts the built panel to capture the store screenshots
+- `scripts/store/capture-screenshots.mjs` — Reproducible 1280 × 800 screenshots of the panel
 - `src/domain/entities/NativeEventInterfaces.ts` — Native event catalogue (interface → parent → events), the only source of truth for the Settings grouping
 - `src/application/nativeInterfaces.ts` — Pure tree builder, subtree collection and search filter over the catalogue
 - `odd/tasks/native-event-interface-taxonomy.md` — Tracker of the native event interface taxonomy (closed)

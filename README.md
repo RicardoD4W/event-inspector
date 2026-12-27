@@ -21,6 +21,7 @@
 - **Target info** — Shows exactly which element triggered the event (CSS selector)
 - **Click to scroll** — Click any event in the list to jump to its target in the page
 - **Pause/Resume** — Toggle capture on/off without losing events
+- **Keyboard accessible** — Every control is reachable with Tab and shows a visible focus indicator; captured events are announced to screen readers
 
 ---
 
@@ -61,6 +62,25 @@ pnpm build
 2. Enable **Developer mode** (top right)
 3. Click **Load unpacked**
 4. Select the `dist/` folder
+
+---
+
+## 🏪 Chrome Web Store
+
+The listing material lives in [`store/`](./store):
+
+| File | Purpose |
+| --- | --- |
+| `store/listing.md` | Short and detailed descriptions, permissions justification, data usage disclosure, pre-publish checklist |
+| `store/privacy-policy.md` | Privacy policy text, ready to publish |
+| `store/screenshots/` | 1280 × 800 screenshots of the real panel |
+
+The screenshots are generated from the built panel, not edited by hand:
+
+```bash
+pnpm build            # the capture page mounts the real dist/ bundle
+pnpm store:screenshots
+```
 
 ---
 
