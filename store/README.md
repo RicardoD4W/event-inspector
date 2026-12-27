@@ -27,12 +27,17 @@ pnpm build               # compila dist/, requisito de las capturas y del vídeo
 pnpm store:screenshots   # store/screenshots/*.png
 pnpm store:promo        # store/promo/*.png
 pnpm demo:video          # store/video/event-inspector-demo.mp4 (necesita ffmpeg)
+pnpm demo:gif            # store/video/event-inspector-demo.gif (el README usa GIF)
 pnpm package:store       # store/package/event-inspector-<versión>.zip
 ```
 
 Las capturas se generan con `store/capture.html`, que monta el bundle real
 (`dist/content-script.js`) sobre una página de demo; no se editan a mano. Las
 imágenes promocionales se generan a partir del icono y los colores del panel.
+
+El README muestra el demo como GIF animado porque GitHub elimina el tag
+`<video>` del markdown; el MP4 sigue siendo el original y el que se sube a
+YouTube para el slot de vídeo de la tienda.
 
 ## Publicar la política de privacidad
 

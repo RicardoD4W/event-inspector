@@ -19,6 +19,7 @@ pnpm demo    # local server only (demo scenario, events lab, bundle harness)
 pnpm store:screenshots # Chrome Web Store screenshots, generated from the real panel (needs dist/)
 pnpm store:promo # small promo tile (440x280) and marquee promo title (1400x560)
 pnpm demo:video    # records the demo video for the README (needs dist/ and ffmpeg)
+pnpm demo:gif      # animated GIF for the README, converted from the MP4 (needs ffmpeg)
 pnpm package:store # packages store/package/event-inspector-<version>.zip for the Chrome Web Store
 ```
 
@@ -99,9 +100,11 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 - `scripts/store/package-store-zip.mjs` — Builds the Chrome Web Store ZIP (manifest.json at the root) into `store/package/`
 - `scripts/store/build-privacy-page.mjs` — Renders the privacy policy page published by the Pages workflow
 - `scripts/demo/record-demo-video.mjs` — Records the README demo video from the real panel
+- `scripts/demo/convert-demo-gif.mjs` — Converts that MP4 into the animated GIF the README embeds
 - `store/` — Single place with every Chrome Web Store artifact: listing, privacy policy, icon, screenshots, promo images, video and package
 - `store/README.md` — Maps every dashboard field to its file
-- `store/video/event-inspector-demo.mp4` — Demo video shown in the README
+- `store/video/event-inspector-demo.mp4` — Demo video: the master for the store promo slot and the direct download
+- `store/video/event-inspector-demo.gif` — Animated GIF the README embeds (GitHub strips the `<video>` tag)
 - `VERSION.md` — Release history: version, date, features and published artifacts
 - `LICENSE` — Proprietary terms (all rights reserved), the repository is public but not reusable
 - `src/domain/entities/NativeEventInterfaces.ts` — Native event catalogue (interface → parent → events), the only source of truth for the Settings grouping
@@ -166,3 +169,4 @@ Chrome Extension content scripts run in an **isolated JavaScript context** — t
 - The repository is proprietary: `LICENSE` is "all rights reserved". Never add an open-source license (MIT, Apache…) to the README, `package.json` or a `LICENSE` file, and never invite reuse of the code.
 - There are no change trackers: `SPECS/` was removed on 2026-12-18 and `odd/` on 2026-12-27. Do not recreate them; the history is in git.
 - `store/package/` is gitignored on purpose: the ZIP is a build artifact, regenerated with `pnpm build && pnpm package:store`.
+- GitHub strips `<video>` tags from markdown, so the README embeds an animated GIF instead of the MP4. Regenerate both with `pnpm demo:video` and `pnpm demo:gif` after any panel change; never embed an MP4 in the README.

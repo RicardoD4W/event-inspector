@@ -10,9 +10,9 @@
 
 ## 📹 Demo
 
-<video src="store/video/event-inspector-demo.mp4" width="900" controls>
-  <a href="store/video/event-inspector-demo.mp4">Download the demo video</a>
-</video>
+<img src="store/video/event-inspector-demo.gif" alt="Event Inspector capturing native and custom events on a checkout page" width="900" />
+
+[Watch the demo in MP4](store/video/event-inspector-demo.mp4)
 
 ---
 

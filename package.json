@@ -18,6 +18,7 @@
     "store:screenshots": "node scripts/store/capture-screenshots.mjs",
     "store:promo": "node scripts/store/capture-promo-assets.mjs",
     "demo:video": "node scripts/demo/record-demo-video.mjs",
+    "demo:gif": "node scripts/demo/convert-demo-gif.mjs",
     "package:store": "node scripts/store/package-store-zip.mjs"
   },
   "devDependencies": {
