@@ -3,7 +3,7 @@ title: "0003 — Taxonomía por interfaces nativas en lugar de categorías funci
 owner: TBD
 sources:
   - AGENTS.md
-  - odd/tasks/native-event-interface-taxonomy.md
+  - historial de git (tracker `odd/tasks/native-event-interface-taxonomy.md`, eliminado el 2026-12-27)
   - src/domain/entities/NativeEventInterfaces.ts
   - src/domain/entities/LegacyEventCategories.ts
 verified: 5b4c613
@@ -13,7 +13,7 @@ status: current
 # 0003. Taxonomía por interfaces nativas en lugar de categorías funcionales
 
 - **Status:** accepted
-- **Date:** TBD (no consta en el repositorio; el tracker del cambio está en `odd/tasks/native-event-interface-taxonomy.md`)
+- **Date:** TBD (no consta en el repositorio; el tracker del cambio se eliminó el 2026-12-27 y sigue en el historial de git)
 - **Deciders:** TBD
 - **Affects:** [selección de eventos](../features/settings-selection/README.md), [captura de eventos](../features/event-capture/README.md)
 - **Origen de la decisión:** reconstruido a partir de `AGENTS.md` y de las specs del cambio; no procede de una conversación registrada.
