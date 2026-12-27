@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Panel } from "../../src/presentation/ui/Panel";
+import { EventDetail } from "../../src/presentation/ui/pages/EventDetail/EventDetail";
+import { EventList } from "../../src/presentation/ui/pages/EventList/EventList";
 import type { EventRecord } from "../../src/domain/entities/EventRecord";
 
 vi.mock("../../src/infrastructure/store/ConfigStore", async (importOriginal) => {
@@ -99,5 +101,80 @@ describe("Panel accessibility", () => {
     expect(css).toContain(":focus-visible");
     expect(css).toContain("outline");
     expect(css).toContain("#event-inspector-container");
+  });
+
+  it("gives a name to every icon-only header action", () => {
+    renderPanel([makeEvent()]);
+
+    const clear = screen.getByRole("button", { name: "Clear events" });
+    const minimize = screen.getByRole("button", { name: "Minimize" });
+    const settings = screen.getByRole("button", { name: "Settings" });
+    const close = screen.getByRole("button", { name: "Close" });
+
+    expect(clear.getAttribute("aria-label")).toBe("Clear events");
+    expect(minimize.getAttribute("aria-label")).toBe("Minimize");
+    expect(settings.getAttribute("aria-label")).toBe("Settings");
+    expect(close.getAttribute("aria-label")).toBe("Close");
+  });
+
+  it("exposes the capture toggle state", () => {
+    renderPanel([makeEvent()]);
+
+    expect(
+      screen.getByRole("button", { name: "On" }).getAttribute("aria-pressed"),
+    ).toBe("true");
+  });
+
+  it("moves the panel with the arrow keys from the header", () => {
+    const { container } = renderPanel([makeEvent()]);
+
+    const header = screen.getByRole("button", { name: /arrow keys/i });
+    const host = container.firstElementChild as HTMLElement;
+    const before = host.style.left;
+
+    fireEvent.keyDown(header, { key: "ArrowLeft" });
+
+    expect(host.style.left).not.toBe(before);
+  });
+
+  it("announces the keyboard move in a status region", () => {
+    renderPanel([makeEvent()]);
+
+    const header = screen.getByRole("button", { name: /arrow keys/i });
+
+    fireEvent.keyDown(header, { key: "ArrowUp" });
+
+    expect(screen.getByRole("status").textContent).toMatch(/moved/i);
+  });
+
+  it("renders the event summary as a native button", () => {
+    render(
+      <EventDetail
+        event={makeEvent()}
+        onBack={vi.fn()}
+        onTargetClick={vi.fn()}
+      />,
+    );
+
+    const summary = screen.getByRole("button", { name: /click/ });
+
+    expect(summary.tagName).toBe("BUTTON");
+  });
+
+  it("exposes the event groups as lists", () => {
+    render(
+      <EventList
+        nativeEvents={[makeEvent()]}
+        customEvents={[]}
+        nativeCollapsed={false}
+        customCollapsed={false}
+        onToggleNative={vi.fn()}
+        onToggleCustom={vi.fn()}
+        onEventClick={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("list")).toBeTruthy();
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
   });
 });

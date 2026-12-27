@@ -87,6 +87,17 @@ export const headerStyles = {
     letterSpacing: "0.5px",
     color: THEME.accent,
   },
+  titleButton: {
+    background: "none",
+    border: "none",
+    padding: 0,
+    margin: 0,
+    font: "inherit",
+    color: "inherit",
+    letterSpacing: "inherit",
+    cursor: "grab",
+    textAlign: "left",
+  },
   actions: {
     display: "flex",
     gap: "6px",

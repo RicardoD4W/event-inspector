@@ -89,7 +89,7 @@ describe("EventDetail", () => {
     expect(onTargetClick).toHaveBeenCalledWith(target);
   });
 
-  it("calls onTargetClick when the summary is activated with the keyboard", () => {
+  it("calls onTargetClick when the summary is activated", () => {
     const target = document.createElement("button");
     const onTargetClick = vi.fn();
 
@@ -102,7 +102,9 @@ describe("EventDetail", () => {
     );
 
     const summary = screen.getByRole("button", { name: /mousedown/ });
-    fireEvent.keyDown(summary, { key: "Enter" });
+    expect(summary.tagName).toBe("BUTTON");
+
+    fireEvent.click(summary);
 
     expect(onTargetClick).toHaveBeenCalledTimes(1);
     expect(onTargetClick).toHaveBeenCalledWith(target);
