@@ -25,11 +25,11 @@ comprobaciones del proyecto con un workflow de CI.
 
 | ID | Specs | Tarea | Ruta | Commit |
 | --- | --- | --- | --- | --- |
-| T1 | S2, S3 | Script que convierte la política en una página HTML publicable | inline | pendiente |
-| T2 | S2 | Workflow de GitHub Pages que publica la política | inline | pendiente |
-| T3 | S4 | URL real en `store/listing.md` y `store/README.md` | inline | pendiente |
-| T4 | S5, S6, S7 | Workflow de CI con typecheck, test y e2e | inline | pendiente |
-| T5 | S5 | Verificación: CI en verde en GitHub y suite local en verde | inline | pendiente |
+| T1 | S2, S3 | Script que convierte la política en una página HTML publicable | inline | `e596cd3` |
+| T2 | S2 | Workflow de GitHub Pages que publica la política | inline | `e596cd3` |
+| T3 | S4 | URL real en `store/listing.md` y `store/README.md` | inline | `d8360b0` |
+| T4 | S5, S6, S7 | Workflow de CI con typecheck, test y e2e | inline | `4a0a1cd` |
+| T5 | S5 | Verificación: CI en verde en GitHub y suite local en verde | inline | `c471496` + registro en este commit |
 
 ## Log
 
@@ -47,3 +47,30 @@ comprobaciones del proyecto con un workflow de CI.
   permisos `pages: write` e `id-token: write`; si el repositorio no permite
   habilitar Pages desde Actions, el despliegue falla y habría que activar la
   fuente «GitHub Actions» en los ajustes.
+- L6 (incidente): el primer despliegue falló con «Resource not accessible by
+  integration»: el `GITHUB_TOKEN` no puede crear el sitio de Pages. Se resolvió
+  creando el sitio con la API de GitHub (`POST /repos/{owner}/{repo}/pages`
+  con `build_type: workflow`) desde la cuenta con permisos de administración;
+  el workflow ya encuentra el sitio y despliega.
+- L7 (ejecución): la política está publicada y accesible sin autenticación en
+  <https://ricardod4w.github.io/event-inspector/privacy-policy.html>
+  (HTTP 200), generada desde `store/privacy-policy.md`.
+- L8 (decisión): el CI usa `pnpm/action-setup` con la versión `12.14.0` (la del
+  pnpm local) pasada en el propio workflow, con Node 24 y caché de pnpm; el job
+  de e2e instala el Chromium de Playwright con
+  `playwright install --with-deps chromium`.
+- L9 (incidente): el primer CI falló en ambos jobs con
+  `ERR_PNPM_FROZEN_LOCKFILE_WITH_OUTDATED_LOCKFILE`: añadir
+  `"packageManager": "pnpm@12.14.0"` a `package.json` hace que pnpm 12 rastree
+  el gestor como `packageManagerDependencies` y reescriba el `pnpm-lock.yaml`
+  con un bloque duplicado, dejando el lockfile desactualizado. Arreglo: quitar
+  el campo del manifiesto (el lockfile vuelve a su estado original) y fijar la
+  versión en el workflow.
+- L10 (verificación): run `52116645182` en verde: job «Typecheck, bundle and
+  unit/integration tests» y job «End-to-end tests in Chromium», ambos
+  `success`; la publicación de la política (`52116364771`) también en verde.
+- L11 (advertencia de GitHub): las acciones usadas (`checkout@v4`,
+  `setup-node@v4`, `pnpm/action-setup@v4`, `configure-pages@v5`,
+  `upload-artifact@v4`) apuntan a Node 20, que GitHub ha marcado como
+  obsoleto; funcionan porque el runner las fuerza a Node 24, pero conviene
+  subirlas a la major siguiente cuando exista.
