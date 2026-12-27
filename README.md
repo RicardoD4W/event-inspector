@@ -10,12 +10,8 @@
 
 ## 📹 Demo
 
-The panel, live on a checkout page: native and custom events land in the list, the
-detail view shows the target and the payload, and the settings decide what is
-captured.
-
-<video src="docs/media/event-inspector-demo.mp4" width="900" controls>
-  <a href="docs/media/event-inspector-demo.mp4">Download the demo video</a>
+<video src="store/video/event-inspector-demo.mp4" width="900" controls>
+  <a href="store/video/event-inspector-demo.mp4">Download the demo video</a>
 </video>
 
 ---
@@ -130,27 +126,6 @@ Then open <http://127.0.0.1:8177/demo/inspector-scenario.html>.
 | Events | Detail | Settings |
 | --- | --- | --- |
 | <img src="store/screenshots/01-event-list.png" alt="Event list with native and custom events" /> | <img src="store/screenshots/02-event-detail.png" alt="Event detail with target, payload and event path" /> | <img src="store/screenshots/03-settings.png" alt="Settings with the native events grouped by DOM interface" /> |
-
----
-
-## 🏪 Chrome Web Store
-
-The listing material lives in [`store/`](./store):
-
-| File | Purpose |
-| --- | --- |
-| `store/listing.md` | Short and detailed descriptions, permissions justification, data usage disclosure, pre-publish checklist |
-| `store/privacy-policy.md` | Privacy policy text, ready to publish |
-| `store/screenshots/` | 1280 × 800 screenshots of the real panel |
-
-The screenshots and the demo video are generated from the built panel, not
-edited by hand:
-
-```bash
-pnpm build               # the capture page mounts the real dist/ bundle
-pnpm store:screenshots   # store/screenshots/*.png
-pnpm demo:video          # docs/media/event-inspector-demo.mp4
-```
 
 ---
 

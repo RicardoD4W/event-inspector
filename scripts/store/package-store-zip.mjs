@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DIST = path.join(ROOT, "dist");
-const OUT_DIR = path.join(ROOT, "release");
+const OUT_DIR = path.join(ROOT, "store", "package");
 
 const FILES = [
   "manifest.json",

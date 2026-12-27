@@ -106,12 +106,25 @@ panel with `pnpm store:screenshots`; do not edit them by hand.
 | `store/screenshots/02-event-detail.png` | The detail view of a captured event |
 | `store/screenshots/03-settings.png` | The settings view with the native events grouped by DOM interface |
 
+## 6.1 Other graphic assets
+
+| File | Dashboard field | Content |
+| --- | --- | --- |
+| `store/icon-128.png` | Store icon (128 × 128) | The extension icon |
+| `store/promo/small-promo-tile.png` | Small promo tile (440 × 280) | Icon and name |
+| `store/promo/marquee-promo-title.png` | Marquee promo title (1400 × 560) | Icon and name |
+| `store/video/event-inspector-demo.mp4` | Global promo video | The demo video; upload it to YouTube and paste that URL |
+
+Every file above lives in `store/`, the single place with the publication
+material. See `store/README.md`.
+
 ## 7. Pre-publish checklist
 
 - [ ] `pnpm build` succeeds and `dist/` contains the extension
 - [ ] `pnpm test` and `pnpm test:e2e` are green
 - [ ] `manifest.json` version matches the version typed in the dashboard
-- [ ] `icons/icon128.png` is the icon uploaded to the dashboard
+- [ ] The icon uploaded to the dashboard is `store/icon-128.png`
 - [ ] The privacy policy is published and its URL is in section 1
 - [ ] The screenshots in `store/screenshots/` are the ones uploaded
-- [ ] The ZIP uploaded to the dashboard is the built extension, not the repository
+- [ ] The promo images in `store/promo/` are uploaded
+- [ ] The ZIP uploaded to the dashboard is the built extension from `store/package/`, not the repository

@@ -17,7 +17,7 @@ import { chromium } from "@playwright/test";
 import { startServer } from "../verify/serve.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const OUTPUT_DIR = path.join(ROOT, "docs", "media");
+const OUTPUT_DIR = path.join(ROOT, "store", "video");
 const PORT = Number(process.env.PORT || 8189);
 const VIEWPORT = { width: 1280, height: 800 };
 
