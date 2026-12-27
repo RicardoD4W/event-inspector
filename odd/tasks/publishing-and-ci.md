@@ -20,6 +20,8 @@ comprobaciones del proyecto con un workflow de CI.
 - S6: el job de e2e necesita el Chromium de Playwright instalado.
 - S7: se respeta el gestor del proyecto (pnpm y su lockfile), sin `npm` ni
   `yarn`.
+- S8: el paquete de publicación es un ZIP con el `manifest.json` en la raíz,
+  generado de forma reproducible y sin dependencias añadidas.
 
 ## Tasks
 
@@ -30,6 +32,7 @@ comprobaciones del proyecto con un workflow de CI.
 | T3 | S4 | URL real en `store/listing.md` y `store/README.md` | inline | `d8360b0` |
 | T4 | S5, S6, S7 | Workflow de CI con typecheck, test y e2e | inline | `4a0a1cd` |
 | T5 | S5 | Verificación: CI en verde en GitHub y suite local en verde | inline | `c471496` + registro en este commit |
+| T6 | S8 | Empaquetado del ZIP para la Chrome Web Store, reproducible y sin dependencias | inline | `fc3953f` |
 
 ## Log
 
@@ -74,3 +77,13 @@ comprobaciones del proyecto con un workflow de CI.
   `upload-artifact@v4`) apuntan a Node 20, que GitHub ha marcado como
   obsoleto; funcionan porque el runner las fuerza a Node 24, pero conviene
   subirlas a la major siguiente cuando exista.
+- L12 (decisión): el ZIP se escribe con un escritor ZIP propio
+  (`scripts/store/package-store-zip.mjs`) en lugar de añadir una dependencia
+  como `archiver` o `jszip`: son unas 120 líneas, el resultado es
+  determinista (fecha fija en las entradas) y el proyecto no crece.
+- L13 (ejecución): `release/event-inspector-1.0.0.zip` con 9 ficheros y 90 kB;
+  el paquete se verificó extrayéndolo y cargándolo en Chromium con Playwright:
+  el service worker se registra, el panel se abre con el encabezado
+  «Event Inspector» y el manifiesto declara la versión 1.0.0.
+- L14 (verificación): CI en verde tras el commit de empaquetado (run
+  `52116…`, ambos jobs `success`).
