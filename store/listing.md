@@ -1,0 +1,103 @@
+# Chrome Web Store listing — Event Inspector
+
+Paste-ready content for the [Chrome Web Store dashboard](https://chrome.google.com/webstore/devconsole).
+Everything here is plain text; the dashboards are plain-text fields, so the
+markdown headings are only navigation.
+
+## 1. Item details
+
+| Field | Value |
+| --- | --- |
+| Name | `Event Inspector` |
+| Version | `1.0.0` (must match `manifest.json`) |
+| Category | `Developer Tools` |
+| Language | English |
+| Homepage URL | `https://github.com/RicardoD4W/event-inspector` |
+| Support URL | `https://github.com/RicardoD4W/event-inspector/issues` |
+| Privacy policy URL | *pending* — publish `store/privacy-policy.md` (GitHub Pages, a gist or the repository itself) and paste the final URL here |
+| Icon | `icons/icon128.png` (128 × 128) |
+
+## 2. Short description
+
+Max 132 characters, counted by the dashboard.
+
+```text
+Inspect every event a page fires: capture native DOM and custom events, see the target and pause the stream.
+```
+
+## 3. Detailed description
+
+Max 5000 characters.
+
+```text
+Event Inspector is a DevTools-style panel that shows every event a web page fires, as it happens.
+
+Native and custom events
+Every DOM event the browser dispatches is captured (click, input, submit, focus, keydown, pointer events and the rest), and so is every CustomEvent your own code dispatches, with its detail payload intact.
+
+One list, two streams
+Native and custom events are kept in separate groups, so you can read them side by side and tell at a glance which ones come from the browser and which ones come from the application.
+
+The target, not a guess
+Each captured event shows the element that triggered it as a CSS selector, plus the timestamp, the event properties and the composed path when the event crosses a shadow boundary.
+
+Jump to the element
+Click an event to scroll to its target and highlight it in the page, so you can see the element that misbehaved without hunting for it.
+
+Settings you actually control
+Choose which native events are captured, grouped by the DOM interface they belong to (Event, UIEvent, MouseEvent, PointerEvent...), toggle a whole branch with one click, and pick the colour used to highlight targets.
+
+Pause and clear
+Freeze the capture while you reproduce a problem, then clear the list when you start over.
+
+Comfortable in the dark
+The panel follows a DevTools-inspired dark palette and is fully operable with the keyboard: every control is reachable by Tab and shows a visible focus indicator.
+
+Private by design
+Event Inspector runs entirely in your browser. It has no account, no analytics, no network requests and no server: the events it captures never leave the page you are inspecting.
+```
+
+## 4. Permissions justification
+
+The dashboard asks for a justification per permission. Copy the third column.
+
+| Permission | Why it is needed | Justification text |
+| --- | --- | --- |
+| `activeTab` | Grants access to the page the user is looking at, only after they click the extension icon. | The extension captures events from the page the user is currently viewing. Access is requested only when the user activates the extension on that tab. |
+| `scripting` | Injects the capture hook into the page context. Chrome extensions run in an isolated world, so the hook that observes `dispatchEvent` has to be injected into the page itself. | The event capture hook must run in the page's own JavaScript context, because the isolated extension context cannot observe the events the page dispatches. It is injected only into the tab the user activates. |
+| `storage` | Persists the user's preferences (enabled events, highlight colour, panel position) between sessions, using `chrome.storage.local`. | The extension stores the user's settings (which events to capture, the highlight colour and the panel position) in local browser storage so they survive a browser restart. Nothing is sent anywhere. |
+
+## 5. Data usage disclosure
+
+Answer the dashboard questions as follows:
+
+| Question | Answer |
+| --- | --- |
+| Do you collect or share user data? | No |
+| Is data used for ads, credit or marketing? | No |
+| Is data used for purposes unrelated to the item? | No |
+| Does the item make network requests? | No |
+| Does the item download or execute remote code? | No |
+
+The extension is fully local: there is no server, no telemetry and no remote code.
+
+## 6. Screenshots
+
+Required size: 1280 × 800 or 640 × 400. The files are generated from the real
+panel with `pnpm store:screenshots`; do not edit them by hand.
+
+| File | Content |
+| --- | --- |
+| `store/screenshots/01-event-list.png` | The panel with native and custom events captured |
+| `store/screenshots/02-event-detail.png` | The detail view of a captured event |
+| `store/screenshots/03-settings.png` | The settings view with the native events grouped by DOM interface |
+
+## 7. Pre-publish checklist
+
+- [ ] `pnpm build` succeeds and `dist/` contains the extension
+- [ ] `pnpm test` and `pnpm test:e2e` are green
+- [ ] `manifest.json` version matches the version typed in the dashboard
+- [ ] `icons/icon128.png` is the icon uploaded to the dashboard
+- [ ] The privacy policy is published and its URL is in section 1
+- [ ] The screenshots in `store/screenshots/` are the ones uploaded
+- [ ] The ZIP uploaded to the dashboard is the built extension, not the repository
