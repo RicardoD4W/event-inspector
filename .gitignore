@@ -33,3 +33,5 @@ blob-report
 .agents/*
 .atl/*
 skills-lock.json
+# Generated privacy policy site
+site
