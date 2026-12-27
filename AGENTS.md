@@ -17,8 +17,9 @@ pnpm test:all         # pnpm test + pnpm test:e2e
 pnpm typecheck        # tsc for src and for tests
 pnpm demo    # local server only (demo scenario, events lab, bundle harness)
 pnpm store:screenshots # Chrome Web Store screenshots, generated from the real panel (needs dist/)
+pnpm store:promo # small promo tile (440x280) and marquee promo title (1400x560)
 pnpm demo:video    # records the demo video for the README (needs dist/ and ffmpeg)
-pnpm package:store # packages release/event-inspector-<version>.zip for the Chrome Web Store
+pnpm package:store # packages store/package/event-inspector-<version>.zip for the Chrome Web Store
 ```
 
 GitHub Actions (`.github/workflows/`): `ci.yml` runs `pnpm typecheck`, `pnpm test` and `pnpm test:e2e` on every push and pull request; `pages.yml` publishes the privacy policy to <https://ricardod4w.github.io/event-inspector/privacy-policy.html> from `store/privacy-policy.md`.
@@ -94,15 +95,13 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 - `store/privacy-policy.md` — Privacy policy text for the store listing
 - `store/capture.html` — Page that mounts the built panel to capture the store screenshots
 - `scripts/store/capture-screenshots.mjs` — Reproducible 1280 × 800 screenshots of the panel
-- `scripts/store/package-store-zip.mjs` — Builds the Chrome Web Store ZIP (manifest.json at the root)
+- `scripts/store/capture-promo-assets.mjs` — Reproducible small promo tile (440 × 280) and marquee promo title (1400 × 560)
+- `scripts/store/package-store-zip.mjs` — Builds the Chrome Web Store ZIP (manifest.json at the root) into `store/package/`
 - `scripts/demo/record-demo-video.mjs` — Records the README demo video from the real panel
-- `docs/media/event-inspector-demo.mp4` — Demo video shown in the README
+- `store/` — Single place with every Chrome Web Store artifact: listing, privacy policy, icon, screenshots, promo images, video and package
+- `store/video/event-inspector-demo.mp4` — Demo video shown in the README
 - `src/domain/entities/NativeEventInterfaces.ts` — Native event catalogue (interface → parent → events), the only source of truth for the Settings grouping
 - `src/application/nativeInterfaces.ts` — Pure tree builder, subtree collection and search filter over the catalogue
-- `odd/tasks/native-event-interface-taxonomy.md` — Tracker of the native event interface taxonomy (closed)
-- `odd/tasks/structure-simplification.md` — Tracker of the structural simplification (closed)
-- `odd/tasks/clean-architecture-ui-refactor.md` — Tracker of the Clean Architecture refactor (closed)
-- `odd/tasks/testing-suite.md` — Tracker of the testing suite (closed)
 - `docs/architecture/**` — C4 context and containers, deployment and non-functional requirements
 - `docs/glossary.md` — Domain glossary
 - [.agents/model-assignments.md](./.agents/model-assignments.md) — Model assignments for SDD phases
