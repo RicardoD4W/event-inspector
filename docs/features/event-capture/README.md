@@ -6,7 +6,7 @@ sources:
   - src/page-hook.js
   - src/presentation/ui/CaptureBridge.ts
   - src/infrastructure/store/StateStore.ts
-verified: 035211c
+verified: 93016bb
 status: current
 ---
 
@@ -57,3 +57,4 @@ flowchart TB
 ## Ver también
 
 - [Modelo de datos](data.md) · [Estados](states.md) · [Flujos](flows.md) · ADRs: [0001](../../adr/0001-injectar-el-page-hook-en-el-contexto-main.md), [0002](../../adr/0002-un-solo-dialecto-de-selectores-css.md)
+- [Registro de CustomEvents](../custom-event-registry/README.md) — el camino custom de la captura, en detalle

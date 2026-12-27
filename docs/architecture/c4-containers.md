@@ -8,7 +8,7 @@ sources:
   - src/presentation/entry/content-script.tsx
   - src/page-hook.js
   - src/bootstrap.ts
-verified: 035211c
+verified: 93016bb
 status: current
 ---
 
@@ -47,9 +47,13 @@ flowchart LR
 | Bootstrap | TypeScript → IIFE | Precarga la tipografía JetBrains Mono antes de que arranque el panel | `src/bootstrap.ts` | `dist/bootstrap.js` |
 | Almacén de configuración | API `chrome.storage.local` | Persiste `panelPosition`, `enabledEvents` y `highlightColor` | `src/infrastructure/store/ConfigStore.ts` | Almacenamiento del perfil de Chrome |
 
+## Iconos
+
+Los iconos de la extensión (`icons/`) son PNG raster estáticos generados desde un maestro vectorial (`icons/icon.svg`, `scripts/generate-icons.mjs`). El manifiesto los declara en `icons` y `action.default_icon` (`manifest.json:6-11,19-24`) y el build los copia a `dist/icons/` (`scripts/build.mjs:146-154`). No son un contenedor en tiempo de ejecución: no ejecutan código ni cargan recursos remotos.
+
 ## Orden de arranque
 
-1. `scripts/build.mjs` compila en este orden: `bootstrap.js` → `content-script.js` → `background.js`, y después copia `manifest.json` y `page-hook.js` a `dist/` (`scripts/build.mjs:137-147`).
+1. `scripts/build.mjs` compila en este orden: `bootstrap.js` → `content-script.js` → `background.js`, y después copia `manifest.json`, `page-hook.js` y la carpeta `icons/` a `dist/` (`scripts/build.mjs:158-168`; `copyIcons`, `scripts/build.mjs:146-154`). Antes limpia los artefactos anteriores, incluida la carpeta `icons/` (`scripts/build.mjs:48-61`).
 2. El service worker responde al clic en el icono con `chrome.action.onClicked` (`src/background.ts:52`).
 3. `injectScripts` inyecta primero `page-hook.js` con `world: "MAIN"` y después `bootstrap.js` + `content-script.js` en el contexto aislado (`src/background.ts:21-32`).
 4. El service worker envía `{ action: 'toggle' }` al content script; si el script aún no está listo, reintenta a los 500 ms (`src/background.ts:61-71`).

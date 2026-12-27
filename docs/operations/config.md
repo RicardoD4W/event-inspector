@@ -7,7 +7,7 @@ sources:
   - manifest.json
   - scripts/dev.mjs
   - scripts/build.mjs
-verified: 035211c
+verified: 93016bb
 status: current
 ---
 
@@ -44,4 +44,8 @@ Al leer la configuración, `normalizeConfig` prefiere `enabledEvents`; si no exi
 | `scripting` | `chrome.scripting.executeScript`, incluida la inyección con `world: "MAIN"` |
 | `storage` | Persistir la configuración en `chrome.storage.local` |
 
-El manifiesto publicado **no** declara `host_permissions` ni un bloque `content_scripts`: la inyección es imperativa (`manifest.json:1-13`). Las pruebas e2e añaden `host_permissions: ["<all_urls>"]` a una copia del `dist/` para poder inyectar en su fixture (`tests/e2e/extension.spec.ts:41-55`).
+El manifiesto publicado **no** declara `host_permissions` ni un bloque `content_scripts`: la inyección es imperativa (`manifest.json:1-26`). Las pruebas e2e añaden `host_permissions: ["<all_urls>"]` a una copia del `dist/` para poder inyectar en su fixture (`tests/e2e/extension.spec.ts:41-55`).
+
+## Iconos
+
+`manifest.json` declara `icons` y `action.default_icon` con rutas a PNG del propio repositorio (`manifest.json:6-11,19-24`): `icons/icon{16,32,48,128}.png`, copiados a `dist/icons/` por el build (`scripts/build.mjs:146-154`). El maestro es `icons/icon.svg` y los PNG se regeneran con `pnpm icons` (`package.json:15`, `scripts/generate-icons.mjs`). No son configuración ni permisos: no admiten valores distintos por entorno y no cambian el comportamiento de la extensión.

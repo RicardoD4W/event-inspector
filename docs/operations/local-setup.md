@@ -6,7 +6,7 @@ sources:
   - scripts/build.mjs
   - scripts/dev.mjs
   - scripts/verify/serve.mjs
-verified: 035211c
+verified: 93016bb
 status: current
 ---
 
@@ -39,6 +39,8 @@ pnpm build
 #    -> seleccionar la carpeta dist/
 ```
 
+Los iconos ya están en el repositorio (`icons/icon.svg` y los PNG derivados), así que el build no los regenera: solo los copia a `dist/icons/` (`scripts/build.mjs:146-154`). Si cambia el diseño del icono, se regeneran con `pnpm icons` (`package.json:15`), que necesita Chromium de Playwright.
+
 Para el ciclo de desarrollo con reconstrucción automática y servidor local de demo:
 
 ```bash
@@ -51,7 +53,7 @@ pnpm dev
 
 | Qué | Cómo | Salida esperada |
 |---|---|---|
-| Build correcto | `pnpm build` | `✅ Build complete!` (`scripts/build.mjs:148`) |
+| Build correcto | `pnpm build` | `✅ Build complete!` (`scripts/build.mjs:168`) |
 | Bundle real en jsdom | `pnpm test` | Pruebas de bundle (`scripts/test-bundle.mjs`) + unitarias + de integración en verde |
 | Extensión en Chromium real | `pnpm test:e2e` | Playwright carga `dist/` y conduce el panel |
 | Extensión a mano | Cargar `dist/` y pulsar el icono en cualquier página | El panel aparece y lista los eventos al interactuar |
@@ -62,7 +64,7 @@ pnpm dev
 | Síntoma | Causa | Solución |
 |---|---|---|
 | El panel no aparece al pulsar el icono | El content script no está listo y el mensaje `toggle` se pierde | El service worker reintenta a los 500 ms (`src/background.ts:62-71`); si persiste, recargar la pestaña |
-| No se capturan `CustomEvent` | El page hook no está inyectado en el contexto MAIN | Comprobar que `dist/page-hook.js` existe (se copia en el build, `scripts/build.mjs:131`) y que la pestaña se ha recargado tras la inyección |
+| No se capturan `CustomEvent` | El page hook no está inyectado en el contexto MAIN | Comprobar que `dist/page-hook.js` existe (se copia en el build, `scripts/build.mjs:140-144`) y que la pestaña se ha recargado tras la inyección |
 | Los eventos del propio panel aparecen en la lista | El root del panel no está registrado como zona excluida | `setPanelRoot` se llama al montar (`src/presentation/ui/PanelHost.tsx:49`); solo falla si el panel se montó sin host |
 | `pnpm test` falla antes de las pruebas | El build previo falló | Ejecutar `pnpm build` y leer el error del compilador |
 | La demo no carga | El puerto 8177 está ocupado | `PORT=8180 pnpm dev` |

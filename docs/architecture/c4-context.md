@@ -6,7 +6,7 @@ sources:
   - src/background.ts
   - src/presentation/entry/content-script.tsx
   - src/page-hook.js
-verified: 035211c
+verified: 93016bb
 status: current
 ---
 

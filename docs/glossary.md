@@ -5,7 +5,7 @@ sources:
   - src/domain/entities/**
   - src/presentation/ui/CaptureBridge.ts
   - src/infrastructure/event-capture/NativeEventCapture.ts
-verified: 035211c
+verified: 93016bb
 status: current
 ---
 
@@ -19,6 +19,8 @@ status: current
 | Page hook | Guión inyectado con `world: "MAIN"` que parchea `dispatchEvent` en el contexto de la página. | Content script. | `src/page-hook.js:1` |
 | Contexto MAIN | Contexto JavaScript de la página, donde vive el `window` original y sus prototipos. | Contexto aislado del content script. | `src/background.ts:21-25` |
 | Registro de eventos | Almacén en memoria de los eventos capturados y del flag de pausa; los eventos más recientes van primero. | Configuración persistida. | `globalEventStore` (`src/infrastructure/store/StateStore.ts:75`) |
+| Grupo «Custom» | Bloque de la lista del panel que agrupa los registros con `eventType = "custom"`; arranca colapsado. | Registro de eventos: el grupo es una vista del registro, no un almacén. | `src/presentation/ui/pages/EventList/EventList.tsx:86-92`, `src/presentation/ui/Panel.tsx:36-37` |
+| Camino compuesto | Ruta que recorre un evento desde su origen hasta la raíz, con sus selectores CSS; se usa para localizar el objetivo. | Descriptor de elemento: el descriptor es una pieza del camino. | `composedPathSelectors` (`src/domain/entities/EventRecord.ts:19`) |
 | Pausa | Flag booleano del registro que detiene la incorporación de eventos nuevos sin cerrar el panel. | Minimizar: colapsa la vista, no la captura. | `EventStore.togglePaused` (`src/infrastructure/store/StateStore.ts:67`) |
 | Configuración | Objeto persistido en `chrome.storage.local` con posición del panel, eventos habilitados y color de resaltado. | Registro de eventos: la configuración no guarda eventos capturados. | `AppConfig` (`src/domain/entities/AppConfig.ts:17`), `ConfigStore` (`src/infrastructure/store/ConfigStore.ts:11`) |
 | Eventos habilitados | Lista de nombres de eventos que filtra la captura; es a la vez lo que se guarda y lo que se escucha. | Categorías heredadas: la taxonomía por categorías ya no se persiste. | `AppConfig.enabledEvents` (`src/domain/entities/AppConfig.ts:19`) |

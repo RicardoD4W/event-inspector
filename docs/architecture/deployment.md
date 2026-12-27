@@ -6,7 +6,7 @@ sources:
   - scripts/dev.mjs
   - manifest.json
   - package.json
-verified: 035211c
+verified: 93016bb
 status: current
 ---
 
@@ -16,7 +16,7 @@ No hay entorno de servidor: la «instalación» es una carpeta `dist/` que Chrom
 
 ```mermaid
 flowchart TB
-    dev["Desarrollador"] -->|"pnpm build"| dist["dist/<br/>bootstrap.js, content-script.js,<br/>background.js, page-hook.js, manifest.json"]
+    dev["Desarrollador"] -->|"pnpm build"| dist["dist/<br/>bootstrap.js, content-script.js,<br/>background.js, page-hook.js,<br/>manifest.json, icons/"]
     dist -->|"Load unpacked"| chrome["Chrome del desarrollador"]
     dist -.->|"paquete de publicación"| store["Chrome Web Store<br/>(sin configuración en el repo)"]
 ```
@@ -29,13 +29,14 @@ flowchart TB
 
 ## Flujo de despliegue
 
-1. `pnpm typecheck` — valida `src/` y `tests/` (`package.json:11`).
-2. `pnpm build` — `tsc -p tsconfig.json` y después `node scripts/build.mjs` (`package.json:8`).
-3. `pnpm test` — build + pruebas de bundle en jsdom + unitarias y de integración (`package.json:10`).
-4. `pnpm test:e2e` — build + Playwright en Chromium con la extensión desenpaquetada (`package.json:12`).
-5. Carga manual en `chrome://extensions` → «Load unpacked» → carpeta `dist/`.
+1. `pnpm icons` — regenera los PNG de `icons/` desde el maestro `icons/icon.svg` con Chromium (Playwright). Solo hace falta si cambia el diseño del icono (`package.json:15`, `scripts/generate-icons.mjs:44-70`).
+2. `pnpm typecheck` — valida `src/` y `tests/` (`package.json:14`).
+3. `pnpm build` — `tsc -p tsconfig.json` y después `node scripts/build.mjs` (`package.json:8`).
+4. `pnpm test` — build + pruebas de bundle en jsdom + unitarias y de integración (`package.json:9`).
+5. `pnpm test:e2e` — build + Playwright en Chromium con la extensión desenpaquetada (`package.json:12`).
+6. Carga manual en `chrome://extensions` → «Load unpacked» → carpeta `dist/`.
 
-El build es el único punto de entrada: `scripts/build.mjs` limpia los artefactos anteriores de `dist/`, compila cada guión y copia el manifiesto (`scripts/build.mjs:137-147`).
+El build es el único punto de entrada: `scripts/build.mjs` limpia los artefactos anteriores de `dist/` (incluida la carpeta `icons/`), compila cada guión y copia el manifiesto, el page hook y los iconos (`scripts/build.mjs:158-168`).
 
 ## Entornos
 
@@ -45,3 +46,4 @@ No hay configuración por entorno: `scripts/build.mjs` define siempre `process.e
 
 - No hay workflows de CI (`.github/`) en el repositorio: no se sabe qué se ejecuta automáticamente en cada push.
 - No hay empaquetado (`zip`) ni publicación automatizada: el proceso de salida a producción está sin definir.
+- El paquete de publicación tiene que incluir `dist/icons/`: si se empaqueta solo el manifiesto y los guiones, el `manifest.json:6-11,19-24` apuntará a iconos inexistentes y Chrome cargará la extensión sin icono.

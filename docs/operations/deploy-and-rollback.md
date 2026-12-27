@@ -5,7 +5,7 @@ sources:
   - scripts/build.mjs
   - package.json
   - manifest.json
-verified: 035211c
+verified: 93016bb
 status: current
 ---
 
@@ -15,8 +15,8 @@ La reversión de una extensión de navegador consiste en volver a cargar un `dis
 
 ## Despliegue
 
-1. `pnpm typecheck` — valida `src/` y `tests/` (`package.json:11`).
-2. `pnpm test` — build + pruebas de bundle en jsdom + unitarias + de integración (`package.json:10`).
+1. `pnpm typecheck` — valida `src/` y `tests/` (`package.json:14`).
+2. `pnpm test` — build + pruebas de bundle en jsdom + unitarias + de integración (`package.json:9`).
 3. `pnpm test:e2e` — build + Playwright en Chromium con la extensión desenpaquetada (`package.json:12`).
 4. `pnpm build` — genera `dist/` (`package.json:8`).
 5. Carga en Chrome: `chrome://extensions` → «Load unpacked» → carpeta `dist/`.
@@ -25,7 +25,7 @@ La reversión de una extensión de navegador consiste en volver a cargar un `dis
 
 | Comprobación | Comando | Criterio |
 |---|---|---|
-| Artefactos presentes | `ls dist` | `bootstrap.js`, `content-script.js`, `background.js`, `page-hook.js`, `manifest.json` |
+| Artefactos presentes | `ls dist` | `bootstrap.js`, `content-script.js`, `background.js`, `page-hook.js`, `manifest.json`, `icons/icon{16,32,48,128}.png` |
 | Manifiesto correcto | `node -e "console.log(require('./dist/manifest.json'))"` | `manifest_version: 3`, service worker de tipo `module` |
 | Captura en navegador real | `pnpm test:e2e` | Playwright monta el panel y captura un evento nativo |
 | Regresión de selección | `pnpm test` | La suite comprueba que la selección de Settings filtra la captura |
@@ -33,7 +33,7 @@ La reversión de una extensión de navegador consiste en volver a cargar un `dis
 ## Reversión
 
 1. Conservar el `dist/` bueno antes de reconstruir: `cp -r dist dist.backup`.
-2. Reconstruir con el código anterior: `git checkout <commit-anterior> -- src/ scripts/ manifest.json && pnpm build`.
+2. Reconstruir con el código anterior: `git checkout <commit-anterior> -- src/ scripts/ manifest.json icons/ && pnpm build`.
 3. En `chrome://extensions`, pulsar «Recargar» sobre la extensión; para volver a una versión anterior, cargar el `dist.backup` con «Load unpacked».
 
 No hay migraciones que revertir: la única persistencia es `event-inspector-config` en `chrome.storage.local`. Si una versión nueva cambia el formato de la configuración, el cambio se deshace limpiando esa clave desde la consola del service worker o restaurando el valor anterior; la migración heredada (`enabledCategories` → `enabledEvents`) solo lee, nunca borra el formato anterior (`src/infrastructure/store/ConfigStore.ts:24-36`).

@@ -4,7 +4,7 @@ owner: TBD
 sources:
   - src/**
   - scripts/**
-verified: 035211c
+verified: 93016bb
 status: current
 ---
 
@@ -28,7 +28,8 @@ Este proyecto no declara objetivos de servicio: no hay SLO, presupuesto de laten
 | Aislamiento de contexto | El content script no comparte prototipos con la página; el page hook debe inyectarse con `world: "MAIN"` | `AGENTS.md` (§ Context Isolation), `src/background.ts:21-25` |
 | Sin polyfills en runtime | `process.env.NODE_ENV` se sustituye en tiempo de build | `AGENTS.md`, `scripts/build.mjs:22` |
 | Tamaño del bundle | Sin límite declarado | TBD |
-| Compatibilidad de navegador | Solo Chromium con Manifest V3 y `chrome.scripting` | `manifest.json:1-13` |
+| Compatibilidad de navegador | Solo Chromium con Manifest V3 y `chrome.scripting` | `manifest.json:1-26` |
+| Iconos raster | Chrome no acepta SVG en el manifiesto: los PNG se renderizan desde `icons/icon.svg` con Chromium (Playwright), y por debajo de 48 px se simplifica el diseño | `manifest.json:6-11,19-24`, `scripts/generate-icons.mjs:18-19,21-42` |
 
 ## Preguntas abiertas
 

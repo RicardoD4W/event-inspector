@@ -26,6 +26,7 @@ No hay servidor, base de datos, cuentas ni API: todo se ejecuta en el navegador 
 |---|---|
 | [Captura de eventos](features/event-capture/README.md) | Convierte eventos del DOM y `CustomEvent` en registros del panel ([datos](features/event-capture/data.md) · [estados](features/event-capture/states.md) · [flujos](features/event-capture/flows.md)) |
 | [Selección de eventos](features/settings-selection/README.md) | Ajustes: qué eventos se capturan, agrupados por interfaz nativa del DOM ([datos](features/settings-selection/data.md) · [flujos](features/settings-selection/flows.md)) |
+| [Registro de CustomEvents](features/custom-event-registry/README.md) | Captura los `CustomEvent` que dispara la página y los registra en el grupo «Custom» del panel ([datos](features/custom-event-registry/data.md) · [estados](features/custom-event-registry/states.md) · [flujos](features/custom-event-registry/flows.md)) |
 | [Panel de inspección](features/panel-inspector/README.md) | Lista de eventos, detalle, navegación y resaltado del objetivo ([estados](features/panel-inspector/states.md) · [flujos](features/panel-inspector/flows.md)) |
 
 ## Decisiones
