@@ -594,7 +594,7 @@ export const settingsStyles = {
     flexShrink: 0,
     boxSizing: "border-box",
     background: THEME.bgDark,
-    border: `1px solid ${THEME.border}`,
+    border: `1px solid ${THEME.borderLight}`,
     borderRadius: "6px",
     padding: "0 10px",
     color: THEME.fg,
@@ -627,6 +627,8 @@ export const settingsStyles = {
   categoryCheckbox: {
     width: "16px",
     height: "16px",
+    padding: "4px",
+    boxSizing: "content-box",
     accentColor: THEME.accentGreen,
     cursor: "pointer",
   },
@@ -683,6 +685,8 @@ export const settingsStyles = {
   eventCheckbox: {
     width: "14px",
     height: "14px",
+    padding: "5px",
+    boxSizing: "content-box",
     accentColor: THEME.accentGreen,
     cursor: "pointer",
   },
@@ -708,7 +712,7 @@ export const settingsStyles = {
   colorText: {
     flex: 1,
     background: THEME.bgDark,
-    border: `1px solid ${THEME.border}`,
+    border: `1px solid ${THEME.borderLight}`,
     borderRadius: "4px",
     padding: "6px 10px",
     color: THEME.fg,

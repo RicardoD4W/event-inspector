@@ -9,11 +9,23 @@ export interface PanelPosition {
   y: number;
 }
 
+function clampPosition(position: PanelPosition): PanelPosition {
+  const maxX = window.innerWidth - LAYOUT.panelWidth - LAYOUT.rightMargin;
+  const maxY = window.innerHeight - LAYOUT.panelMinHeight - LAYOUT.edgeMargin;
+
+  return {
+    x: Math.max(LAYOUT.edgeMargin, Math.min(maxX, position.x)),
+    y: Math.max(LAYOUT.edgeMargin, Math.min(maxY, position.y)),
+  };
+}
+
 export function usePanelPosition() {
-  const [position, setPosition] = useState<PanelPosition>({
-    x: window.innerWidth - LAYOUT.panelInitialOffset - LAYOUT.rightMargin,
-    y: LAYOUT.edgeMargin,
-  });
+  const [position, setPosition] = useState<PanelPosition>(() =>
+    clampPosition({
+      x: window.innerWidth - LAYOUT.panelInitialOffset - LAYOUT.rightMargin,
+      y: LAYOUT.edgeMargin,
+    }),
+  );
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [statusMessage, setStatusMessage] = useState("");
@@ -68,13 +80,10 @@ export function usePanelPosition() {
 
   const movePanel = useCallback(
     (deltaX: number, deltaY: number) => {
-      const maxX = window.innerWidth - LAYOUT.panelWidth - LAYOUT.rightMargin;
-      const maxY = window.innerHeight - LAYOUT.panelMinHeight - LAYOUT.edgeMargin;
-
-      const next = {
-        x: Math.max(LAYOUT.edgeMargin, Math.min(maxX, position.x + deltaX)),
-        y: Math.max(LAYOUT.edgeMargin, Math.min(maxY, position.y + deltaY)),
-      };
+      const next = clampPosition({
+        x: position.x + deltaX,
+        y: position.y + deltaY,
+      });
 
       setPosition(next);
       setStatusMessage(
@@ -107,6 +116,15 @@ export function usePanelPosition() {
     },
     [movePanel],
   );
+
+  useEffect(() => {
+    const handleResize = () => {
+      setPosition((current) => clampPosition(current));
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   return {
     position,

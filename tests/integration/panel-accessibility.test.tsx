@@ -177,4 +177,30 @@ describe("Panel accessibility", () => {
     expect(screen.getByRole("list")).toBeTruthy();
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
   });
+
+  it("exposes the panel as a named region", () => {
+    renderPanel([makeEvent()]);
+
+    expect(screen.getByRole("region", { name: "Event Inspector" })).toBeTruthy();
+  });
+
+  it("keeps the panel inside the viewport on narrow windows", () => {
+    const originalWidth = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", {
+      value: 320,
+      configurable: true,
+    });
+
+    try {
+      const { container } = renderPanel([makeEvent()]);
+      const host = container.firstElementChild as HTMLElement;
+
+      expect(parseInt(host.style.left)).toBeGreaterThanOrEqual(20);
+    } finally {
+      Object.defineProperty(window, "innerWidth", {
+        value: originalWidth,
+        configurable: true,
+      });
+    }
+  });
 });

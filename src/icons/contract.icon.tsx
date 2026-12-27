@@ -14,6 +14,7 @@ export function ContractIcon({ style }: IconProps) {
       stroke="currentColor"
       className="size-6"
       style={style}
+      aria-hidden="true"
     >
       <path
         strokeLinecap="round"

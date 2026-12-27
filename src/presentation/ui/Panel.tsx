@@ -169,6 +169,8 @@ export function Panel(props: PanelProps) {
       }}
     >
       <div
+        role="region"
+        aria-label="Event Inspector"
         style={{
           ...panelStyles.panel,
           ...(isDetail && !isExiting ? panelStyles.panelExpanded : {}),

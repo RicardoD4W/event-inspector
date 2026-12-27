@@ -15,18 +15,19 @@ export const THEME = {
   // Foregrounds
   fg: "#ECEFF4",
   fgMuted: "#D8DEE9",
-  fgDim: "#8899A6",
+  fgDim: "#A8B4BF",
 
   // Accents
   accent: "#88C0D0",      // Cyan
   accentGreen: "#A3BE8C",  // Green
   accentBlue: "#81A1C1",   // Blue
   accentOrange: DEFAULT_HIGHLIGHT_COLOR,  // Orange
-  accentRed: "#BF616A",     // Red
+  accentOrangeSoft: "#E09E88",  // Orange readable as text
+  accentRed: "#A84F58",     // Red
 
   // Borders
-  border: "#4C566A",
-  borderLight: "#5E6578",
+  border: "#6B7387",
+  borderLight: "#78829A",
 
   // Shadows
   shadow: "rgba(0, 0, 0, 0.4)",

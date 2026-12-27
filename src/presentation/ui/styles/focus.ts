@@ -16,4 +16,13 @@ export const FOCUS_STYLE_TEXT = [
   `  outline: 2px solid ${THEME.accent};`,
   `  outline-offset: 2px;`,
   `}`,
+  `@media (prefers-reduced-motion: reduce) {`,
+  `  ${PANEL_CONTAINER_SELECTOR} *,`,
+  `  ${PANEL_CONTAINER_SELECTOR} *::before,`,
+  `  ${PANEL_CONTAINER_SELECTOR} *::after {`,
+  `    transition-duration: 0.01ms !important;`,
+  `    animation-duration: 0.01ms !important;`,
+  `    animation-iteration-count: 1 !important;`,
+  `  }`,
+  `}`,
 ].join("\n");

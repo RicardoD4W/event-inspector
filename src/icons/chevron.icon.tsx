@@ -15,6 +15,7 @@ export function ChevronIcon({ style, size = 12 }: IconProps) {
       stroke="currentColor"
       strokeWidth={2}
       style={style}
+      aria-hidden="true"
     >
       <path
         strokeLinecap="round"
