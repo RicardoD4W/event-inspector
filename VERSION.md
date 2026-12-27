@@ -47,5 +47,7 @@ La publicación es automática cuando Google aprueba la versión.
 
 ### Nota de licencia
 
-Proyecto privado: todos los derechos reservados. No se concede permiso para usar,
-copiar, modificar ni distribuir el código.
+Proyecto privado: todos los derechos reservados. Se puede leer y marcar con una
+estrella, pero no se concede permiso para usar, copiar, modificar, publicar,
+distribuir, monetizar ni crear obras derivadas sin autorización previa por
+escrito. Ver `LICENSE`.

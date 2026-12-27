@@ -131,8 +131,10 @@ Then open <http://127.0.0.1:8177/demo/inspector-scenario.html>.
 
 ## 📝 License
 
-Private project — all rights reserved. No permission is granted to use, copy,
-modify or distribute this code.
+Private project — all rights reserved. You are welcome to read it and star it,
+but no permission is granted to use, copy, modify, publish, distribute,
+monetize or create derivative works from this code without the author's prior
+written permission. See [`LICENSE`](./LICENSE).
 
 ---
 
