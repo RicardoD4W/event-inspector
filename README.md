@@ -131,7 +131,8 @@ Then open <http://127.0.0.1:8177/demo/inspector-scenario.html>.
 
 ## 📝 License
 
-MIT — feel free to use, modify, and distribute.
+Private project — all rights reserved. No permission is granted to use, copy,
+modify or distribute this code.
 
 ---
 
