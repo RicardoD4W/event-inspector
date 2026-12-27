@@ -589,7 +589,6 @@ export const settingsStyles = {
     color: THEME.fg,
     fontFamily: FONTS.ui,
     fontSize: "12px",
-    outline: "none",
   },
   sectionTitle: {
     margin: "0 0 10px 0",
@@ -704,5 +703,20 @@ export const settingsStyles = {
     color: THEME.fg,
     fontFamily: FONTS.mono,
     fontSize: "12px",
+  },
+} satisfies Record<string, CSSProperties>;
+
+export const a11yStyles = {
+  liveRegion: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    margin: "-1px",
+    padding: 0,
+    overflow: "hidden",
+    clip: "rect(0 0 0 0)",
+    clipPath: "inset(50%)",
+    whiteSpace: "nowrap",
+    border: 0,
   },
 } satisfies Record<string, CSSProperties>;

@@ -21,7 +21,9 @@ import {
 import { DEFAULT_HIGHLIGHT_COLOR } from "../../domain/entities/AppConfig";
 import { EXIT_DELAY_MS } from "./theme";
 import { LAYOUT } from "./styles/layout";
-import { hostStyles, panelStyles } from "./styles/components";
+import { a11yStyles, hostStyles, panelStyles } from "./styles/components";
+import { FOCUS_STYLE_TEXT } from "./styles/focus";
+import { formatEventAnnouncement } from "./shared/eventAnnouncement";
 
 export interface PanelProps {
   events: EventRecord[];
@@ -35,6 +37,8 @@ export function Panel(props: PanelProps) {
 
   const nativeEvents = events.filter((e) => e.eventType === "native");
   const customEvents = events.filter((e) => e.eventType === "custom");
+
+  const announcement = formatEventAnnouncement(events);
 
   const [nativeCollapsed, setNativeCollapsed] = useState(true);
   const [customCollapsed, setCustomCollapsed] = useState(true);
@@ -217,6 +221,14 @@ export function Panel(props: PanelProps) {
           ...(isExiting ? panelStyles.panelCollapsingResize : {}),
         }}
       >
+        <style>{FOCUS_STYLE_TEXT}</style>
+        <div
+          style={a11yStyles.liveRegion}
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {announcement}
+        </div>
         <Header
           view={view}
           minimized={minimized}
