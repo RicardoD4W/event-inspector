@@ -14,7 +14,7 @@ markdown headings are only navigation.
 | Language | English |
 | Homepage URL | `https://github.com/RicardoD4W/event-inspector` |
 | Support URL | `https://github.com/RicardoD4W/event-inspector/issues` |
-| Privacy policy URL | *pending* — publish `store/privacy-policy.md` (GitHub Pages, a gist or the repository itself) and paste the final URL here |
+| Privacy policy URL | `https://ricardod4w.github.io/event-inspector/privacy-policy.html` |
 | Icon | `icons/icon128.png` (128 × 128) |
 
 ## 2. Short description

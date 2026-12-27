@@ -26,14 +26,14 @@ tamaños que exige la tienda (1280 × 800).
 
 ## Publicar la política de privacidad
 
-La tienda pide una URL pública. Opciones, de menor esfuerzo a mayor:
+La política se publica sola desde el repositorio, con GitHub Pages:
 
-1. Publicar el fichero como **gist** y usar la URL del gist.
-2. Publicar el repositorio con **GitHub Pages** y usar
-   `https://<usuario>.github.io/event-inspector/store/privacy-policy.html`.
-3. Usar la URL del repositorio si se publica el fichero en la rama por defecto.
+- El texto vive en `store/privacy-policy.md` (única fuente).
+- El workflow `.github/workflows/pages.yml` lo convierte en HTML y lo despliega
+  en <https://ricardod4w.github.io/event-inspector/privacy-policy.html>.
+- Para regenerarla en local: `node scripts/store/build-privacy-page.mjs --out site`.
 
-En cuanto haya URL, pegarla en la sección 1 de `listing.md`.
+Esa URL es la que va en la sección 1 de `listing.md`.
 
 ## Antes de publicar
 
