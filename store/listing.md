@@ -63,13 +63,26 @@ The dashboard asks for a justification per permission. Copy the third column.
 
 | Permission | Why it is needed | Justification text |
 | --- | --- | --- |
-| `activeTab` | Grants access to the page the user is looking at, only after they click the extension icon. | The extension captures events from the page the user is currently viewing. Access is requested only when the user activates the extension on that tab. |
-| `scripting` | Injects the capture hook into the page context. Chrome extensions run in an isolated world, so the hook that observes `dispatchEvent` has to be injected into the page itself. | The event capture hook must run in the page's own JavaScript context, because the isolated extension context cannot observe the events the page dispatches. It is injected only into the tab the user activates. |
-| `storage` | Persists the user's preferences (enabled events, highlight colour, panel position) between sessions, using `chrome.storage.local`. | The extension stores the user's settings (which events to capture, the highlight colour and the panel position) in local browser storage so they survive a browser restart. Nothing is sent anywhere. |
+| `activeTab` | Grants access to the page the user is looking at, only after they click the extension icon. | Event Inspector needs access to the tab the user is looking at in order to inject the event capture hook into that page. The access is requested only when the user clicks the extension icon on that tab, and it ends when the user navigates away or closes the tab. Nothing is read from or sent outside that tab. |
+| `scripting` | Injects the capture hook into the page context. Chrome extensions run in an isolated world, so the hook that observes `dispatchEvent` has to be injected into the page itself. | Chrome extensions run in an isolated JavaScript context, which cannot observe the events a page dispatches. The extension uses chrome.scripting to inject a small capture hook into the page's own context, so the events dispatched by the page can be observed. The hook is injected only into the tab the user activates, and only after the user clicks the extension icon. |
+| `storage` | Persists the user's preferences (enabled events, highlight colour, panel position) between sessions, using `chrome.storage.local`. | The extension stores the user's own settings in chrome.storage.local: which native events are captured, the highlight colour used for targets, and the position of the panel. This data stays in the browser's local storage, is never transmitted anywhere, and is removed when the extension is uninstalled. |
+
+### Single purpose
+
+> Event Inspector captures the events a web page fires and displays them in a floating panel, so developers can see which event was fired, on which element, and with which payload, without instrumenting their own code.
 
 ## 5. Data usage disclosure
 
-Answer the dashboard questions as follows:
+The extension reads the events of the page the user is inspecting and shows them
+in the panel. Everything happens in the browser: nothing is transmitted off the
+device, so **no data category is ticked** in the "What user data do you plan to
+collect" list. Tick the three certifications:
+
+- [x] I do not sell or transfer user data to third parties, outside of the approved use cases
+- [x] I do not use or transfer user data for purposes that are unrelated to my item's single purpose
+- [x] I do not use or transfer user data to determine creditworthiness or for lending purposes
+
+Summary of the answers:
 
 | Question | Answer |
 | --- | --- |
@@ -78,6 +91,7 @@ Answer the dashboard questions as follows:
 | Is data used for purposes unrelated to the item? | No |
 | Does the item make network requests? | No |
 | Does the item download or execute remote code? | No |
+| Privacy policy URL | `https://ricardod4w.github.io/event-inspector/privacy-policy.html` |
 
 The extension is fully local: there is no server, no telemetry and no remote code.
 
