@@ -1,0 +1,206 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Panel } from "../../src/presentation/ui/Panel";
+import { EventDetail } from "../../src/presentation/ui/pages/EventDetail/EventDetail";
+import { EventList } from "../../src/presentation/ui/pages/EventList/EventList";
+import type { EventRecord } from "../../src/domain/entities/EventRecord";
+
+vi.mock("../../src/infrastructure/store/ConfigStore", async (importOriginal) => {
+  const actual = await importOriginal<
+    typeof import("../../src/infrastructure/store/ConfigStore")
+  >();
+  return {
+    ...actual,
+    loadConfig: vi.fn(async () => ({
+      panelPosition: null,
+      enabledEvents: [],
+      highlightColor: "#ffcc00",
+    })),
+    savePanelPosition: vi.fn(async () => undefined),
+    saveHighlightColor: vi.fn(async () => undefined),
+  };
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+function makeEvent(overrides: Partial<EventRecord> = {}): EventRecord {
+  return {
+    id: "evt_1",
+    name: "click",
+    eventType: "native",
+    target: "button#save",
+    targetElement: document.createElement("button"),
+    timestamp: 1700000000000,
+    composedPath: [],
+    ...overrides,
+  };
+}
+
+function renderPanel(events: EventRecord[]) {
+  return render(
+    <Panel events={events} onClear={vi.fn()} onPauseToggle={vi.fn()} />,
+  );
+}
+
+function liveRegion(container: HTMLElement): HTMLElement {
+  const region = container.querySelector('[aria-live="polite"]');
+  expect(region).not.toBeNull();
+  return region as HTMLElement;
+}
+
+describe("Panel accessibility", () => {
+  it("announces the captured events in a polite live region", () => {
+    const { container } = renderPanel([makeEvent()]);
+
+    const region = liveRegion(container);
+
+    expect(region.getAttribute("aria-atomic")).toBe("true");
+    expect(region.textContent).toContain("click");
+    expect(region.textContent).toContain("button#save");
+  });
+
+  it("announces the newest event when the capture list grows", () => {
+    const { container, rerender } = renderPanel([makeEvent()]);
+
+    rerender(
+      <Panel
+        events={[
+          makeEvent(),
+          makeEvent({
+            id: "evt_2",
+            name: "my-event",
+            eventType: "custom",
+            target: "div#root",
+          }),
+        ]}
+        onClear={vi.fn()}
+        onPauseToggle={vi.fn()}
+      />,
+    );
+
+    const region = liveRegion(container);
+
+    expect(region.textContent).toContain("my-event");
+    expect(region.textContent).toContain("custom");
+  });
+
+  it("keeps the live region empty while no event has been captured", () => {
+    const { container } = renderPanel([]);
+
+    expect(liveRegion(container).textContent).toBe("");
+  });
+
+  it("ships a focus indicator for keyboard users scoped to the panel", () => {
+    const { container } = renderPanel([makeEvent()]);
+
+    const style = container.querySelector("style");
+    const css = style?.textContent ?? "";
+
+    expect(css).toContain(":focus-visible");
+    expect(css).toContain("outline");
+    expect(css).toContain("#event-inspector-container");
+  });
+
+  it("gives a name to every icon-only header action", () => {
+    renderPanel([makeEvent()]);
+
+    const clear = screen.getByRole("button", { name: "Clear events" });
+    const minimize = screen.getByRole("button", { name: "Minimize" });
+    const settings = screen.getByRole("button", { name: "Settings" });
+    const close = screen.getByRole("button", { name: "Close" });
+
+    expect(clear.getAttribute("aria-label")).toBe("Clear events");
+    expect(minimize.getAttribute("aria-label")).toBe("Minimize");
+    expect(settings.getAttribute("aria-label")).toBe("Settings");
+    expect(close.getAttribute("aria-label")).toBe("Close");
+  });
+
+  it("exposes the capture toggle state", () => {
+    renderPanel([makeEvent()]);
+
+    expect(
+      screen.getByRole("button", { name: "On" }).getAttribute("aria-pressed"),
+    ).toBe("true");
+  });
+
+  it("moves the panel with the arrow keys from the header", () => {
+    const { container } = renderPanel([makeEvent()]);
+
+    const header = screen.getByRole("button", { name: /arrow keys/i });
+    const host = container.firstElementChild as HTMLElement;
+    const before = host.style.left;
+
+    fireEvent.keyDown(header, { key: "ArrowLeft" });
+
+    expect(host.style.left).not.toBe(before);
+  });
+
+  it("announces the keyboard move in a status region", () => {
+    renderPanel([makeEvent()]);
+
+    const header = screen.getByRole("button", { name: /arrow keys/i });
+
+    fireEvent.keyDown(header, { key: "ArrowUp" });
+
+    expect(screen.getByRole("status").textContent).toMatch(/moved/i);
+  });
+
+  it("renders the event summary as a native button", () => {
+    render(
+      <EventDetail
+        event={makeEvent()}
+        onBack={vi.fn()}
+        onTargetClick={vi.fn()}
+      />,
+    );
+
+    const summary = screen.getByRole("button", { name: /click/ });
+
+    expect(summary.tagName).toBe("BUTTON");
+  });
+
+  it("exposes the event groups as lists", () => {
+    render(
+      <EventList
+        nativeEvents={[makeEvent()]}
+        customEvents={[]}
+        nativeCollapsed={false}
+        customCollapsed={false}
+        onToggleNative={vi.fn()}
+        onToggleCustom={vi.fn()}
+        onEventClick={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("list")).toBeTruthy();
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("exposes the panel as a named region", () => {
+    renderPanel([makeEvent()]);
+
+    expect(screen.getByRole("region", { name: "Event Inspector" })).toBeTruthy();
+  });
+
+  it("keeps the panel inside the viewport on narrow windows", () => {
+    const originalWidth = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", {
+      value: 320,
+      configurable: true,
+    });
+
+    try {
+      const { container } = renderPanel([makeEvent()]);
+      const host = container.firstElementChild as HTMLElement;
+
+      expect(parseInt(host.style.left)).toBeGreaterThanOrEqual(20);
+    } finally {
+      Object.defineProperty(window, "innerWidth", {
+        value: originalWidth,
+        configurable: true,
+      });
+    }
+  });
+});

@@ -13,6 +13,7 @@ export function HomeIcon({ style }: IconProps) {
       strokeWidth={1.5}
       stroke="currentColor"
       style={style}
+      aria-hidden="true"
     >
       <path
         strokeLinecap="round"

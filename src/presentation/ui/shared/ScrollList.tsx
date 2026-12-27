@@ -24,9 +24,12 @@ export function ScrollList<T>({
     <div
       style={{ ...scrollStyles.scrollList, maxHeight: `${maxHeight}px` }}
       className="event-inspector-scroll"
+      role="list"
     >
       {items.map((item, index) => (
-        <div key={index}>{renderItem(item, index)}</div>
+        <div key={index} role="listitem">
+          {renderItem(item, index)}
+        </div>
       ))}
     </div>
   );

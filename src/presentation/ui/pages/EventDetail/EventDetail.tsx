@@ -45,20 +45,17 @@ export function EventDetail({
       </div>
 
       <div>
-        <div
+        <button
+          type="button"
           style={{
             ...detailStyles.eventSummary,
+            width: "100%",
+            font: "inherit",
+            color: "inherit",
+            textAlign: "left",
             ...(hovered ? detailStyles.eventSummaryHover : {}),
           }}
           onClick={() => onTargetClick(event.targetElement)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              onTargetClick(event.targetElement);
-            }
-          }}
-          role="button"
-          tabIndex={0}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
         >
@@ -73,7 +70,7 @@ export function EventDetail({
           </span>
           <span style={detailStyles.detailEventName}>{event.name}</span>
           <HighlightHint />
-        </div>
+        </button>
 
         <div style={detailStyles.eventMeta}>
           <div style={detailStyles.metaRow}>

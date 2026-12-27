@@ -87,6 +87,17 @@ export const headerStyles = {
     letterSpacing: "0.5px",
     color: THEME.accent,
   },
+  titleButton: {
+    background: "none",
+    border: "none",
+    padding: 0,
+    margin: 0,
+    font: "inherit",
+    color: "inherit",
+    letterSpacing: "inherit",
+    cursor: "grab",
+    textAlign: "left",
+  },
   actions: {
     display: "flex",
     gap: "6px",
@@ -583,13 +594,12 @@ export const settingsStyles = {
     flexShrink: 0,
     boxSizing: "border-box",
     background: THEME.bgDark,
-    border: `1px solid ${THEME.border}`,
+    border: `1px solid ${THEME.borderLight}`,
     borderRadius: "6px",
     padding: "0 10px",
     color: THEME.fg,
     fontFamily: FONTS.ui,
     fontSize: "12px",
-    outline: "none",
   },
   sectionTitle: {
     margin: "0 0 10px 0",
@@ -617,6 +627,8 @@ export const settingsStyles = {
   categoryCheckbox: {
     width: "16px",
     height: "16px",
+    padding: "4px",
+    boxSizing: "content-box",
     accentColor: THEME.accentGreen,
     cursor: "pointer",
   },
@@ -673,6 +685,8 @@ export const settingsStyles = {
   eventCheckbox: {
     width: "14px",
     height: "14px",
+    padding: "5px",
+    boxSizing: "content-box",
     accentColor: THEME.accentGreen,
     cursor: "pointer",
   },
@@ -698,11 +712,26 @@ export const settingsStyles = {
   colorText: {
     flex: 1,
     background: THEME.bgDark,
-    border: `1px solid ${THEME.border}`,
+    border: `1px solid ${THEME.borderLight}`,
     borderRadius: "4px",
     padding: "6px 10px",
     color: THEME.fg,
     fontFamily: FONTS.mono,
     fontSize: "12px",
+  },
+} satisfies Record<string, CSSProperties>;
+
+export const a11yStyles = {
+  liveRegion: {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    margin: "-1px",
+    padding: 0,
+    overflow: "hidden",
+    clip: "rect(0 0 0 0)",
+    clipPath: "inset(50%)",
+    whiteSpace: "nowrap",
+    border: 0,
   },
 } satisfies Record<string, CSSProperties>;

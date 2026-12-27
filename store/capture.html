@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Event Inspector — store capture</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --page-bg: #f3f5f9;
+        --card-bg: #ffffff;
+        --ink: #1f2937;
+        --ink-dim: #6b7280;
+        --line: #e3e8ef;
+        --brand: #2563eb;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        background: var(--page-bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        overflow: hidden;
+      }
+      .page {
+        padding: 28px 520px 28px 40px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+      .logo {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: var(--brand);
+      }
+      .topbar strong {
+        font-size: 15px;
+      }
+      .topbar span {
+        font-size: 13px;
+        color: var(--ink-dim);
+      }
+      .card {
+        background: var(--card-bg);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+      h1 {
+        font-size: 16px;
+        margin: 0 0 14px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--ink-dim);
+        margin-bottom: 5px;
+      }
+      input {
+        width: 100%;
+        max-width: 320px;
+        padding: 9px 11px;
+        font-size: 13px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+      }
+      button {
+        margin-top: 14px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        background: var(--brand);
+        border: 0;
+        border-radius: 8px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th {
+        text-align: left;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--ink-dim);
+        padding-bottom: 8px;
+      }
+      td {
+        padding: 8px 0;
+        border-top: 1px solid var(--line);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="topbar">
+        <div class="logo"></div>
+        <strong>Acme Store</strong>
+        <span>Checkout</span>
+      </div>
+
+      <div class="card">
+        <h1>Payment details</h1>
+        <label for="email">Email</label>
+        <input id="email" type="email" value="ada@example.com" />
+        <button id="pay" type="button">Pay now</button>
+      </div>
+
+      <div class="card">
+        <h1>Order summary</h1>
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Keyboard</td>
+              <td>1</td>
+              <td>€89.00</td>
+            </tr>
+            <tr>
+              <td>Mouse</td>
+              <td>2</td>
+              <td>€58.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      const store = {};
+      const listeners = [];
+
+      window.chrome = {
+        runtime: {
+          onMessage: { addListener: (fn) => listeners.push(fn) },
+        },
+        storage: {
+          local: {
+            get: (key, cb) => cb(store),
+            set: (obj, cb) => {
+              Object.assign(store, obj);
+              if (cb) cb();
+            },
+          },
+        },
+      };
+    </script>
+
+    <script src="/dist/page-hook.js"></script>
+    <script src="/dist/content-script.js"></script>
+
+    <script>
+      function fireEvents() {
+        const email = document.getElementById("email");
+        email.dispatchEvent(new Event("input", { bubbles: true }));
+
+        const pay = document.getElementById("pay");
+        pay.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+
+        document.querySelector(".card:last-of-type").dispatchEvent(
+          new CustomEvent("api:data-loaded", {
+            bubbles: true,
+            composed: true,
+            detail: { items: 42, page: 1 },
+          }),
+        );
+
+        document.querySelector("form, .card").dispatchEvent(
+          new CustomEvent("user:login", {
+            bubbles: true,
+            composed: true,
+            detail: { user: "ada", plan: "pro" },
+          }),
+        );
+      }
+
+      window.addEventListener("load", () => {
+        setTimeout(() => {
+          listeners[0] && listeners[0]({ action: "toggle" }, {}, () => {});
+          setTimeout(fireEvents, 400);
+        }, 150);
+      });
+    </script>
+  </body>
+</html>

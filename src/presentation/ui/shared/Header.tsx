@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { ClearIcon } from "../../../icons/clear.icon";
 import { ExitIcon } from "../../../icons/exit.icon";
 import { ExpandIcon } from "../../../icons/expand.icon";
@@ -15,6 +15,7 @@ export interface HeaderProps {
   isPaused: boolean;
   isDragging?: boolean;
   onMouseDown?: (e: MouseEvent) => void;
+  onMoveKeyDown?: (e: KeyboardEvent<HTMLButtonElement>) => void;
   onClear: () => void;
   onTogglePause: () => void;
   onToggleMinimize: () => void;
@@ -37,7 +38,34 @@ interface ActionButtonProps {
   icon?: ReactNode;
   label?: string;
   title?: string;
+  isPressed?: boolean;
   onClick: () => void;
+}
+
+function feedbackStyles(
+  variant: FeedbackVariant,
+  hovered: boolean,
+  pressed: boolean,
+): CSSProperties {
+  const tokens = actionStyles[variant];
+
+  if (pressed) {
+    return {
+      transform: tokens.activeTransform,
+      filter: tokens.activeFilter,
+      boxShadow: "none",
+    };
+  }
+
+  if (hovered) {
+    return {
+      transform: tokens.hoverTransform,
+      filter: tokens.hoverFilter,
+      boxShadow: tokens.hoverShadow,
+    };
+  }
+
+  return { transform: "scale(1)", filter: "none", boxShadow: "none" };
 }
 
 function ActionButton({
@@ -46,31 +74,24 @@ function ActionButton({
   icon,
   label,
   title,
+  isPressed,
   onClick,
 }: ActionButtonProps) {
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
 
-  const tokens = actionStyles[variant];
-  const feedback: CSSProperties = pressed
-    ? {
-        transform: tokens.activeTransform,
-        filter: tokens.activeFilter,
-        boxShadow: "none",
-      }
-    : hovered
-      ? {
-          transform: tokens.hoverTransform,
-          filter: tokens.hoverFilter,
-          boxShadow: tokens.hoverShadow,
-        }
-      : { transform: "scale(1)", filter: "none", boxShadow: "none" };
-
   return (
     <button
-      style={{ ...style, ...feedback, transition: actionStyles.transition }}
+      type="button"
+      style={{
+        ...style,
+        ...feedbackStyles(variant, hovered, pressed),
+        transition: actionStyles.transition,
+      }}
       onClick={onClick}
       title={title}
+      aria-label={title ?? label}
+      aria-pressed={isPressed}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => {
         setHovered(false);
@@ -91,6 +112,7 @@ export function Header({
   isPaused,
   isDragging = false,
   onMouseDown,
+  onMoveKeyDown,
   onClear,
   onTogglePause,
   onToggleMinimize,
@@ -101,6 +123,7 @@ export function Header({
   const isDetail = view === "detail";
   const isList = view === "list";
   const isSettings = view === "settings";
+  const title = getTitle(view);
 
   return (
     <div
@@ -111,7 +134,16 @@ export function Header({
       }}
       onMouseDown={onMouseDown}
     >
-      <h3 style={headerStyles.title}>{getTitle(view)}</h3>
+      <h3 style={headerStyles.title}>
+        <button
+          type="button"
+          style={headerStyles.titleButton}
+          onKeyDown={onMoveKeyDown}
+          aria-label={`${title} panel header. Use the arrow keys to move the panel.`}
+        >
+          {title}
+        </button>
+      </h3>
       <div style={headerStyles.actions}>
         {!isDetail && (
           <ActionButton
@@ -127,6 +159,7 @@ export function Header({
           style={buttonStyles.btnToggle(!isPaused)}
           variant="toggle"
           label={isPaused ? "Off" : "On"}
+          isPressed={!isPaused}
           onClick={onTogglePause}
         />
 

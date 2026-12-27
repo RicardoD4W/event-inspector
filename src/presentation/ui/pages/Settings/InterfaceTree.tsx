@@ -7,6 +7,12 @@ import { THEME } from "../../theme";
 
 const INTERFACE_INDENT_STEP = 10;
 
+function selectionColor(isFullSelected: boolean, isPartialSelected: boolean): string {
+  if (isFullSelected) return THEME.accentGreen;
+  if (isPartialSelected) return THEME.accentOrangeSoft;
+  return THEME.fgDim;
+}
+
 interface InterfaceTreeProps {
   node: NativeInterfaceTreeNode;
   selectedEvents: Set<string>;
@@ -141,11 +147,7 @@ function InterfaceGroup({
           <span
             style={{
               ...settingsStyles.categoryCount,
-              color: isFullSelected
-                ? THEME.accentGreen
-                : isPartialSelected
-                  ? THEME.accentOrange
-                  : THEME.fgDim,
+              color: selectionColor(isFullSelected, isPartialSelected),
               fontWeight: isFullSelected ? 600 : 400,
             }}
           >

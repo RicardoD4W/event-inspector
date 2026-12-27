@@ -13,6 +13,7 @@ import { EventDetail } from "./pages/EventDetail/EventDetail";
 import { Header } from "./shared/Header";
 import { highlightTarget } from "./shared/highlightTarget";
 import { useNavigation } from "./hooks/useNavigation";
+import { usePanelPosition } from "./hooks/usePanelPosition";
 import {
   loadConfig,
   saveHighlightColor,
@@ -20,8 +21,9 @@ import {
 } from "../../infrastructure/store/ConfigStore";
 import { DEFAULT_HIGHLIGHT_COLOR } from "../../domain/entities/AppConfig";
 import { EXIT_DELAY_MS } from "./theme";
-import { LAYOUT } from "./styles/layout";
-import { hostStyles, panelStyles } from "./styles/components";
+import { a11yStyles, hostStyles, panelStyles } from "./styles/components";
+import { FOCUS_STYLE_TEXT } from "./styles/focus";
+import { formatEventAnnouncement } from "./shared/eventAnnouncement";
 
 export interface PanelProps {
   events: EventRecord[];
@@ -35,6 +37,8 @@ export function Panel(props: PanelProps) {
 
   const nativeEvents = events.filter((e) => e.eventType === "native");
   const customEvents = events.filter((e) => e.eventType === "custom");
+
+  const announcement = formatEventAnnouncement(events);
 
   const [nativeCollapsed, setNativeCollapsed] = useState(true);
   const [customCollapsed, setCustomCollapsed] = useState(true);
@@ -60,60 +64,14 @@ export function Panel(props: PanelProps) {
     DEFAULT_HIGHLIGHT_COLOR,
   );
 
-  const [position, setPosition] = useState({
-    x: window.innerWidth - LAYOUT.panelInitialOffset - LAYOUT.rightMargin,
-    y: LAYOUT.edgeMargin,
-  });
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-
-  const handleMouseDown = useCallback(
-    (e: React.MouseEvent) => {
-      if ((e.target as HTMLElement).closest("button")) return;
-      setIsDragging(true);
-      setDragOffset({
-        x: e.clientX - position.x,
-        y: e.clientY - position.y,
-      });
-    },
-    [position],
-  );
-
-  const handleMouseMove = useCallback(
-    (e: MouseEvent) => {
-      if (!isDragging) return;
-
-      const maxX = window.innerWidth - LAYOUT.panelWidth - LAYOUT.rightMargin;
-      const maxY = window.innerHeight - LAYOUT.panelMinHeight - LAYOUT.edgeMargin;
-
-      setPosition({
-        x: Math.max(
-          LAYOUT.edgeMargin,
-          Math.min(maxX, e.clientX - dragOffset.x),
-        ),
-        y: Math.max(
-          LAYOUT.edgeMargin,
-          Math.min(maxY, e.clientY - dragOffset.y),
-        ),
-      });
-    },
-    [isDragging, dragOffset],
-  );
-
-  const handleMouseUp = useCallback(() => {
-    setIsDragging(false);
-  }, []);
-
-  useEffect(() => {
-    if (isDragging) {
-      window.addEventListener("mousemove", handleMouseMove);
-      window.addEventListener("mouseup", handleMouseUp);
-    }
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
-    };
-  }, [isDragging, handleMouseMove, handleMouseUp]);
+  const {
+    position,
+    setPosition,
+    isDragging,
+    statusMessage,
+    handleMouseDown,
+    handleMoveKeyDown,
+  } = usePanelPosition();
 
   const handleClose = useCallback(async () => {
     await savePanelPosition(position);
@@ -211,18 +169,37 @@ export function Panel(props: PanelProps) {
       }}
     >
       <div
+        role="region"
+        aria-label="Event Inspector"
         style={{
           ...panelStyles.panel,
           ...(isDetail && !isExiting ? panelStyles.panelExpanded : {}),
           ...(isExiting ? panelStyles.panelCollapsingResize : {}),
         }}
       >
+        <style>{FOCUS_STYLE_TEXT}</style>
+        <div
+          style={a11yStyles.liveRegion}
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {announcement}
+        </div>
+        <div
+          style={a11yStyles.liveRegion}
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {statusMessage}
+        </div>
         <Header
           view={view}
           minimized={minimized}
           isPaused={paused}
           isDragging={isDragging}
           onMouseDown={handleMouseDown}
+          onMoveKeyDown={handleMoveKeyDown}
           onClear={onClear}
           onTogglePause={handleToggleCapture}
           onToggleMinimize={toggleMinimize}
