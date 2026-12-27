@@ -43,7 +43,7 @@ privacidad y capturas del panel real).
 | T2 | S5 | Material de ficha para la Chrome Web Store: descripción corta y larga, justificación de permisos, política de privacidad | inline | `ac72f9f` feat(store): add the Chrome Web Store listing material |
 | T3 | S6 | Capturas de la ficha generadas desde el panel real (script reproducible con Playwright + página de captura) | inline | `3783146` feat(store): generate the store screenshots from the real panel |
 | T4 | S7, S8 | Alineación de versión (`package.json` ↔ `manifest.json`) y actualización de `AGENTS.md` / `README.md` con los comandos y artefactos nuevos | inline | `3a67648` docs: document the store listing material and the panel accessibility |
-| T5 | S8 | Verificación: `pnpm typecheck`, `pnpm test` y `pnpm test:e2e` en verde | inline | pendiente |
+| T5 | S8 | Verificación: `pnpm typecheck`, `pnpm test` y `pnpm test:e2e` en verde | inline | registro de verificación en este commit |
 
 ## Log
 
@@ -93,3 +93,6 @@ privacidad y capturas del panel real).
   `:focus-visible` y la región viva.
 - L15 (riesgo de entrega): la rama acumula 4 commits y ~680 líneas; el push, la
   apertura de la PR y el merge son decisiones del usuario.
+- L16 (verificación): `pnpm test:e2e` en verde (6/6) con la extensión cargada
+  desde `dist/` en Chromium; el estilo inyectado y la región viva no rompen los
+  selectores del panel.
