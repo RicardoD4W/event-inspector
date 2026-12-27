@@ -12,9 +12,17 @@
 
 <img src="store/video/event-inspector-demo.gif" alt="Event Inspector capturing native and custom events on a checkout page" width="900" />
 
-[Watch the demo in MP4](store/video/event-inspector-demo.mp4)
 
 ---
+
+## 📸 Screenshots
+
+| Events | Detail | Settings |
+| --- | --- | --- |
+| <img src="store/screenshots/01-event-list.png" alt="Event list with native and custom events" /> | <img src="store/screenshots/02-event-detail.png" alt="Event detail with target, payload and event path" /> | <img src="store/screenshots/03-settings.png" alt="Settings with the native events grouped by DOM interface" /> |
+
+---
+
 
 ## ✨ Features
 
@@ -118,14 +126,6 @@ Then open <http://127.0.0.1:8177/demo/inspector-scenario.html>.
 | `Tab` | Move between the controls; the focused one shows a visible ring |
 | Arrow keys | Move the panel when its header has the focus |
 | `Enter` / `Space` | Activate the focused control |
-
----
-
-## 📸 Screenshots
-
-| Events | Detail | Settings |
-| --- | --- | --- |
-| <img src="store/screenshots/01-event-list.png" alt="Event list with native and custom events" /> | <img src="store/screenshots/02-event-detail.png" alt="Event detail with target, payload and event path" /> | <img src="store/screenshots/03-settings.png" alt="Settings with the native events grouped by DOM interface" /> |
 
 ---
 
