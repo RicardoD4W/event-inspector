@@ -20,6 +20,8 @@ pnpm store:screenshots # Chrome Web Store screenshots, generated from the real p
 pnpm demo:video    # records the demo video for the README (needs dist/ and ffmpeg)
 ```
 
+GitHub Actions (`.github/workflows/`): `ci.yml` runs `pnpm typecheck`, `pnpm test` and `pnpm test:e2e` on every push and pull request; `pages.yml` publishes the privacy policy to <https://ricardod4w.github.io/event-inspector/privacy-policy.html> from `store/privacy-policy.md`.
+
 The actual build is in `scripts/build.mjs`, not just `vite build`. There is no
 `vite dev` / `vite preview` flow: a Chrome extension is not a web app, so `dev`
 serves the project locally and rebuilds `dist/` on every change.
