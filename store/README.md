@@ -24,6 +24,17 @@ El script exige `dist/` compilado (`pnpm build`) y un Chromium de Playwright
 instalado. Captura el panel real montado sobre la página de demo, en los
 tamaños que exige la tienda (1280 × 800).
 
+## Empaquetado para la tienda
+
+```bash
+pnpm build
+pnpm package:store
+```
+
+Genera `release/event-inspector-<versión>.zip` con el `manifest.json` en la raíz
+y solo lo que la extensión necesita en runtime. El ZIP es determinista: se
+genera con un escritor ZIP propio, sin dependencias añadidas.
+
 ## Publicar la política de privacidad
 
 La política se publica sola desde el repositorio, con GitHub Pages:

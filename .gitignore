@@ -35,3 +35,6 @@ blob-report
 skills-lock.json
 # Generated privacy policy site
 site
+
+# Release packages
+release

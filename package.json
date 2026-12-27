@@ -16,7 +16,8 @@
     "verify:harness": "node scripts/verify/serve.mjs",
     "demo": "node scripts/verify/serve.mjs",
     "store:screenshots": "node scripts/store/capture-screenshots.mjs",
-    "demo:video": "node scripts/demo/record-demo-video.mjs"
+    "demo:video": "node scripts/demo/record-demo-video.mjs",
+    "package:store": "node scripts/store/package-store-zip.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

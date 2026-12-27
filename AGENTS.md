@@ -18,6 +18,7 @@ pnpm typecheck        # tsc for src and for tests
 pnpm demo    # local server only (demo scenario, events lab, bundle harness)
 pnpm store:screenshots # Chrome Web Store screenshots, generated from the real panel (needs dist/)
 pnpm demo:video    # records the demo video for the README (needs dist/ and ffmpeg)
+pnpm package:store # packages release/event-inspector-<version>.zip for the Chrome Web Store
 ```
 
 GitHub Actions (`.github/workflows/`): `ci.yml` runs `pnpm typecheck`, `pnpm test` and `pnpm test:e2e` on every push and pull request; `pages.yml` publishes the privacy policy to <https://ricardod4w.github.io/event-inspector/privacy-policy.html> from `store/privacy-policy.md`.
@@ -93,6 +94,7 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 - `store/privacy-policy.md` — Privacy policy text for the store listing
 - `store/capture.html` — Page that mounts the built panel to capture the store screenshots
 - `scripts/store/capture-screenshots.mjs` — Reproducible 1280 × 800 screenshots of the panel
+- `scripts/store/package-store-zip.mjs` — Builds the Chrome Web Store ZIP (manifest.json at the root)
 - `scripts/demo/record-demo-video.mjs` — Records the README demo video from the real panel
 - `docs/media/event-inspector-demo.mp4` — Demo video shown in the README
 - `src/domain/entities/NativeEventInterfaces.ts` — Native event catalogue (interface → parent → events), the only source of truth for the Settings grouping
