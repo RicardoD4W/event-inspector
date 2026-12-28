@@ -253,6 +253,17 @@ indirección por capas y los puertos.
 - `pnpm test:e2e:only` corre los e2e de Playwright sin reconstruir antes
   (`pnpm test:e2e` sigue construyendo, porque el CI lo necesita).
 
+| T7 | Velocidad de la suite: `pool: "vmThreads"` en Vitest y script `test:e2e:only` | misma cobertura, suite más rápida | pendiente |
+### Notas de implementación (T7)
+
+- Vitest corre con `pool: "vmThreads"`: crea un jsdom por worker en lugar de
+  uno por fichero, sin tocar el aislamiento entre ficheros (`isolate` sigue
+  activo). La suite pasa de ~12,8 s a ~8,1 s de mediana, y `pnpm test` (build
+  + banco del bundle + Vitest) de 27,4 s a 18,8 s. Ninguna prueba, aserción ni
+  `expect` se ha tocado: siguen siendo 135 tests en 23 ficheros.
+- `pnpm test:e2e:only` corre los e2e de Playwright sin reconstruir antes
+  (`pnpm test:e2e` sigue construyendo, porque el CI lo necesita).
+
 ## 1.0.0 — 27/12/2026
 
 **Estado:** publicada y pública en la Chrome Web Store el 28/12/2026.

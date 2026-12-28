@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    pool: "vmThreads",
     include: ["tests/unit/**/*.test.ts", "tests/integration/**/*.test.tsx"],
     restoreMocks: true,
     coverage: {
