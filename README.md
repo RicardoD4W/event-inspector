@@ -76,6 +76,14 @@ pnpm dev
 
 ## 🚀 Installation
 
+### From the Chrome Web Store
+
+[Event Inspector](https://chromewebstore.google.com/detail/event-inspector/idpkkomaoijnoajodladlghfidmfbgfj) is published and public.
+
+1. Open the store link above
+2. Click **Add to Chrome**
+3. Confirm the permissions prompt
+
 ### From source
 
 ```bash

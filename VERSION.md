@@ -4,8 +4,9 @@ Historial de las versiones publicadas de **Event Inspector**.
 
 ## 1.0.0 — 27/12/2026
 
-**Estado:** enviada a la Chrome Web Store el 27/12/2026, pendiente de revisión.
-La publicación es automática cuando Google aprueba la versión.
+**Estado:** publicada y pública en la Chrome Web Store el 28/12/2026.
+**Ficha:** <https://chromewebstore.google.com/detail/event-inspector/idpkkomaoijnoajodladlghfidmfbgfj>
+(ID de la extensión: `idpkkomaoijnoajodladlghfidmfbgfj`)
 
 **Categoría:** Developer Tools · **Manifest V3** · **Permisos:** `activeTab`,
 `scripting`, `storage`.
@@ -41,7 +42,7 @@ La publicación es automática cuando Google aprueba la versión.
 | Capturas (1280 × 800) | `store/screenshots/01-event-list.png`, `02-event-detail.png`, `03-settings.png` |
 | Small promo tile (440 × 280) | `store/promo/small-promo-tile.png` |
 | Marquee promo title (1400 × 560) | `store/promo/marquee-promo-title.png` |
-| Vídeo | `store/video/event-inspector-demo.mp4` |
+| Vídeo | `store/video/event-inspector-demo.mp4` (el README muestra el GIF: `store/video/event-inspector-demo.gif`) |
 | Textos del formulario | `store/listing.md` |
 | Política de privacidad | `store/privacy-policy.md` |
 
