@@ -130,7 +130,7 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 | --- | --- |
 | `store/listing.md` | Dashboard texts: descriptions, permissions justification, data disclosure, pre-publish checklist |
 | `store/privacy-policy.md` | Privacy policy text, published by `pages.yml` |
-| `store/icon-128.png` | Store icon, 128 × 128 (copy of `icons/icon128.png`) |
+| `store/icon-128.png` | Store icon, 128 × 128 (PNG exportado de `icons/icon128.webp`: la tienda exige PNG) |
 | `store/screenshots/` | Store screenshots, 1280 × 800, up to 5 |
 | `store/promo/` | Small promo tile (440 × 280) and marquee promo title (1400 × 560) |
 | `store/video/` | Demo video; the dashboard only accepts a YouTube URL, so the file has to be uploaded there |

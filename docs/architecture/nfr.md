@@ -30,7 +30,7 @@ Este proyecto no declara objetivos de servicio: no hay SLO, presupuesto de laten
 | Sin polyfills en runtime | `process.env.NODE_ENV` se sustituye en tiempo de build | `AGENTS.md`, `scripts/build.mjs:22` |
 | Tamaño del bundle | Sin límite declarado | TBD |
 | Compatibilidad de navegador | Solo Chromium con Manifest V3 y `chrome.scripting` | `manifest.json:1-26` |
-| Iconos raster | Chrome no acepta SVG en el manifiesto: los PNG se renderizan desde `icons/icon.svg` con Chromium (Playwright), y por debajo de 48 px se simplifica el diseño | `manifest.json:6-11,19-24`, `scripts/generate-icons.mjs:18-19,21-42` |
+| Iconos raster | Chrome no acepta SVG en el manifiesto: los PNG son assets estáticos del repositorio, editados a mano en 16, 32, 48 y 128 px | `manifest.json:6-11,19-24` |
 | Accesibilidad | El panel expone roles y etiquetas ARIA, declara una región viva para los eventos, inyecta un anillo de foco visible y respeta `prefers-reduced-motion` | `src/features/panel/Panel.tsx:171-195`, `src/features/panel/styles/focus.ts:14-28` |
 | Contraste de color | Los tokens del tema se ajustaron para que el texto atenuado y los contadores sean legibles sobre el fondo del panel | `src/features/panel/theme.ts:18-31`, `src/features/panel/pages/Settings/InterfaceTree.tsx:10-13` |
 | Iconos decorativos | Los SVG de la interfaz llevan `aria-hidden="true"`, de modo que no se anuncian | `src/features/panel/icons/*.tsx` |

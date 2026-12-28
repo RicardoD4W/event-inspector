@@ -39,7 +39,7 @@ pnpm build
 #    -> seleccionar la carpeta dist/
 ```
 
-Los iconos ya están en el repositorio (`icons/icon.svg` y los PNG derivados), así que el build no los regenera: solo los copia a `dist/icons/` (`scripts/build.mjs:146-154`). Si cambia el diseño del icono, se regeneran con `pnpm icons` (`package.json:15`), que necesita Chromium de Playwright.
+Los iconos son assets estáticos del repositorio: el build solo copia a `dist/icons/` los cuatro WebP que declara el manifiesto (`scripts/build.mjs`). Si cambia el diseño, se editan a mano los `icons/icon{tamaño}.webp`. La Chrome Web Store exige PNG, así que el icono de la ficha (`store/icon-128.png`) se exporta aparte a PNG.
 
 Para el ciclo de desarrollo con reconstrucción automática y servidor local de demo:
 

@@ -49,7 +49,7 @@ flowchart LR
 
 ## Iconos
 
-Los iconos de la extensión (`icons/`) son PNG raster estáticos generados desde un maestro vectorial (`icons/icon.svg`, `scripts/generate-icons.mjs`). El manifiesto los declara en `icons` y `action.default_icon` (`manifest.json:6-11,19-24`) y el build los copia a `dist/icons/` (`scripts/build.mjs:146-154`). No son un contenedor en tiempo de ejecución: no ejecutan código ni cargan recursos remotos.
+Los iconos de la extensión (`icons/`) son WebP raster estáticos, editados a mano en cuatro medidas (16, 32, 48 y 128 px). El manifiesto los declara en `icons` y `action.default_icon` (`manifest.json:6-11,19-24`) y el build los copia a `dist/icons/` (`scripts/build.mjs:146-154`). No son un contenedor en tiempo de ejecución: no ejecutan código ni cargan recursos remotos.
 
 ## Orden de arranque
 

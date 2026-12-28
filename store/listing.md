@@ -15,7 +15,7 @@ markdown headings are only navigation.
 | Homepage URL | `https://github.com/RicardoD4W/event-inspector` |
 | Support URL | `https://github.com/RicardoD4W/event-inspector/issues` |
 | Privacy policy URL | `https://ricardod4w.github.io/event-inspector/privacy-policy.html` |
-| Icon | `icons/icon128.png` (128 × 128) |
+| Icon | `icons/icon128.webp` (128 × 128) |
 | Item ID | `idpkkomaoijnoajodladlghfidmfbgfj` |
 | Store URL | `https://chromewebstore.google.com/detail/event-inspector/idpkkomaoijnoajodladlghfidmfbgfj` |
 

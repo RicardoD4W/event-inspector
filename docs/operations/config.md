@@ -48,4 +48,4 @@ El manifiesto publicado **no** declara `host_permissions` ni un bloque `content_
 
 ## Iconos
 
-`manifest.json` declara `icons` y `action.default_icon` con rutas a PNG del propio repositorio (`manifest.json:6-11,19-24`): `icons/icon{16,32,48,128}.png`, copiados a `dist/icons/` por el build (`scripts/build.mjs:146-154`). El maestro es `icons/icon.svg` y los PNG se regeneran con `pnpm icons` (`package.json:15`, `scripts/generate-icons.mjs`). No son configuración ni permisos: no admiten valores distintos por entorno y no cambian el comportamiento de la extensión.
+`manifest.json` declara `icons` y `action.default_icon` con rutas a WebP del propio repositorio (`manifest.json:6-11,19-24`): `icons/icon{16,32,48,128}.webp`, copiados a `dist/icons/` por el build (`scripts/build.mjs:146-154`). Los WebP son assets estáticos del repositorio, editados a mano; no hay ningún script que los genere. No son configuración ni permisos: no admiten valores distintos por entorno y no cambian el comportamiento de la extensión.

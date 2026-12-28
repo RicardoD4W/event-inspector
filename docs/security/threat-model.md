@@ -39,7 +39,7 @@ Fronteras de confianza (de [containers](../architecture/c4-containers.md)):
 | `scripting` | Inyección de código con `world: "MAIN"` en la página | El código inyectado es fijo (`page-hook.js`), no proviene de la web |
 | `storage` | Persistencia local de configuración | No contiene datos de la página |
 
-Los iconos declarados en el manifiesto (`manifest.json:6-11,19-24`) son PNG estáticos del propio repositorio (`icons/`), copiados a `dist/icons/` por el build (`scripts/build.mjs:146-154`): no añaden permisos, código ejecutable ni peticiones de red.
+Los iconos declarados en el manifiesto (`manifest.json:6-11,19-24`) son WebP estáticos del propio repositorio (`icons/`), copiados a `dist/icons/` por el build (`scripts/build.mjs:146-154`): no añaden permisos, código ejecutable ni peticiones de red.
 
 ## Preguntas abiertas
 

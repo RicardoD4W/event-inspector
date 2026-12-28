@@ -25,7 +25,7 @@ La reversión de una extensión de navegador consiste en volver a cargar un `dis
 
 | Comprobación | Comando | Criterio |
 |---|---|---|
-| Artefactos presentes | `ls dist` | `bootstrap.js`, `content-script.js`, `background.js`, `page-hook.js`, `manifest.json`, `icons/icon{16,32,48,128}.png` |
+| Artefactos presentes | `ls dist` | `bootstrap.js`, `content-script.js`, `background.js`, `page-hook.js`, `manifest.json`, `icons/icon{16,32,48,128}.webp` |
 | Manifiesto correcto | `node -e "console.log(require('./dist/manifest.json'))"` | `manifest_version: 3`, service worker de tipo `module` |
 | Captura en navegador real | `pnpm test:e2e` | Playwright monta el panel y captura un evento nativo |
 | Regresión de selección | `pnpm test` | La suite comprueba que la selección de Settings filtra la captura |

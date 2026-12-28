@@ -100,6 +100,7 @@ estructura nueva y no hay que reescribirlo.
 | T4 | Runtime: Preact nativo, sin React ni `preact/compat` (imports a `preact`/`preact/hooks`, `jsxImportSource: preact`, mapa de alias retirado) | `pnpm test` y `pnpm test:e2e` en verde, sin `react` en el bundle | pendiente |
 | T5 | Presupuesto de render: memoización de filas, árbol de interfaces y detalle, medición de la fila solo cuando cambia el nodo, partición native/custom en una sola pasada | `pnpm test` en verde con el test de presupuesto de render | pendiente |
 | T6 | Peso del paquete: iconos PNG con paleta, `page-hook.js` minificado en el build, self-check del events lab contra el artefacto construido | ZIP de la tienda ≤ 30 KiB | pendiente |
+| T7 | Velocidad de la suite: `pool: "vmThreads"` en Vitest y script `test:e2e:only` | misma cobertura, suite más rápida | pendiente |
 
 ### Evidencia de las mejoras (medida)
 
@@ -112,7 +113,7 @@ toolchain (Node 24.21.0, pnpm 12.14.0). Para reproducir la base:
 | Métrica | Antes | Después | Mejora |
 | --- | --- | --- | --- |
 | `dist/content-script.js` | 235.168 B (229,7 KiB) | 59.592 B (58,2 KiB) | **−74,6 %** |
-| ZIP de tienda (`pnpm package:store`) | 90,0 KiB (línea base medida) | 28.625 B (28,0 KiB) | **−68,9 %** |
+| ZIP de tienda (`pnpm package:store`) | 90,0 KiB (línea base medida) | 23.577 B (23,0 KiB) | **−74,4 %** |
 | Dependencias de runtime | `react` + `react-dom` | `preact` | 1 en vez de 2, y sin React |
 | `devDependencies` | 15 | 10 | −5 (`@rollup/plugin-node-resolve`, `@testing-library/dom`, `@vitejs/plugin-react`, `@types/react`, `@types/react-dom`) |
 
@@ -220,14 +221,14 @@ indirección por capas y los puertos.
 
 ### Notas de implementación (T6)
 
-- Los iconos son el mayor peso muerto del paquete: los cuatro PNG ocupaban
-  17.396 B de 38.678 B comprimidos (45 %), porque el PNG que exporta Chromium
-  es RGBA de 8 bits y con los degradados del icono llega a 1.061 colores, así
-  que no comprime. `scripts/optimize-icons.mjs` los re-codifica como PNG con
-  paleta (color type 3): 12.144 → 5.114 B el de 128 px y 7.579 B los cuatro.
-  El script decodifica lo que escribe y lo compara píxel a píxel con el
-  original; si el error supera 12 por canal o el resultado no es más pequeño,
-  deja el fichero original intacto.
+- Los iconos son **assets estáticos, editados a mano**: no hay ningún script que
+  los genere (`scripts/generate-icons.mjs` y `scripts/optimize-icons.mjs` se
+  retiraron) y el build copia solo los cuatro ficheros que declara el
+  manifiesto, así que ningún otro fichero de `icons/` llega al paquete, y falla
+  si falta alguno.
+- Son WebP (`icons/icon{tamaño}.webp`): Chrome los acepta en el manifiesto y
+  pesan una fracción de un PNG. El icono de la Chrome Web Store sí tiene que
+  ser PNG, así que `store/icon-128.png` se exporta aparte a 128×128.
 - `page-hook.js` pasa a minificarse en el build (3.022 → 1.403 B; 951 → 695 B
   comprimidos) en lugar de copiarse tal cual. El fuente sigue siendo legible.
 - El bundle de la extensión ya estaba en su suelo: con el mismo toolchain,
@@ -241,6 +242,16 @@ indirección por capas y los puertos.
   encontrarlo colapsado; con el grupo ya expandido por defecto, el clic lo
   colapsaba y las capturas de la tienda salían sin los eventos custom. Ahora
   solo se despliega el grupo «Native», que sí nace colapsado.
+
+### Notas de implementación (T7)
+
+- Vitest corre con `pool: "vmThreads"`: crea un jsdom por worker en lugar de
+  uno por fichero, sin tocar el aislamiento entre ficheros (`isolate` sigue
+  activo). La suite pasa de ~12,8 s a ~8,1 s de mediana, y `pnpm test` (build
+  + banco del bundle + Vitest) de 27,4 s a 18,8 s. Ninguna prueba, aserción ni
+  `expect` se ha tocado: siguen siendo 135 tests en 23 ficheros.
+- `pnpm test:e2e:only` corre los e2e de Playwright sin reconstruir antes
+  (`pnpm test:e2e` sigue construyendo, porque el CI lo necesita).
 
 ## 1.0.0 — 27/12/2026
 

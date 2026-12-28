@@ -13,7 +13,7 @@
 import { build } from 'vite'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
-import { copyFileSync, cpSync, mkdirSync, existsSync, unlinkSync, rmSync } from 'fs'
+import { copyFileSync, mkdirSync, existsSync, unlinkSync, rmSync } from 'fs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
@@ -148,13 +148,26 @@ async function buildPageHook() {
   console.log('✓ page-hook.js built')
 }
 
+const ICON_FILES = ['icon16.webp', 'icon32.webp', 'icon48.webp', 'icon128.webp']
+
 function copyIcons() {
   const iconsPath = resolve(ROOT, 'icons')
   if (!existsSync(iconsPath)) {
     return
   }
 
-  cpSync(iconsPath, resolve(DIST, 'icons'), { recursive: true })
+  const target = resolve(DIST, 'icons')
+  mkdirSync(target, { recursive: true })
+
+  for (const file of ICON_FILES) {
+    const source = resolve(iconsPath, file)
+    if (!existsSync(source)) {
+      console.error(`✗ missing icon: icons/${file}`)
+      process.exit(1)
+    }
+    copyFileSync(source, resolve(target, file))
+  }
+
   console.log('✓ icons copied')
 }
 

@@ -3,7 +3,7 @@
 > A Chrome extension that captures and displays all events fired on any web page in real-time.
 
 <p align="center">
-  <img src="icons/icon128.png" width="96" alt="Event Inspector icon" />
+  <img src="icons/icon128.webp" width="96" alt="Event Inspector icon" />
 </p>
 
 ---
