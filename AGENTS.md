@@ -65,7 +65,7 @@ dist/
 
 **Entry points in `src/`:**
 - `src/bootstrap.ts` — Font preload at `document_start`
-- `src/page-hook.js` — Hook in page context (NOT TypeScript, copied directly)
+- `src/page-hook.js` — Hook in page context (NOT TypeScript): the build minifies it into an IIFE, the source stays readable
 - `src/composition/entry.tsx` — Composition root: wires the features and owns the lifecycle in the page
 - `src/background.ts` — Extension service worker
 

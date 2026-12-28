@@ -10,6 +10,7 @@ import { chromium } from '@playwright/test'
 import { readFileSync, writeFileSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
+import { optimizePngFile } from './optimize-icons.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
@@ -54,10 +55,24 @@ async function main() {
 
       await page.setContent(renderMarkup(svg, size))
       const png = await page.screenshot({ omitBackground: true })
-      writeFileSync(resolve(ICONS, `icon${size}.png`), png)
+      const iconPath = resolve(ICONS, `icon${size}.png`)
+      writeFileSync(iconPath, png)
+
+      // The screenshot is 8-bit RGBA: re-encode it as a palette PNG so the
+      // icon weighs much less in the store package.
+      const optimized = optimizePngFile(iconPath)
+      const { report } = optimized
 
       await page.close()
-      console.log(`✓ icon${size}.png`)
+
+      if (optimized.status === 'optimised') {
+        console.log(
+          `✓ icon${size}.png (${report.originalBytes} B → ${report.encodedBytes} B, ` +
+            `${report.paletteEntries} colours, max error ${Math.max(...report.maxError)})`,
+        )
+      } else {
+        console.log(`✓ icon${size}.png (${report.originalBytes} B, kept: ${report.reason})`)
+      }
     }
   } finally {
     await browser.close()

@@ -99,6 +99,7 @@ estructura nueva y no hay que reescribirlo.
 | T3 | Rendimiento: coalescencia por fotograma, solo filas visibles, anuncios espaciados | `pnpm test` y `pnpm test:e2e` en verde | `d0fe805` |
 | T4 | Runtime: Preact nativo, sin React ni `preact/compat` (imports a `preact`/`preact/hooks`, `jsxImportSource: preact`, mapa de alias retirado) | `pnpm test` y `pnpm test:e2e` en verde, sin `react` en el bundle | pendiente |
 | T5 | Presupuesto de render: memoización de filas, árbol de interfaces y detalle, medición de la fila solo cuando cambia el nodo, partición native/custom en una sola pasada | `pnpm test` en verde con el test de presupuesto de render | pendiente |
+| T6 | Peso del paquete: iconos PNG con paleta, `page-hook.js` minificado en el build, self-check del events lab contra el artefacto construido | ZIP de la tienda ≤ 30 KiB | pendiente |
 
 ### Evidencia de las mejoras (medida)
 
@@ -111,13 +112,14 @@ toolchain (Node 24.21.0, pnpm 12.14.0). Para reproducir la base:
 | Métrica | Antes | Después | Mejora |
 | --- | --- | --- | --- |
 | `dist/content-script.js` | 235.168 B (229,7 KiB) | 59.592 B (58,2 KiB) | **−74,6 %** |
-| ZIP de tienda (`pnpm package:store`) | 90,0 KiB (línea base medida) | 39.648 B (38,7 KiB) | **−57,0 %** |
+| ZIP de tienda (`pnpm package:store`) | 90,0 KiB (línea base medida) | 28.625 B (28,0 KiB) | **−68,9 %** |
 | Dependencias de runtime | `react` + `react-dom` | `preact` | 1 en vez de 2, y sin React |
 | `devDependencies` | 15 | 10 | −5 (`@rollup/plugin-node-resolve`, `@testing-library/dom`, `@vitejs/plugin-react`, `@types/react`, `@types/react-dom`) |
 
 El bundle propio del panel y de la captura no se ha recortado: antes React
 ocupaba ~215 KiB de los 229,7 KiB del script, así que el peso que queda
-(58,2 KiB) es código propio.
+(58,2 KiB) es código propio. El ZIP sí baja por los iconos y el page hook
+(T6).
 
 #### Arquitectura
 
@@ -215,6 +217,30 @@ indirección por capas y los puertos.
   `addEvent` cuestan 19,0 ms en total (19 µs por captura), frente a los 0,9 ms
   por captura del render. La copia O(n) del array no llega a ser el cuello de
   botella.
+
+### Notas de implementación (T6)
+
+- Los iconos son el mayor peso muerto del paquete: los cuatro PNG ocupaban
+  17.396 B de 38.678 B comprimidos (45 %), porque el PNG que exporta Chromium
+  es RGBA de 8 bits y con los degradados del icono llega a 1.061 colores, así
+  que no comprime. `scripts/optimize-icons.mjs` los re-codifica como PNG con
+  paleta (color type 3): 12.144 → 5.114 B el de 128 px y 7.579 B los cuatro.
+  El script decodifica lo que escribe y lo compara píxel a píxel con el
+  original; si el error supera 12 por canal o el resultado no es más pequeño,
+  deja el fichero original intacto.
+- `page-hook.js` pasa a minificarse en el build (3.022 → 1.403 B; 951 → 695 B
+  comprimidos) en lugar de copiarse tal cual. El fuente sigue siendo legible.
+- El bundle de la extensión ya estaba en su suelo: con el mismo toolchain,
+  `target: chrome116`, `chrome131` y `esnext` dan los mismos 59.592 B, y el
+  minificador no cambia un byte. El peso restante es código propio.
+- El self-check de `demo/events-lab.html` cargaba `/src/page-hook.js` (el
+  fuente), así que no validaba el artefacto que se publica. Ahora carga
+  `/dist/page-hook.js` como las demás páginas de demo, y da 11/11 casos PASS
+  con el hook minificado.
+- Los scripts de captura y de vídeo pulsaban el grupo «Custom» esperando
+  encontrarlo colapsado; con el grupo ya expandido por defecto, el clic lo
+  colapsaba y las capturas de la tienda salían sin los eventos custom. Ahora
+  solo se despliega el grupo «Native», que sí nace colapsado.
 
 ## 1.0.0 — 27/12/2026
 
