@@ -4,12 +4,15 @@ Historial de las versiones publicadas de **Event Inspector**.
 
 ## 1.1.0 — 28/12/2026
 
-**Estado:** 28/12/2026 — código integrado en `master` (tag `v1.1.0`) y paquete
-generado (`store/package/event-inspector-1.1.0.zip`, 23,0 KiB). La subida al
-panel de la Chrome Web Store es manual: queda subir el ZIP y publicar.
-
+**Estado:** publicada y pública en la Chrome Web Store el 28/12/2026.
 **Ficha:** <https://chromewebstore.google.com/detail/event-inspector/idpkkomaoijnoajodladlghfidmfbgfj>
 (ID de la extensión: `idpkkomaoijnoajodladlghfidmfbgfj`)
+
+**Categoría:** Developer Tools · **Manifest V3** · **Permisos:** `activeTab`,
+`scripting`, `storage`.
+
+**Paquete publicado:** `store/package/event-inspector-1.1.0.zip` (24,0 kB; el
+contenido son 23,0 KiB).
 
 **Objetivo:** reducir el peso del paquete y el coste de la captura y del
 renderizado, y ordenar la arquitectura por features (Screaming Architecture,
