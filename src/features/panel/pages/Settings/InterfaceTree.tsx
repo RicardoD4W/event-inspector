@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { NativeInterfaceTreeNode } from "../../../events";
 import { collectSubtreeEvents } from "../../../events";
 import { CollapsibleRow } from "../../shared/CollapsibleRow";
@@ -90,10 +90,11 @@ function InterfaceGroup({
 
   const isExpanded = expandedState ?? (searching || depth === 0);
 
-  const subtreeEvents = collectSubtreeEvents(node);
-  const selectedCount = subtreeEvents.filter((eventName) =>
-    selectedEvents.has(eventName),
-  ).length;
+  const subtreeEvents = useMemo(() => collectSubtreeEvents(node), [node]);
+  const selectedCount = useMemo(
+    () => subtreeEvents.filter((eventName) => selectedEvents.has(eventName)).length,
+    [subtreeEvents, selectedEvents],
+  );
   const isFullSelected = selectedCount === subtreeEvents.length;
   const isPartialSelected = selectedCount > 0 && selectedCount < subtreeEvents.length;
 

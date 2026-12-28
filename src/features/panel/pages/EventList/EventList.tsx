@@ -1,3 +1,4 @@
+import { useCallback } from "preact/hooks";
 import type { EventRecord } from "../../../../shared";
 import { badgeStyles, groupStyles } from "../../styles/eventStyles";
 import { scrollStyles } from "../../styles/scrollStyles";
@@ -21,6 +22,11 @@ function EventGroup({
   onEventClick,
   type,
 }: EventGroupProps) {
+  const renderItem = useCallback(
+    (event: EventRecord) => <EventListItem event={event} onClick={onEventClick} />,
+    [onEventClick],
+  );
+
   return (
     <CollapsibleRow
       id={`group-${type}`}
@@ -45,9 +51,7 @@ function EventGroup({
           items={events}
           maxHeight={LAYOUT.groupScrollMaxHeight}
           rowHeight={LAYOUT.eventRowHeight}
-          renderItem={(event) => (
-            <EventListItem event={event} onClick={onEventClick} />
-          )}
+          renderItem={renderItem}
           emptyMessage={`No ${type} events`}
         />
       ) : null}

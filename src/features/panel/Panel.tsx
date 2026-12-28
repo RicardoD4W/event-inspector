@@ -5,7 +5,7 @@
  * and JetBrains Mono typography.
  */
 
-import { useState, useCallback, useEffect } from "preact/hooks";
+import { useState, useCallback, useEffect, useMemo } from "preact/hooks";
 import type { EventRecord } from "../../shared";
 import { SettingsPanel } from "./SettingsPanel";
 import { EventList } from "./pages/EventList/EventList";
@@ -37,8 +37,17 @@ export interface PanelProps {
 export function Panel(props: PanelProps) {
   const { events, onClear, onPauseToggle, paused = false } = props;
 
-  const nativeEvents = events.filter((e) => e.eventType === "native");
-  const customEvents = events.filter((e) => e.eventType === "custom");
+  const { nativeEvents, customEvents } = useMemo(() => {
+    const native: EventRecord[] = [];
+    const custom: EventRecord[] = [];
+
+    for (const event of events) {
+      if (event.eventType === "native") native.push(event);
+      else custom.push(event);
+    }
+
+    return { nativeEvents: native, customEvents: custom };
+  }, [events]);
 
   const announcement = useEventAnnouncement(events);
 
@@ -121,6 +130,16 @@ export function Panel(props: PanelProps) {
     });
   }, [configLoaded]);
 
+  const handleToggleNative = useCallback(
+    () => setNativeCollapsed((collapsed) => !collapsed),
+    [],
+  );
+
+  const handleToggleCustom = useCallback(
+    () => setCustomCollapsed((collapsed) => !collapsed),
+    [],
+  );
+
   const renderActiveView = () => {
     if (isSettings) {
       return (
@@ -142,8 +161,8 @@ export function Panel(props: PanelProps) {
           customEvents={customEvents}
           nativeCollapsed={nativeCollapsed}
           customCollapsed={customCollapsed}
-          onToggleNative={() => setNativeCollapsed(!nativeCollapsed)}
-          onToggleCustom={() => setCustomCollapsed(!customCollapsed)}
+          onToggleNative={handleToggleNative}
+          onToggleCustom={handleToggleCustom}
           onEventClick={handleEventClick}
         />
       );

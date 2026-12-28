@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useMemo, useState } from "preact/hooks";
 import type { EventRecord } from "../../../../shared";
 import { badgeStyles } from "../../styles/eventStyles";
 import { detailStyles } from "../../styles/detailStyles";
@@ -28,6 +28,12 @@ export function EventDetail({
 }: EventDetailProps) {
   const [hovered, setHovered] = useState(false);
   const visible = useViewTransition();
+
+  const time = useMemo(() => formatTime(event.timestamp), [event.timestamp]);
+  const detailText = useMemo(
+    () => (event.detail === undefined ? null : formatDetail(event.detail)),
+    [event.detail],
+  );
 
   return (
     <div
@@ -88,7 +94,7 @@ export function EventDetail({
           </div>
           <div style={detailStyles.metaRow}>
             <span style={detailStyles.metaLabel}>Time:</span>
-            <span style={detailStyles.metaValue}>{formatTime(event.timestamp)}</span>
+            <span style={detailStyles.metaValue}>{time}</span>
           </div>
           {event.eventType === "custom" && (
             <div style={detailStyles.metaRow}>
@@ -110,7 +116,7 @@ export function EventDetail({
             <div style={detailStyles.detailPayloadRow}>
               <span style={detailStyles.metaLabel}>Detail:</span>
               <pre style={detailStyles.detailPayload}>
-                {formatDetail(event.detail)}
+                {detailText}
               </pre>
             </div>
           )}

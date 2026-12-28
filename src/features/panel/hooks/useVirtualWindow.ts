@@ -6,7 +6,7 @@
  * so the estimate that starts the calculation gets corrected on the fly.
  */
 
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useRef, useState } from "preact/hooks";
 
 interface VirtualWindowOptions {
   itemCount: number;
@@ -36,22 +36,25 @@ export function useVirtualWindow({
   const virtualized = rowHeight !== undefined && itemCount > 0;
   const stride = measuredRowHeight > 0 ? measuredRowHeight : (rowHeight ?? 0);
 
-  useEffect(() => {
-    if (!virtualized) return;
+  const measureRow = useCallback(
+    (element: HTMLDivElement | null) => {
+      rowRef.current = element;
+      if (!element || rowHeight === undefined) return;
 
-    const element = rowRef.current;
-    if (!element) return;
+      const height = element.offsetHeight;
+      if (height <= 0) return;
 
-    const height = element.offsetHeight;
-    if (height <= 0) return;
+      const margin = parseFloat(window.getComputedStyle(element).marginBottom) || 0;
+      const measured = height + margin;
 
-    const margin = parseFloat(window.getComputedStyle(element).marginBottom) || 0;
-    const measured = height + margin;
+      setMeasuredRowHeight((previous) =>
+        Math.abs(measured - previous) > 1 ? measured : previous,
+      );
+    },
+    [rowHeight],
+  );
 
-    if (Math.abs(measured - stride) > 1) {
-      setMeasuredRowHeight(measured);
-    }
-  });
+  const handleScroll = useCallback((top: number) => setScrollTop(top), []);
 
   const visibleRows = Math.ceil(maxHeight / stride) + 1;
   const firstIndex = virtualized
@@ -65,9 +68,7 @@ export function useVirtualWindow({
     firstIndex,
     lastIndex,
     stride,
-    measureRow: (element) => {
-      rowRef.current = element;
-    },
-    handleScroll: (top) => setScrollTop(top),
+    measureRow,
+    handleScroll,
   };
 }

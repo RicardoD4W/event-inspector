@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useMemo, useState } from "preact/hooks";
 import type { EventRecord } from "../../../../shared";
 import { eventStyles } from "../../styles/eventStyles";
 import { formatTime } from "../../shared/formatTime";
@@ -12,13 +12,19 @@ interface EventListItemProps {
 export function EventListItem({ event, onClick }: EventListItemProps) {
   const [hovered, setHovered] = useState(false);
 
+  const time = useMemo(() => formatTime(event.timestamp), [event.timestamp]);
+  const style = useMemo(
+    () => ({
+      ...eventStyles.eventItem,
+      ...(hovered ? eventStyles.eventItemHover : {}),
+    }),
+    [hovered],
+  );
+
   return (
     <button
       type="button"
-      style={{
-        ...eventStyles.eventItem,
-        ...(hovered ? eventStyles.eventItemHover : {}),
-      }}
+      style={style}
       onClick={() => onClick(event)}
       onMouseOver={(e) => {
         if (pointerOutside(e.currentTarget, e.relatedTarget)) {
@@ -35,7 +41,7 @@ export function EventListItem({ event, onClick }: EventListItemProps) {
     >
       <span style={eventStyles.eventName}>{event.name}</span>
       <span style={eventStyles.eventTarget}>{event.target}</span>
-      <span style={eventStyles.eventTime}>{formatTime(event.timestamp)}</span>
+      <span style={eventStyles.eventTime}>{time}</span>
     </button>
   );
 }
