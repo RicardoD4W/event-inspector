@@ -5,7 +5,7 @@ sources:
   - scripts/build.mjs
   - package.json
   - manifest.json
-verified: 990e6ef
+verified: 556c5e3
 status: current
 ---
 

@@ -6,7 +6,7 @@ sources:
   - scripts/build.mjs
   - scripts/dev.mjs
   - scripts/verify/serve.mjs
-verified: 990e6ef
+verified: 556c5e3
 status: current
 ---
 
@@ -61,6 +61,7 @@ pnpm dev
 | Paquete de la tienda | `pnpm package:store` | ZIP en `store/package/` con el manifiesto en la raíz |
 | Capturas de la tienda | `pnpm store:screenshots` | Tres PNG de 1280×800 en `store/screenshots/` |
 | Mosaico y título de la tienda | `pnpm store:promo` | PNG de 440×280 y de 1400×560 en `store/promo/` |
+| GIF del README | `pnpm demo:video && pnpm demo:gif` | `store/video/event-inspector-demo.gif` (el README muestra el GIF, no el MP4) |
 
 Los tres guiones de la tienda necesitan el bundle construido (`pnpm build`) y el Chromium de Playwright instalado; el vídeo (`pnpm demo:video`) además necesita `ffmpeg` en el PATH.
 

@@ -9,7 +9,7 @@ sources:
   - .github/workflows/**
   - manifest.json
   - package.json
-verified: 990e6ef
+verified: 556c5e3
 status: current
 ---
 
@@ -31,7 +31,7 @@ flowchart TB
 | Demo local | `http://127.0.0.1:8177/demo/inspector-scenario.html` | Servidor Node local | `pnpm dev` o `pnpm demo` | Ninguno |
 | Integración continua | GitHub Actions (`.github/workflows/ci.yml`) | Runner de Ubuntu | `push` o `pull_request` a `master` | Ninguno |
 | Política de privacidad | <https://ricardod4w.github.io/event-inspector/privacy-policy.html> | GitHub Pages | `.github/workflows/pages.yml` sobre `store/privacy-policy.md` | Ninguno |
-| Producción | `store/package/event-inspector-<version>.zip` | Chrome Web Store | Carga manual en el panel de la tienda | Ninguno: la extensión no envía datos |
+| Producción | [Chrome Web Store](https://chromewebstore.google.com/detail/event-inspector/idpkkomaoijnoajodladlghfidmfbgfj) (`idpkkomaoijnoajodladlghfidmfbgfj`, versión 1.0.0) | Chrome Web Store | Carga manual en el panel de la tienda | Ninguno: la extensión no envía datos |
 
 ## Flujo de despliegue
 
@@ -51,6 +51,7 @@ El build es el único punto de entrada: `scripts/build.mjs` limpia los artefacto
 - `.github/workflows/pages.yml` renderiza `store/privacy-policy.md` con `scripts/store/build-privacy-page.mjs` y publica el HTML en GitHub Pages.
 - La publicación en la Chrome Web Store es manual: no hay credenciales ni API en el repositorio. El flujo es subir el ZIP de `pnpm package:store` al panel de la tienda, escribir la versión y las notas de la versión y pulsar «Publicar».
 - El resto de los artefactos de la tienda se genera con guiones propios: `pnpm store:screenshots` (capturas de 1280×800 del panel real), `pnpm store:promo` (mosaico de 440×280 y título de 1400×560) y `pnpm demo:video` (vídeo del panel, requiere `ffmpeg`).
+- El README no puede incrustar un `<video>` (GitHub lo elimina del markdown), así que muestra un GIF: `pnpm demo:gif` convierte el MP4 en `store/video/event-inspector-demo.gif` (640 px de ancho, 12 fps, 96 colores) y el MP4 queda como master del slot de promoción de la tienda (`scripts/demo/convert-demo-gif.mjs`).
 
 ## Entornos
 

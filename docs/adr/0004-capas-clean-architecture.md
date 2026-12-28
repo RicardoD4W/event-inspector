@@ -5,7 +5,7 @@ sources:
   - AGENTS.md
   - src/application/nativeInterfaces.ts
   - src/infrastructure/store/StateStore.ts
-verified: 990e6ef
+verified: 556c5e3
 status: current
 ---
 

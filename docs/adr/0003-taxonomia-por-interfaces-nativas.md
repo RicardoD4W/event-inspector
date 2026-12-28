@@ -5,7 +5,7 @@ sources:
   - AGENTS.md
   - src/domain/entities/NativeEventInterfaces.ts
   - src/domain/entities/LegacyEventCategories.ts
-verified: 990e6ef
+verified: 556c5e3
 status: current
 ---
 

@@ -5,7 +5,7 @@ sources:
   - AGENTS.md
   - src/background.ts
   - src/page-hook.js
-verified: 990e6ef
+verified: 556c5e3
 status: current
 ---
 
