@@ -5,8 +5,12 @@ sources:
   - src/features/panel/Panel.tsx
   - src/features/panel/PanelHost.tsx
   - src/features/panel/pages/EventDetail/EventDetail.tsx
+  - src/features/panel/pages/EventDetail/EventPath.tsx
+  - src/features/panel/shared/frame.ts
   - src/features/panel/shared/highlightTarget.ts
-verified: 990e6ef
+  - src/composition/entry.tsx
+  - src/shared/EventStore.ts
+verified: 82e3b07
 status: current
 ---
 
@@ -23,15 +27,16 @@ sequenceDiagram
     participant Store as globalEventStore
     participant Preact as PanelView
 
-    CS->>Host: mountPanel()
+    CS->>Host: mountPanel(actions)
     Host->>Host: crea #event-inspector-container (fixed, 0x0, pointer-events none)
-    Host->>Cap: setPanelRoot(contenedor)
-    Host->>Preact: render(<PanelView />, contenedor)
+    Host->>Preact: render(<PanelView actions />, contenedor)
     Preact->>Store: getState() y subscribe()
     Preact->>Preact: marca window.__eventInspectorPanelReady__
+    CS->>Cap: setPanelRoot(contenedor)
+    CS->>Cap: applyCaptureFilter(await resolveEnabledEvents())
 ```
 
-El root del panel se registra como zona excluida para que los clics dentro del panel no se capturen como eventos de la página (`src/features/panel/PanelHost.tsx:49`, `src/features/capture/NativeCapture.ts:48-53`).
+El root del panel se registra como zona excluida para que los clics dentro del panel no se capturen como eventos de la página (`src/composition/entry.tsx:39`, `src/features/capture/NativeCapture.ts:48-53`). El montaje del root Preact ocurre en `mountPanel` (`src/features/panel/PanelHost.tsx:61-76`), y la suscripción al registro, en `PanelView` (`src/features/panel/PanelHost.tsx:27-59`).
 
 ## Recepción de un evento en la lista
 
@@ -47,15 +52,20 @@ sequenceDiagram
 
     Cap->>Store: addEvent(record)
     Store-->>Preact: estado nuevo (notificación)
+    Preact->>Preact: scheduleFrame() agrupa las notificaciones
     Preact->>Panel: props events y paused
     Panel->>Panel: separa native y custom
-    Panel->>Panel: formatEventAnnouncement(events)
     Panel->>List: render de los dos grupos
     List-->>Panel: fila con nombre, objetivo y hora
+    Panel->>Panel: useEventAnnouncement (anuncio espaciado)
     Panel-->>SR: región viva: «<nombre> <tipo> event captured on <objetivo>»
 ```
 
-La lista inserta en cabeza (`addEvent` antepone el registro), así que el evento más reciente aparece primero (`src/shared/EventStore.ts:48`). El anuncio usa el registro más reciente, que es el último del array (`src/features/panel/shared/eventAnnouncement.ts:10-16`), y se publica en una región `aria-live="polite"` del panel (`src/features/panel/Panel.tsx:41,181-187`).
+El registro antepone el evento nuevo (`addEvent`, `src/shared/EventStore.ts:47-49`), así que el evento más reciente es `events[0]` y aparece primero en la lista. El anuncio usa ese mismo registro más reciente y añade el total de eventos capturados (`src/features/panel/shared/eventAnnouncement.ts:10-16`), y se publica en una región `aria-live="polite"` del panel (`src/features/panel/Panel.tsx:202-208`).
+
+El panel no se re-renderiza en cada notificación: `PanelView` agrupa las notificaciones del registro con `scheduleFrame`, de modo que muchas capturas en el mismo fotograma producen un solo render (`src/features/panel/PanelHost.tsx:34-40`, `src/features/panel/shared/frame.ts:8`).
+
+El anuncio no se emite en cada captura: `useEventAnnouncement` lo espacia 700 ms y, dentro de esa ventana, anuncia el evento más reciente al vencer el temporizador (`src/features/panel/hooks/useEventAnnouncement.ts:13,31-44`).
 
 ## Mover el panel con el teclado
 
@@ -70,11 +80,11 @@ sequenceDiagram
     U->>Title: enfoca el título y pulsa una flecha
     Title->>Hook: onKeyDown (ArrowLeft/Right/Up/Down)
     Hook->>Hook: movePanel(±24 px) y clampPosition()
-    Hook->>Hook: setStatusMessage("Panel moved to x, y")
+    Hook->>Hook: setStatusMessage("Panel moved to x, y.")
     Hook-->>SR: mensaje de estado anunciado
 ```
 
-El arrastre con ratón y el movimiento con teclado comparten el mismo estado de posición (`src/features/panel/hooks/usePanelPosition.ts:22-31`). El movimiento con ratón se inicia sobre la cabecera, excepto sobre un botón (`src/features/panel/hooks/usePanelPosition.ts:33-44`), y sigue al puntero mientras `isDragging` está activo (`src/features/panel/hooks/usePanelPosition.ts:45-80`).
+El arrastre con ratón y el movimiento con teclado comparten el mismo estado de posición (`src/features/panel/hooks/usePanelPosition.ts:22-31`). El movimiento con ratón se inicia sobre la cabecera, excepto sobre un botón (`src/features/panel/hooks/usePanelPosition.ts:33-43`), y sigue al puntero mientras `isDragging` está activo (`src/features/panel/hooks/usePanelPosition.ts:45-64`, con los escuchadores en `src/features/panel/hooks/usePanelPosition.ts:70-86`).
 
 ## Abrir el detalle y resaltar el objetivo
 
@@ -98,7 +108,7 @@ sequenceDiagram
     HL->>HL: elimina el overlay
 ```
 
-El overlay es un `div` fijo con el borde del color configurado (`src/features/panel/shared/highlightTarget.ts:26-40`) y la geometría se recalcula en cada fotograma para seguir al elemento si se desplaza (`:46-47`).
+El overlay es un `div` fijo con el borde del color configurado (`src/features/panel/shared/highlightTarget.ts:26-40`) y la geometría se recalcula en cada fotograma para seguir al elemento si se desplaza (`src/features/panel/shared/highlightTarget.ts:46-47`). Las tres fases de la animación tienen duraciones fijas en el código: 400 ms de contracción, 500 ms de mantenimiento y 300 ms de desvanecimiento (`src/features/panel/shared/highlightTarget.ts:8-10`).
 
 ## Cerrar el panel
 
@@ -122,4 +132,6 @@ sequenceDiagram
     CS->>Cap: stopCapture()
 ```
 
-El cierre vacía el registro, reinicia la pausa y retira los escuchadores nativos (`src/composition/entry.tsx:30-40`). La posición se persiste justo antes de cerrar, con la posición vigente del hook (`src/features/panel/Panel.tsx:76-78`). Los guiones inyectados siguen en la página: la siguiente pulsación del icono vuelve a montar el panel (`togglePanel`, `src/composition/entry.tsx:48-58`).
+El cierre vacía el registro, reinicia la pausa y retira los escuchadores nativos (`src/composition/entry.tsx:41-52`). La posición se persiste justo antes de cerrar, con la posición vigente del hook (`src/features/panel/Panel.tsx:87-89`).
+
+Los guiones inyectados siguen en la página: la siguiente pulsación del icono vuelve a montar el panel (`togglePanel`, `src/composition/entry.tsx:59-69`). El page hook y el content script se inyectan una sola vez por pestaña y se vuelven a inyectar tras una navegación, porque el service worker borra la pestaña del registro al empezar la carga (`src/background.ts:10,46-50`, inyección en `src/background.ts:52-62`).

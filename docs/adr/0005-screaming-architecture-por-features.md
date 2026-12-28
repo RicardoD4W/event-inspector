@@ -2,15 +2,23 @@
 title: "0005 — Screaming Architecture: carpetas por feature"
 owner: TBD
 sources:
-  - AGENTS.md
   - src/composition/entry.tsx
-  - src/features/
-verified: 32bb80d
+  - src/features/**
+  - src/shared/**
+verified: 82e3b07
 status: current
 supersedes: 0004
 ---
 
 # 0005. Screaming Architecture: carpetas por feature
+
+> **Referencias verificadas y corregidas (2026-12-28, commit 82e3b07).** El
+> árbol de directorios y las rutas citadas se han contrastado con el código
+> actual; la única diferencia es que `src/shared/` incluye además su barril
+> `src/shared/index.ts`. `AGENTS.md` es la guía de contribución, no el código
+> que gobierna la decisión, así que se ha retirado de `sources` (su cita se
+> conserva en el texto). La decisión, las alternativas consideradas y las
+> consecuencias no se han modificado.
 
 - **Status:** accepted
 - **Date:** 2026-12-28 (v1.1.0)
@@ -50,7 +58,8 @@ src/
 │   └── selectors/         # El dialecto único de selectores CSS
 └── shared/                # Código usado por dos o más features
     ├── EventRecord.ts     # Entidad del evento capturado
-    └── EventStore.ts      # Registro de eventos y flag de pausa
+    ├── EventStore.ts      # Registro de eventos y flag de pausa
+    └── index.ts           # Barril público del código compartido
 ```
 
 Reglas:

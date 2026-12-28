@@ -36,7 +36,8 @@ No hay servidor, base de datos, cuentas ni API: todo se ejecuta en el navegador 
 | [0001](adr/0001-injectar-el-page-hook-en-el-contexto-main.md) | accepted | Inyectar el page hook en el contexto MAIN para ver los `CustomEvent` de la página |
 | [0002](adr/0002-un-solo-dialecto-de-selectores-css.md) | accepted | Un único formateador de selectores CSS para toda la captura |
 | [0003](adr/0003-taxonomia-por-interfaces-nativas.md) | accepted | Agrupar los eventos nativos por interfaz del DOM en lugar de por categoría funcional |
-| [0004](adr/0004-capas-clean-architecture.md) | accepted | Capas Clean Architecture con dependencias hacia dentro |
+| [0004](adr/0004-capas-clean-architecture.md) | superseded por la 0005 | Capas Clean Architecture con dependencias hacia dentro |
+| [0005](adr/0005-screaming-architecture-por-features.md) | accepted | Organizar el código por feature en lugar de por capa |
 
 ## Operaciones y seguridad
 
