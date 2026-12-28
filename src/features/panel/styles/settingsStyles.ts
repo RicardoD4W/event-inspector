@@ -1,0 +1,153 @@
+/**
+ * Settings styles - the settings view: toolbar, interface tree and controls.
+ */
+
+import type { CSSProperties } from "react";
+import { THEME, TIMING, FONTS, SCROLLBAR } from "../theme";
+import { LAYOUT } from "./layout";
+
+export const settingsStyles = {
+  view: {
+    padding: "12px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "16px",
+  },
+  toolbar: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "8px",
+  },
+  searchInput: {
+    width: "45%",
+    height: 36,
+    flexShrink: 0,
+    boxSizing: "border-box",
+    background: THEME.bgDark,
+    border: `1px solid ${THEME.borderLight}`,
+    borderRadius: "6px",
+    padding: "0 10px",
+    color: THEME.fg,
+    fontFamily: FONTS.ui,
+    fontSize: "12px",
+  },
+  sectionTitle: {
+    margin: "0 0 10px 0",
+    fontSize: "11px",
+    fontWeight: 600,
+    color: THEME.fgDim,
+    textTransform: "uppercase",
+    letterSpacing: "0.5px",
+  },
+  categoryList: {
+    display: "flex",
+    flexDirection: "column",
+    maxHeight: `${LAYOUT.settingsCategoryMaxHeight}px`,
+    overflowY: "auto",
+    paddingRight: "4px",
+    scrollbarWidth: SCROLLBAR.width,
+    scrollbarColor: SCROLLBAR.color,
+  },
+  emptyState: {
+    padding: "10px",
+    color: THEME.fgDim,
+    fontSize: "11px",
+    textAlign: "center",
+  },
+  categoryCheckbox: {
+    width: "16px",
+    height: "16px",
+    padding: "4px",
+    boxSizing: "content-box",
+    accentColor: THEME.accentGreen,
+    cursor: "pointer",
+  },
+  categoryCount: {
+    marginLeft: "auto",
+    flexShrink: 0,
+    fontSize: "11px",
+    fontFamily: FONTS.mono,
+  },
+  interfaceRow: {
+    marginBottom: "4px",
+  },
+  interfaceHeader: {
+    padding: "6px 8px",
+    borderRadius: "6px",
+    background: THEME.bgLight,
+    cursor: "pointer",
+    transition: `background ${TIMING.fast} ease`,
+  },
+  interfaceContent: {
+    paddingTop: "4px",
+    paddingBottom: "8px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "2px",
+  },
+  interfaceLabel: {
+    flexShrink: 0,
+    fontSize: "12px",
+    fontFamily: FONTS.mono,
+    fontWeight: 600,
+    color: THEME.fg,
+  },
+  interfaceParent: {
+    flexShrink: 1,
+    minWidth: 0,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    fontSize: "10px",
+    color: THEME.fgDim,
+  },
+  eventRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    padding: "4px 8px",
+    marginBottom: "4px",
+    borderRadius: "6px",
+    background: THEME.bgLight,
+    cursor: "pointer",
+    transition: `background ${TIMING.fast} ease`,
+  },
+  eventCheckbox: {
+    width: "14px",
+    height: "14px",
+    padding: "5px",
+    boxSizing: "content-box",
+    accentColor: THEME.accentGreen,
+    cursor: "pointer",
+  },
+  eventName: {
+    fontSize: "11px",
+    fontFamily: FONTS.mono,
+    fontWeight: 600,
+    color: THEME.fg,
+  },
+  colorRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+  },
+  colorPicker: {
+    width: "40px",
+    height: "30px",
+    border: "none",
+    borderRadius: "4px",
+    cursor: "pointer",
+    padding: 0,
+  },
+  colorText: {
+    flex: 1,
+    background: THEME.bgDark,
+    border: `1px solid ${THEME.borderLight}`,
+    borderRadius: "4px",
+    padding: "6px 10px",
+    color: THEME.fg,
+    fontFamily: FONTS.mono,
+    fontSize: "12px",
+  },
+} satisfies Record<string, CSSProperties>;

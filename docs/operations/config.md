@@ -2,8 +2,8 @@
 title: Configuración
 owner: TBD
 sources:
-  - src/domain/entities/AppConfig.ts
-  - src/infrastructure/store/ConfigStore.ts
+  - src/features/configuration/AppConfig.ts
+  - src/features/configuration/ConfigStore.ts
   - manifest.json
   - scripts/dev.mjs
   - scripts/build.mjs
@@ -13,20 +13,20 @@ status: current
 
 # Configuración
 
-La extensión no usa variables de entorno para configurarse. Su configuración es un objeto JSON persistido en `chrome.storage.local` bajo la clave `event-inspector-config` (`src/infrastructure/store/ConfigStore.ts:11`). Las variables de entorno solo afectan al tooling de desarrollo.
+La extensión no usa variables de entorno para configurarse. Su configuración es un objeto JSON persistido en `chrome.storage.local` bajo la clave `event-inspector-config` (`src/features/configuration/ConfigStore.ts:11`). Las variables de entorno solo afectan al tooling de desarrollo.
 
 ## Configuración persistida
 
 | Clave | Tipo | Por defecto | Efecto | Secreto | Leída en |
 |---|---|---|---|---|---|
-| `panelPosition` | `{ x: number, y: number } \| null` | `null` | Posición del panel; `null` significa «usar la posición inicial calculada» | no | `src/presentation/ui/Panel.tsx:154-160` |
-| `enabledEvents` | `string[]` | `DEFAULT_ENABLED_EVENTS` (derivado de las categorías heredadas por defecto) | Nombres de eventos que se escuchan y se guardan | no | `src/infrastructure/store/ConfigStore.ts:25`, `src/presentation/ui/CaptureBridge.ts:43` |
-| `highlightColor` | `string` (color CSS) | `#D08770` | Color del borde del resaltado del elemento objetivo | no | `src/presentation/ui/shared/highlightTarget.ts:33` |
-| `enabledCategories` | `string[]` | ausente | Formato heredado: solo se lee para migrar a `enabledEvents`; nunca se vuelve a escribir | no | `src/infrastructure/store/ConfigStore.ts:25-29` |
+| `panelPosition` | `{ x: number, y: number } \| null` | `null` | Posición del panel; `null` significa «usar la posición inicial calculada» | no | `src/features/panel/Panel.tsx:154-160` |
+| `enabledEvents` | `string[]` | `DEFAULT_ENABLED_EVENTS` (derivado de las categorías heredadas por defecto) | Nombres de eventos que se escuchan y se guardan | no | `src/features/configuration/ConfigStore.ts:25`, `src/features/panel/CaptureBridge.ts:43` |
+| `highlightColor` | `string` (color CSS) | `#D08770` | Color del borde del resaltado del elemento objetivo | no | `src/features/panel/shared/highlightTarget.ts:33` |
+| `enabledCategories` | `string[]` | ausente | Formato heredado: solo se lee para migrar a `enabledEvents`; nunca se vuelve a escribir | no | `src/features/configuration/ConfigStore.ts:25-29` |
 
 ### Migración heredada
 
-Al leer la configuración, `normalizeConfig` prefiere `enabledEvents`; si no existe y sí hay `enabledCategories`, convierte cada id de categoría a sus eventos con `legacyCategoriesToEvents` y ordena el resultado (`src/infrastructure/store/ConfigStore.ts:24-36`). Los ids heredados viven en `src/domain/entities/LegacyEventCategories.ts` y solo sirven para esta migración.
+Al leer la configuración, `normalizeConfig` prefiere `enabledEvents`; si no existe y sí hay `enabledCategories`, convierte cada id de categoría a sus eventos con `legacyCategoriesToEvents` y ordena el resultado (`src/features/configuration/ConfigStore.ts:24-36`). Los ids heredados viven en `src/features/events/LegacyEventCategories.ts` y solo sirven para esta migración.
 
 ## Variables de entorno (tooling)
 

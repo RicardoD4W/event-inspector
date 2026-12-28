@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { EventList } from "../../src/presentation/ui/pages/EventList/EventList";
-import { SettingsPanel } from "../../src/presentation/ui/SettingsPanel";
-import type { EventRecord } from "../../src/domain/entities/EventRecord";
+import { cleanup, fireEvent, render, screen } from "@testing-library/preact";
+import { EventList } from "../../src/features/panel/pages/EventList/EventList";
+import { SettingsPanel } from "../../src/features/panel/SettingsPanel";
+import type { EventRecord } from "../../src/shared/EventRecord";
 
-vi.mock("../../src/infrastructure/store/ConfigStore", async (importOriginal) => {
+vi.mock("../../src/features/configuration/ConfigStore", async (importOriginal) => {
   const actual = await importOriginal<
-    typeof import("../../src/infrastructure/store/ConfigStore")
+    typeof import("../../src/features/configuration/ConfigStore")
   >();
   return {
     ...actual,

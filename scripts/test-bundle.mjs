@@ -198,9 +198,22 @@ async function run() {
   const groupToggle = container.querySelector('button[aria-controls="collapsible-group-custom"]');
   check("event group exposes an accessible disclosure button", !!groupToggle);
   check(
-    "collapsed group is marked as collapsed",
-    groupToggle?.getAttribute("aria-expanded") === "false",
+    "custom group is expanded by default",
+    groupToggle?.getAttribute("aria-expanded") === "true",
     groupToggle?.getAttribute("aria-expanded"),
+  );
+  customBadge?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  await waitFor(
+    () =>
+      container
+        .querySelector('button[aria-controls="collapsible-group-custom"]')
+        ?.getAttribute("aria-expanded") === "false",
+  );
+  check(
+    "collapsing the group updates aria-expanded",
+    container
+      .querySelector('button[aria-controls="collapsible-group-custom"]')
+      ?.getAttribute("aria-expanded") === "false",
   );
   customBadge?.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await waitFor(

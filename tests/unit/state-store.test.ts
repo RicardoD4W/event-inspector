@@ -2,12 +2,12 @@ import { describe, it, expect, vi } from "vitest";
 import {
   createEventStore,
   globalEventStore,
-} from "../../src/infrastructure/store/StateStore";
+} from "../../src/shared/EventStore";
 import {
   createCapture,
   type CaptureSink,
-} from "../../src/infrastructure/event-capture/NativeEventCapture";
-import type { EventRecord } from "../../src/domain/entities/EventRecord";
+} from "../../src/features/capture/NativeCapture";
+import type { EventRecord } from "../../src/shared/EventRecord";
 
 function makeRecord(name: string): EventRecord {
   return {

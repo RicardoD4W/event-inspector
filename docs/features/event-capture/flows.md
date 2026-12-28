@@ -2,10 +2,10 @@
 title: Captura de eventos — flujos
 owner: TBD
 sources:
-  - src/infrastructure/event-capture/NativeEventCapture.ts
+  - src/features/capture/NativeCapture.ts
   - src/page-hook.js
-  - src/presentation/ui/CaptureBridge.ts
-  - src/presentation/entry/content-script.tsx
+  - src/features/panel/CaptureBridge.ts
+  - src/composition/entry.tsx
 verified: 035211c
 status: current
 ---
@@ -38,7 +38,7 @@ sequenceDiagram
     end
 ```
 
-El filtrado por nombre de evento ocurre al enlazar los escuchadores: `startCapture` añade un `addEventListener` por cada nombre habilitado y retira los que ya no estén seleccionados (`src/infrastructure/event-capture/NativeEventCapture.ts:75-92`).
+El filtrado por nombre de evento ocurre al enlazar los escuchadores: `startCapture` añade un `addEventListener` por cada nombre habilitado y retira los que ya no estén seleccionados (`src/features/capture/NativeCapture.ts:75-92`).
 
 ## Captura de un evento custom
 
@@ -69,7 +69,7 @@ Detalles de implementación relevantes:
 
 - El hook se instala una sola vez por documento gracias a la bandera `window.__eventInspectorPageHook__` (`src/page-hook.js:2-3`).
 - El `dispatchEvent` parcheado devuelve siempre el resultado original, así que el comportamiento de la página no cambia (`src/page-hook.js:9`, `src/page-hook.js:66`).
-- Los descriptores, no los selectores, cruzan la frontera entre contextos: el selector se reconstruye en el content script con el dialecto único (`src/page-hook.js:34-40`, `src/presentation/ui/CaptureBridge.ts:130-133`).
+- Los descriptores, no los selectores, cruzan la frontera entre contextos: el selector se reconstruye en el content script con el dialecto único (`src/page-hook.js:34-40`, `src/features/panel/CaptureBridge.ts:130-133`).
 - El `detail` del evento cruza tal cual, sin validación ni copia profunda (`src/page-hook.js:58`).
 
 ## Pausar y reanudar la captura
@@ -92,7 +92,7 @@ sequenceDiagram
     Note over S,Hook: los eventos nativos se descartan por el flag del store<br/>y los custom por el flag del hook
 ```
 
-Los dos caminos se pausan por mecanismos distintos: los nativos consultan `store.isPaused()` en cada evento (`src/infrastructure/event-capture/NativeEventCapture.ts:41`), y los custom dependen del mensaje al hook (`src/page-hook.js:69-74`). La pausa no se persiste y se reinicia al cerrar el panel (`src/presentation/entry/content-script.tsx:34`).
+Los dos caminos se pausan por mecanismos distintos: los nativos consultan `store.isPaused()` en cada evento (`src/features/capture/NativeCapture.ts:41`), y los custom dependen del mensaje al hook (`src/page-hook.js:69-74`). La pausa no se persiste y se reinicia al cerrar el panel (`src/composition/entry.tsx:34`).
 
 ## Apertura del panel desde el icono
 
@@ -123,4 +123,4 @@ Si la inyección falla (pestaña sin permisos, URL no inyectable), el service wo
 
 ## Navegación de la página
 
-Al navegar, la pestaña se elimina del conjunto de pestañas inyectadas (`src/background.ts:46-50`). Los guiones no se reinyectan automáticamente: el siguiente clic en el icono vuelve a inyectarlos. El content script vuelve a inicializarse en la nueva página gracias al guardián `window.__eventInspectorHooksReady__` (`src/presentation/entry/content-script.tsx:60-67`).
+Al navegar, la pestaña se elimina del conjunto de pestañas inyectadas (`src/background.ts:46-50`). Los guiones no se reinyectan automáticamente: el siguiente clic en el icono vuelve a inyectarlos. El content script vuelve a inicializarse en la nueva página gracias al guardián `window.__eventInspectorHooksReady__` (`src/composition/entry.tsx:60-67`).

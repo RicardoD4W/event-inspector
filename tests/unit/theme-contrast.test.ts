@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { THEME } from "../../src/presentation/ui/theme";
+import { THEME } from "../../src/features/panel/theme";
 
 function relativeLuminance(hex: string): number {
   const channels = [1, 3, 5].map((offset) => {

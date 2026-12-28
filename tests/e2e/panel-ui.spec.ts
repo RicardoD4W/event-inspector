@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 
 const E2E_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(E2E_DIR, "..", "..");
-const DEMO_URL = "http://127.0.0.1:8177/demo/inspector-scenario.html";
+const PORT = Number(process.env.PORT || 8177);
+const DEMO_URL = `http://127.0.0.1:${PORT}/demo/inspector-scenario.html`;
 
 let demoServer: ChildProcess | undefined;
 
@@ -94,7 +95,6 @@ test("renders the event detail payload behind an icon back control", async ({ pa
 
   await page.getByRole("button", { name: /Con payload detail/ }).click();
 
-  await panel.getByText("Custom", { exact: true }).click();
   await panel.getByText("esc-detail", { exact: true }).click();
 
   await expect(panel.getByRole("heading", { name: "Event Detail" })).toBeVisible();

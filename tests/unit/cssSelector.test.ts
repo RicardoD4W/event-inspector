@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getCssSelector } from "../../src/infrastructure/css-selector/CssSelector";
+import { getCssSelector } from "../../src/features/selectors/CssSelector";
 
 describe("getCssSelector", () => {
   it("returns a usable selector for a plain element", () => {

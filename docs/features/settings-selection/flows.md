@@ -2,11 +2,11 @@
 title: Selección de eventos — flujos
 owner: TBD
 sources:
-  - src/presentation/ui/hooks/useEventSelection.ts
-  - src/presentation/ui/pages/Settings/InterfaceTree.tsx
-  - src/presentation/ui/SettingsPanel.tsx
-  - src/infrastructure/store/ConfigStore.ts
-  - src/presentation/ui/CaptureBridge.ts
+  - src/features/panel/hooks/useEventSelection.ts
+  - src/features/panel/pages/Settings/InterfaceTree.tsx
+  - src/features/panel/SettingsPanel.tsx
+  - src/features/configuration/ConfigStore.ts
+  - src/features/panel/CaptureBridge.ts
 verified: 990e6ef
 status: current
 ---
@@ -35,11 +35,11 @@ sequenceDiagram
     Cap->>Cap: startCapture(nuevos nombres)
 ```
 
-La casilla refleja el estado del subárbol: marcada si están todos los eventos, indeterminate si están algunos, desmarcada si no está ninguno (`src/presentation/ui/pages/Settings/InterfaceTree.tsx:90-95,125-133`).
+La casilla refleja el estado del subárbol: marcada si están todos los eventos, indeterminate si están algunos, desmarcada si no está ninguno (`src/features/panel/pages/Settings/InterfaceTree.tsx:90-95,125-133`).
 
 ## Alternar un evento individual
 
-La casilla de un evento llama a `toggleEvent(eventName, checked)`, que actualiza el conjunto, persiste y propaga el cambio (`src/presentation/ui/hooks/useEventSelection.ts:58-71`). El estado individual sobrevive a los cambios del padre: al recalcular el subárbol se respeta la selección existente, salvo que el propio usuario vuelva a marcar la interfaz.
+La casilla de un evento llama a `toggleEvent(eventName, checked)`, que actualiza el conjunto, persiste y propaga el cambio (`src/features/panel/hooks/useEventSelection.ts:58-71`). El estado individual sobrevive a los cambios del padre: al recalcular el subárbol se respeta la selección existente, salvo que el propio usuario vuelva a marcar la interfaz.
 
 ## Búsqueda
 
@@ -60,12 +60,12 @@ sequenceDiagram
     Hook-->>Panel: render del árbol filtrado
 ```
 
-Al buscar, las ramas se despliegan automáticamente (`searching` fuerza la expansión, `src/presentation/ui/pages/Settings/InterfaceTree.tsx:88`) y las filas sin coincidencia se eliminan. Al salir de la búsqueda, el estado de expansión manual se descarta y vuelve a derivarse de la profundidad (`src/presentation/ui/pages/Settings/InterfaceTree.tsx:82-86`).
+Al buscar, las ramas se despliegan automáticamente (`searching` fuerza la expansión, `src/features/panel/pages/Settings/InterfaceTree.tsx:88`) y las filas sin coincidencia se eliminan. Al salir de la búsqueda, el estado de expansión manual se descarta y vuelve a derivarse de la profundidad (`src/features/panel/pages/Settings/InterfaceTree.tsx:82-86`).
 
 ## Propagación a la captura
 
-El cambio de la selección se guarda y, en el mismo contexto, se aplica al filtro de captura (`src/presentation/ui/CaptureBridge.ts:38-41`). Además, `chrome.storage.onChanged` notifica a los demás contextos de la extensión, que vuelven a aplicar el filtro (`src/infrastructure/store/ConfigStore.ts:119-128`, `src/presentation/entry/content-script.tsx:71-74`). Así, cambiar los ajustes en una pestaña afecta a las demás pestañas con el panel abierto.
+El cambio de la selección se guarda y, en el mismo contexto, se aplica al filtro de captura (`src/features/panel/CaptureBridge.ts:38-41`). Además, `chrome.storage.onChanged` notifica a los demás contextos de la extensión, que vuelven a aplicar el filtro (`src/features/configuration/ConfigStore.ts:119-128`, `src/composition/entry.tsx:71-74`). Así, cambiar los ajustes en una pestaña afecta a las demás pestañas con el panel abierto.
 
 ## Cambio del color de resaltado
 
-El selector de color guarda el valor en cada cambio (`src/presentation/ui/SettingsPanel.tsx:44-50`), que llega al resaltado a través de `getHighlightColor()` (`src/presentation/ui/shared/highlightTarget.ts:33`).
+El selector de color guarda el valor en cada cambio (`src/features/panel/SettingsPanel.tsx:44-50`), que llega al resaltado a través de `getHighlightColor()` (`src/features/panel/shared/highlightTarget.ts:33`).

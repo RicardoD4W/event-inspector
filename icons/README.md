@@ -23,7 +23,7 @@ captura, y el rayo se agranda, porque a esos tamaños esos detalles no se leen.
 
 ## Diseño
 
-- Paleta Nord, la misma que el panel (`src/presentation/ui/theme.ts`): fondo
+- Paleta Nord, la misma que el panel (`src/features/panel/theme.ts`): fondo
   `#2E3440` → `#1D2430`, acentos `#88C0D0` → `#81A1C1` y `#D08770` (el color de
   resaltado del objetivo).
 - El rayo es la marca del producto (`⚡ Event Inspector`); el arco sugiere la

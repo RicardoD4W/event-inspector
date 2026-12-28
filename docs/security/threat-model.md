@@ -5,8 +5,8 @@ sources:
   - manifest.json
   - src/page-hook.js
   - src/background.ts
-  - src/presentation/ui/CaptureBridge.ts
-  - src/infrastructure/store/ConfigStore.ts
+  - src/features/panel/CaptureBridge.ts
+  - src/features/configuration/ConfigStore.ts
 verified: 93016bb
 status: current
 ---
@@ -21,15 +21,15 @@ Fronteras de confianza (de [containers](../architecture/c4-containers.md)):
 
 | Frontera | Amenaza (STRIDE) | Ejemplo | Mitigación en el código | Hueco / acción |
 |---|---|---|---|---|
-| B1 | Suplantación (S) | Una página maliciosa replaces `window.postMessage` para inyectar eventos falsos en la lista | El content script filtra por `type` y el hook exige `event.source === window` (`src/page-hook.js:70`, `src/presentation/ui/CaptureBridge.ts:151`) | El contenido del mensaje (`detail`) no se valida: una página puede inyectar un `detail` arbitrario que el panel muestra |
+| B1 | Suplantación (S) | Una página maliciosa replaces `window.postMessage` para inyectar eventos falsos en la lista | El content script filtra por `type` y el hook exige `event.source === window` (`src/page-hook.js:70`, `src/features/panel/CaptureBridge.ts:151`) | El contenido del mensaje (`detail`) no se valida: una página puede inyectar un `detail` arbitrario que el panel muestra |
 | B1 | Manipulación (T) | La página llama a `window.EventTarget.prototype.dispatchEvent` antes de que el hook se instale | El hook es idempotente (`src/page-hook.js:2-3`) y se inyecta en el clic del icono | Los eventos disparados antes de la inyección no se capturan |
 | B1 | Elevación de privilegios (E) | La página lee datos de la extensión desde el contexto MAIN | El page hook solo publica descriptores y el `detail` del evento (`src/page-hook.js:53-63`); no expone referencias DOM ni estado de la extensión | — |
-| B1 | Denegación de servicio (D) | La página dispara miles de `CustomEvent` por segundo | El `isCapturing` del hook permite detener el envío (`src/page-hook.js:71-73`) y la pausa del registro corta también los nativos (`src/infrastructure/event-capture/NativeEventCapture.ts:41`) | El registro no tiene tope de tamaño: la memoria de la pestaña crece sin límite |
+| B1 | Denegación de servicio (D) | La página dispara miles de `CustomEvent` por segundo | El `isCapturing` del hook permite detener el envío (`src/page-hook.js:71-73`) y la pausa del registro corta también los nativos (`src/features/capture/NativeCapture.ts:41`) | El registro no tiene tope de tamaño: la memoria de la pestaña crece sin límite |
 | B2 | Filtración de información (I) | El panel expone datos sensibles de la página a quien mire la pantalla | La extensión es local y no envía datos a ningún servidor; solo persiste configuración | El `detail` de los eventos custom puede contener datos sensibles y se muestra en claro en el panel |
 | B2 | Suplantación (S) | La página simula el clic en el icono para que se inyecten guiones | La inyección requiere una acción del usuario (`chrome.action.onClicked`, `src/background.ts:52`) y `activeTab` | — |
-| B2 | Manipulación (T) | La página altera el DOM bajo el panel | El panel vive en su propio contenedor (`#event-inspector-container`, `src/presentation/ui/PanelHost.tsx:16`) | El panel usa estilos en línea: un `CSS` hostil de la página puede alterar su apariencia |
-| B3 | Manipulación (T) | Otra extensión o el usuario altera `event-inspector-config` | La configuración se normaliza al leer, con valores por defecto y migración explícita (`src/infrastructure/store/ConfigStore.ts:24-36`) | — |
-| B3 | Repudiación (R) | No hay registro de quién cambió la configuración | `chrome.storage.onChanged` notifica a todos los contextos de la extensión (`src/infrastructure/store/ConfigStore.ts:119-128`) | No hay auditoría persistente: solo la última configuración |
+| B2 | Manipulación (T) | La página altera el DOM bajo el panel | El panel vive en su propio contenedor (`#event-inspector-container`, `src/features/panel/PanelHost.tsx:16`) | El panel usa estilos en línea: un `CSS` hostil de la página puede alterar su apariencia |
+| B3 | Manipulación (T) | Otra extensión o el usuario altera `event-inspector-config` | La configuración se normaliza al leer, con valores por defecto y migración explícita (`src/features/configuration/ConfigStore.ts:24-36`) | — |
+| B3 | Repudiación (R) | No hay registro de quién cambió la configuración | `chrome.storage.onChanged` notifica a todos los contextos de la extensión (`src/features/configuration/ConfigStore.ts:119-128`) | No hay auditoría persistente: solo la última configuración |
 
 ## Resumen de permisos
 

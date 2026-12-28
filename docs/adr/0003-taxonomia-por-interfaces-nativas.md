@@ -3,8 +3,8 @@ title: "0003 — Taxonomía por interfaces nativas en lugar de categorías funci
 owner: TBD
 sources:
   - AGENTS.md
-  - src/domain/entities/NativeEventInterfaces.ts
-  - src/domain/entities/LegacyEventCategories.ts
+  - src/features/events/NativeEventInterfaces.ts
+  - src/features/events/LegacyEventCategories.ts
 verified: 556c5e3
 status: current
 ---
@@ -23,11 +23,11 @@ La primera versión de Ajustes agrupaba los eventos nativos en categorías funci
 
 ## Decisión
 
-La agrupación de los eventos nativos sigue la taxonomía de interfaces del DOM: cada interfaz declara su interfaz padre y la lista de eventos que le pertenecen (`src/domain/entities/NativeEventInterfaces.ts:7`). `src/domain/entities/NativeEventInterfaces.ts` es la única fuente de verdad; la UI no mantiene su propia lista.
+La agrupación de los eventos nativos sigue la taxonomía de interfaces del DOM: cada interfaz declara su interfaz padre y la lista de eventos que le pertenecen (`src/features/events/NativeEventInterfaces.ts:7`). `src/features/events/NativeEventInterfaces.ts` es la única fuente de verdad; la UI no mantiene su propia lista.
 
-El árbol se construye en la capa de aplicación (`buildNativeInterfaceTree`, `src/application/nativeInterfaces.ts:13`) y la casilla de una interfaz alterna todos los eventos de su subárbol (`src/presentation/ui/hooks/useEventSelection.ts:41`).
+El árbol se construye en la capa de aplicación (`buildNativeInterfaceTree`, `src/features/events/nativeInterfaceTree.ts:13`) y la casilla de una interfaz alterna todos los eventos de su subárbol (`src/features/panel/hooks/useEventSelection.ts:41`).
 
-La configuración persistida guarda **nombres de evento**, no ids de categoría (`AppConfig.enabledEvents`, `src/domain/entities/AppConfig.ts:19`). La configuración heredada se migra una vez, al leerla, resolviendo cada id de categoría a sus eventos (`src/infrastructure/store/ConfigStore.ts:20-29`); el catálogo heredado sobrevive solo para esa migración (`src/domain/entities/LegacyEventCategories.ts`).
+La configuración persistida guarda **nombres de evento**, no ids de categoría (`AppConfig.enabledEvents`, `src/features/configuration/AppConfig.ts:19`). La configuración heredada se migra una vez, al leerla, resolviendo cada id de categoría a sus eventos (`src/features/configuration/ConfigStore.ts:20-29`); el catálogo heredado sobrevive solo para esa migración (`src/features/events/LegacyEventCategories.ts`).
 
 ## Alternativas consideradas
 

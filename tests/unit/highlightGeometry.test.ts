@@ -4,7 +4,7 @@ import {
   START_SCALE,
   insetRect,
   scaleBox,
-} from "../../src/presentation/ui/shared/highlightGeometry";
+} from "../../src/features/panel/shared/highlightGeometry";
 
 const rect = (left: number, top: number, width: number, height: number) => ({
   left,

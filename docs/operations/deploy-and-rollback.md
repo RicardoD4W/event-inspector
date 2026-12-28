@@ -38,7 +38,7 @@ La reversión de una extensión de navegador consiste en volver a cargar un `dis
 2. Reconstruir con el código anterior: `git checkout <commit-anterior> -- src/ scripts/ manifest.json icons/ && pnpm build`.
 3. En `chrome://extensions`, pulsar «Recargar» sobre la extensión; para volver a una versión anterior, cargar el `dist.backup` con «Load unpacked».
 
-No hay migraciones que revertir: la única persistencia es `event-inspector-config` en `chrome.storage.local`. Si una versión nueva cambia el formato de la configuración, el cambio se deshace limpiando esa clave desde la consola del service worker o restaurando el valor anterior; la migración heredada (`enabledCategories` → `enabledEvents`) solo lee, nunca borra el formato anterior (`src/infrastructure/store/ConfigStore.ts:24-36`).
+No hay migraciones que revertir: la única persistencia es `event-inspector-config` en `chrome.storage.local`. Si una versión nueva cambia el formato de la configuración, el cambio se deshace limpiando esa clave desde la consola del service worker o restaurando el valor anterior; la migración heredada (`enabledCategories` → `enabledEvents`) solo lee, nunca borra el formato anterior (`src/features/configuration/ConfigStore.ts:24-36`).
 
 ## Publicación
 

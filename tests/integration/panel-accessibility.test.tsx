@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { Panel } from "../../src/presentation/ui/Panel";
-import { EventDetail } from "../../src/presentation/ui/pages/EventDetail/EventDetail";
-import { EventList } from "../../src/presentation/ui/pages/EventList/EventList";
-import type { EventRecord } from "../../src/domain/entities/EventRecord";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/preact";
+import { Panel } from "../../src/features/panel/Panel";
+import { EventDetail } from "../../src/features/panel/pages/EventDetail/EventDetail";
+import { EventList } from "../../src/features/panel/pages/EventList/EventList";
+import type { EventRecord } from "../../src/shared/EventRecord";
 
-vi.mock("../../src/infrastructure/store/ConfigStore", async (importOriginal) => {
+vi.mock("../../src/features/configuration/ConfigStore", async (importOriginal) => {
   const actual = await importOriginal<
-    typeof import("../../src/infrastructure/store/ConfigStore")
+    typeof import("../../src/features/configuration/ConfigStore")
   >();
   return {
     ...actual,
@@ -44,7 +44,7 @@ function renderPanel(events: EventRecord[]) {
   );
 }
 
-function liveRegion(container: HTMLElement): HTMLElement {
+function liveRegion(container: Element): HTMLElement {
   const region = container.querySelector('[aria-live="polite"]');
   expect(region).not.toBeNull();
   return region as HTMLElement;
@@ -61,19 +61,19 @@ describe("Panel accessibility", () => {
     expect(region.textContent).toContain("button#save");
   });
 
-  it("announces the newest event when the capture list grows", () => {
+  it("announces the newest event when the capture list grows", async () => {
     const { container, rerender } = renderPanel([makeEvent()]);
 
     rerender(
       <Panel
         events={[
-          makeEvent(),
           makeEvent({
             id: "evt_2",
             name: "my-event",
             eventType: "custom",
             target: "div#root",
           }),
+          makeEvent(),
         ]}
         onClear={vi.fn()}
         onPauseToggle={vi.fn()}
@@ -82,7 +82,9 @@ describe("Panel accessibility", () => {
 
     const region = liveRegion(container);
 
-    expect(region.textContent).toContain("my-event");
+    await waitFor(() => {
+      expect(region.textContent).toContain("my-event");
+    });
     expect(region.textContent).toContain("custom");
   });
 

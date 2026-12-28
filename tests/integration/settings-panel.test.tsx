@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { SettingsPanel } from "../../src/presentation/ui/SettingsPanel";
-import { saveEnabledEvents } from "../../src/infrastructure/store/ConfigStore";
+import { cleanup, fireEvent, render, screen } from "@testing-library/preact";
+import { SettingsPanel } from "../../src/features/panel/SettingsPanel";
+import { saveEnabledEvents } from "../../src/features/configuration/ConfigStore";
 
-vi.mock("../../src/infrastructure/store/ConfigStore", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../src/infrastructure/store/ConfigStore")>();
+vi.mock("../../src/features/configuration/ConfigStore", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../src/features/configuration/ConfigStore")>();
   return {
     ...actual,
     saveEnabledEvents: vi.fn(async () => undefined),

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { DEFAULT_HIGHLIGHT_COLOR } from "../../src/domain/entities/AppConfig";
+import { DEFAULT_HIGHLIGHT_COLOR } from "../../src/features/configuration/AppConfig";
 
 const STORAGE_KEY = "event-inspector-config";
 
@@ -47,7 +47,7 @@ describe("ConfigStore", () => {
   it("reads the storage once per cold load", async () => {
     const { getCalls } = stubChrome();
     const { loadConfig } = await import(
-      "../../src/infrastructure/store/ConfigStore"
+      "../../src/features/configuration/ConfigStore"
     );
 
     const config = await loadConfig();
@@ -61,7 +61,7 @@ describe("ConfigStore", () => {
   it("refreshes the memoised value when the config changes", async () => {
     const { listeners } = stubChrome();
     const { loadConfig, subscribeToConfigChanges } = await import(
-      "../../src/infrastructure/store/ConfigStore"
+      "../../src/features/configuration/ConfigStore"
     );
 
     await loadConfig();
@@ -89,7 +89,7 @@ describe("ConfigStore", () => {
   it("exposes the highlight colour of the current config", async () => {
     stubChrome();
     const { loadConfig, getHighlightColor } = await import(
-      "../../src/infrastructure/store/ConfigStore"
+      "../../src/features/configuration/ConfigStore"
     );
 
     expect(getHighlightColor()).toBe(DEFAULT_HIGHLIGHT_COLOR);
@@ -108,7 +108,7 @@ describe("ConfigStore", () => {
     };
 
     const { loadConfig } = await import(
-      "../../src/infrastructure/store/ConfigStore"
+      "../../src/features/configuration/ConfigStore"
     );
 
     const config = await loadConfig();
@@ -126,7 +126,7 @@ describe("ConfigStore", () => {
     };
 
     const { loadConfig } = await import(
-      "../../src/infrastructure/store/ConfigStore"
+      "../../src/features/configuration/ConfigStore"
     );
 
     const config = await loadConfig();
@@ -143,7 +143,7 @@ describe("ConfigStore", () => {
     };
 
     const { loadConfig } = await import(
-      "../../src/infrastructure/store/ConfigStore"
+      "../../src/features/configuration/ConfigStore"
     );
 
     const config = await loadConfig();

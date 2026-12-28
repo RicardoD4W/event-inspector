@@ -2,6 +2,169 @@
 
 Historial de las versiones publicadas de **Event Inspector**.
 
+## 1.1.0 — en curso
+
+**Estado:** en curso sobre la rama `feature/v1.1.0`. Sin código de la funcionalidad
+implementado todavía: este apartado fija el alcance y los criterios de aceptación.
+
+**Objetivo:** reducir el peso del paquete y el coste de la captura y del
+renderizado, y ordenar la arquitectura por features (Screaming Architecture,
+ADR [0005](docs/adr/0005-screaming-architecture-por-features.md)), en
+sustitución de las capas de Clean Architecture (ADR
+[0004](docs/adr/0004-capas-clean-architecture.md), obsoleto).
+
+### Alcance
+
+1. **Bundle.** Línea base medida: `dist/content-script.js` = 229,7 KiB (ya
+   minificado; ≈215 KiB son Preact + ReactDOM) y ZIP de tienda = 90,0 KiB.
+   Objetivo: ZIP ≤ 45 KiB. Candidatos: sustituir React por `preact/compat`
+   (medición de build: 61,1 KiB de `content-script.js` y 39,9 KiB de ZIP),
+   retirar la dependencia `lit` (no se importa en `src/`) y podar las
+   exportaciones muertas (`NativeEventCapture.clearEvents`, `getEvents`).
+2. **Rendimiento.** Hoy la lista se vuelve a renderizar en cada evento
+   capturado y la región viva anuncia cada captura. Objetivo: coalescer las
+   notificaciones por fotograma, renderizar solo las filas visibles y espaciar
+   los anuncios.
+3. **Arquitectura.** Hoy la presentación importa infraestructura en seis puntos
+   (`CaptureBridge.ts:10-14`, `Panel.tsx:19-21`, `PanelHost.tsx:11-12`,
+   `useEventSelection.ts:7`, `highlightTarget.ts:1`, `EventPath.tsx:2`).
+   Objetivo: organizar el código por features (`src/features/<feature>/` con
+   su `index.ts` como API pública), dejar `src/shared/` para lo que usan dos o
+   más features y una raíz de composición (`src/composition/entry.tsx`) como
+   único sitio que las conoce todas. De paso, `styles/components.ts` (738
+   líneas) se parte por grupos de estilos.
+
+### Fuera de alcance
+
+Firefox, servidor o telemetría; cambios en el formato de la configuración
+persistida (`event-inspector-config`); permisos nuevos; cambios en el modelo de
+captura que alteren lo que el usuario ve.
+
+### Criterios de aceptación
+
+- `pnpm typecheck`, `pnpm test` y `pnpm test:e2e` en verde (CI).
+- ZIP de la tienda ≤ 45 KiB, medido con `pnpm package:store`.
+- Ninguna feature importa los internos de otra: solo su `index.ts`.
+- Documentación al día: `docs-check` sin hallazgos.
+
+### Riesgos
+
+- `preact/compat` cambia el runtime: hay que validar el comportamiento y la
+  instrumentación de pruebas (React Testing Library) sobre el bundle real.
+- Varios módulos no tienen prueba (`background.ts`, `ConfigStore.ts`,
+  `page-hook.js`, `Header.tsx`, `usePanelPosition.ts`, `EventPath.tsx`), así que
+  un cambio ahí no está protegido por la suite.
+
+### Correcciones detectadas al medir
+
+Corregidas en la v1.1.0:
+
+- `shared/eventAnnouncement.ts` tomaba `events[events.length-1]` como «último
+  evento», pero el registro antepone los nuevos (`StateStore.ts:47`): el
+  anuncio enseñaba el evento más antiguo. Ahora el más reciente es
+  `events[0]`.
+- El grupo «Custom» arrancaba colapsado (`Panel.tsx:43-44`), en contra de lo que
+  dice `AGENTS.md` («Custom section is expanded by default in the panel»).
+
+### Notas de implementación (T3)
+
+- La lista de eventos está virtualizada: `ScrollList` solo renderiza las filas
+  visibles cuando recibe `rowHeight`, y mide la altura real de la fila a partir
+  de la primera fila renderizada. El árbol del DOM del detalle tiene filas de
+  altura variable y lo sigue pintando entero.
+- `PanelHost` coalesce las notificaciones del registro con `scheduleFrame()`
+  (`src/features/panel/shared/frame.ts`): el panel se vuelve a renderizar como
+  mucho una vez por fotograma.
+- `useEventAnnouncement()` espacia los anuncios de la región viva y anuncia el
+  evento más reciente de la ventana (`events[0]`, que es como el registro
+  guarda los eventos).
+- El bundle test (`scripts/test-bundle.mjs`) se ajustó al grupo «Custom»
+  expandido por defecto: comprueba que se puede colapsar y volver a expandir.
+
+### Plan de trabajo
+
+El orden es deliberado: primero el runtime y el bundle, después la estructura
+y las capas, y por último el rendimiento, que así se implementa dentro de la
+estructura nueva y no hay que reescribirlo.
+
+| Tarea | Alcance | Cierre | Commits |
+| --- | --- | --- | --- |
+| T1 | Bundle: `preact/compat` como runtime, retirada de `lit`, podado de exportaciones muertas | ZIP ≤ 45 KiB y `pnpm test` en verde | `32bb80d`, `1c16849` |
+| T2 | Arquitectura: Screaming Architecture (`src/features/**`), API pública por feature, raíz de composición, división de `styles/components.ts` | Sin imports entre features que no pasen por su `index.ts` | `560b444` |
+| T3 | Rendimiento: coalescencia por fotograma, solo filas visibles, anuncios espaciados | `pnpm test` y `pnpm test:e2e` en verde | `d0fe805` |
+
+### Evidencia de las mejoras (medida)
+
+Comparación entre `master` (base) y `feature/v1.1.0` (HEAD) con el mismo
+toolchain (Node 24.21.0, pnpm 12.14.0). Para reproducir la base:
+`git checkout master && pnpm install && pnpm build && pnpm package:store`.
+
+#### Bundle y dependencias
+
+| Métrica | Antes | Después | Mejora |
+| --- | --- | --- | --- |
+| `dist/content-script.js` | 235.168 B (229,7 KiB) | 65.040 B (63,5 KiB) | **−72,3 %** |
+| ZIP de tienda (`pnpm package:store`) | 90,0 KiB (línea base medida) | 41.607 B (40,6 KiB) | **−54,9 %** |
+| Dependencias de runtime | `react` + `react-dom` | `preact` | 1 en vez de 2, y sin React |
+| `devDependencies` | 15 | 12 | −3 (`@rollup/plugin-node-resolve`, `@testing-library/dom`, `@vitejs/plugin-react`) |
+
+El bundle propio del panel y de la captura no se ha recortado: antes React
+ocupaba ~215 KiB de los 229,7 KiB del script, así que el peso que queda
+(63,5 KiB) es código propio.
+
+#### Arquitectura
+
+| Métrica | Antes | Después |
+| --- | --- | --- |
+| Organización de `src/` | `domain/ application/ infrastructure/ presentation/` (capas técnicas) | `features/ shared/ composition/` (Screaming Architecture, ADR 0005) |
+| Ficheros TS/TSX en `src/` | 48 | 70 |
+| Líneas TS/TSX en `src/` | 4.092 | 4.560 (+11,4 %) |
+| Estilos | 1 fichero de 738 líneas | 15 módulos por grupo (866 líneas con cabeceras e imports) |
+| Features con API pública | 0 | 5 (un `index.ts` por feature) |
+
+El crecimiento de líneas es deliberado: API pública por feature, hooks de
+rendimiento y cabeceras de cada módulo de estilo. Lo que desaparece es la
+indirección por capas y los puertos.
+
+#### Rendimiento (comportamiento observable, fijado en las pruebas)
+
+| Métrica | Antes | Después | Mejora |
+| --- | --- | --- | --- |
+| Filas del DOM con 200 eventos capturados | 200 | 17 (ventana visible + overscan) | **−91,5 %** |
+| Renderizados del panel por ráfaga de N eventos | N | ≤ 1 por fotograma | −(N−1) renderizados |
+| Anuncios en la región viva por ráfaga | N | ≤ 1 por ventana de 700 ms | −(N−1) anuncios |
+| Evento anunciado | el más antiguo (`events[events.length-1]`) | el más reciente (`events[0]`) | corrección |
+
+#### Verificación
+
+| Comprobación | Base | v1.1.0 |
+| --- | --- | --- |
+| `pnpm typecheck` | ✓ | ✓ |
+| Banco del bundle en jsdom (`pnpm test`) | 75/75 | 76/76 |
+| Vitest (unit + integration) | 128 en 21 ficheros | 133 en 22 ficheros |
+| Playwright e2e | 2/6 (el resto no arrancó: el puerto 8177 da `EACCES` en esta máquina) | 6/6 con `PORT=3199` |
+
+### Notas de implementación (T1)
+
+- El runtime es `preact/compat` 10.29.8 con un mapa de alias compartido entre
+  el build (`scripts/build.mjs`) y el runner (`vitest.config.ts`), en
+  `scripts/preact-alias.mjs`. React y ReactDOM quedan como dependencias de
+  desarrollo para que `@testing-library/react` resuelva sus pares.
+- Medida con el runtime nuevo: `dist/content-script.js` = 61,1 KiB y ZIP de
+  tienda = 39,9 KiB (línea base: 229,7 KiB y 90,0 KiB).
+- Dos diferencias de semántica entre React y Preact hubo que corregir en el
+  código de la presentación, no en las pruebas:
+  1. React deriva `onMouseEnter`/`onMouseLeave` de `mouseover`/`mouseout`;
+     Preact escucha los eventos nativos `mouseenter`/`mouseleave`. El panel
+     lee ahora el puntero con `mouseover`/`mouseout` y decide con
+     `shared/hover.ts:pointerOutside` si el puntero cruzó el borde del
+     elemento. El realce de foco se añadió en los mismos controles.
+  2. Preact aplaza los `useEffect`; React los vacía antes de procesar el
+     siguiente evento. El reinicio de expansión del árbol de interfaces
+     (`InterfaceTree.tsx`) se disparaba en el montaje y, con el efecto
+     aplazado, llegaba después del clic y lo desexpandía. Ahora el reinicio solo
+     ocurre cuando el término de búsqueda cambia de verdad.
+
 ## 1.0.0 — 27/12/2026
 
 **Estado:** publicada y pública en la Chrome Web Store el 28/12/2026.

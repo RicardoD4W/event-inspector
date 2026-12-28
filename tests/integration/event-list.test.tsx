@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
-import { EventList } from "../../src/presentation/ui/pages/EventList/EventList";
-import type { EventRecord } from "../../src/domain/entities/EventRecord";
+import { cleanup, render, screen, within } from "@testing-library/preact";
+import { EventList } from "../../src/features/panel/pages/EventList/EventList";
+import type { EventRecord } from "../../src/shared/EventRecord";
 
 afterEach(() => {
   cleanup();

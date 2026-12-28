@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toCustomEventRecord } from "../../src/presentation/ui/CaptureBridge";
+import { toCustomEventRecord } from "../../src/features/capture/CaptureBridge";
 
 describe("toCustomEventRecord", () => {
   it("builds a custom record from a page hook message", () => {

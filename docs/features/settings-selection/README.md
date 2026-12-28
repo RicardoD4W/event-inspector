@@ -2,11 +2,11 @@
 title: Selección de eventos — propósito y componentes
 owner: TBD
 sources:
-  - src/domain/entities/NativeEventInterfaces.ts
-  - src/application/nativeInterfaces.ts
-  - src/presentation/ui/hooks/useEventSelection.ts
-  - src/presentation/ui/pages/Settings/InterfaceTree.tsx
-  - src/presentation/ui/SettingsPanel.tsx
+  - src/features/events/NativeEventInterfaces.ts
+  - src/features/events/nativeInterfaceTree.ts
+  - src/features/panel/hooks/useEventSelection.ts
+  - src/features/panel/pages/Settings/InterfaceTree.tsx
+  - src/features/panel/SettingsPanel.tsx
 verified: 990e6ef
 status: current
 ---
@@ -48,25 +48,25 @@ flowchart TB
 
 | Componente | Responsabilidad | Código |
 |---|---|---|
-| Catálogo de interfaces | Única fuente de verdad de la taxonomía: cada interfaz declara su padre y sus eventos | `src/domain/entities/NativeEventInterfaces.ts` |
-| Constructor del árbol | Arma el árbol a partir del catálogo, recoge los eventos de un subárbol y filtra por búsqueda | `src/application/nativeInterfaces.ts` |
-| Árbol de interfaces | Renderiza las filas desplegables, el checkbox por interfaz, el estado indeterminado y el contador `seleccionados/total`, coloreado según el estado de la selección | `src/presentation/ui/pages/Settings/InterfaceTree.tsx:190` |
-| Hook de selección | Mantiene el conjunto de eventos seleccionados, persiste el cambio y filtra el árbol por la búsqueda | `src/presentation/ui/hooks/useEventSelection.ts` |
-| Panel de ajustes | Toolbar con búsqueda, árbol de eventos y color de resaltado; guarda en cada cambio | `src/presentation/ui/SettingsPanel.tsx` |
-| Almacén de configuración | Persiste `enabledEvents` (nombres de eventos, ordenados) en `chrome.storage.local` | `src/infrastructure/store/ConfigStore.ts` |
+| Catálogo de interfaces | Única fuente de verdad de la taxonomía: cada interfaz declara su padre y sus eventos | `src/features/events/NativeEventInterfaces.ts` |
+| Constructor del árbol | Arma el árbol a partir del catálogo, recoge los eventos de un subárbol y filtra por búsqueda | `src/features/events/nativeInterfaceTree.ts` |
+| Árbol de interfaces | Renderiza las filas desplegables, el checkbox por interfaz, el estado indeterminado y el contador `seleccionados/total`, coloreado según el estado de la selección | `src/features/panel/pages/Settings/InterfaceTree.tsx:190` |
+| Hook de selección | Mantiene el conjunto de eventos seleccionados, persiste el cambio y filtra el árbol por la búsqueda | `src/features/panel/hooks/useEventSelection.ts` |
+| Panel de ajustes | Toolbar con búsqueda, árbol de eventos y color de resaltado; guarda en cada cambio | `src/features/panel/SettingsPanel.tsx` |
+| Almacén de configuración | Persiste `enabledEvents` (nombres de eventos, ordenados) en `chrome.storage.local` | `src/features/configuration/ConfigStore.ts` |
 
 ## Depende de / lo usan
 
 - Usa: el catálogo de interfaces nativas y el almacén de configuración.
-- Lo usan: el filtro de captura (`src/presentation/ui/CaptureBridge.ts:38`) y, con ello, toda la [captura de eventos](../event-capture/README.md).
+- Lo usan: el filtro de captura (`src/features/panel/CaptureBridge.ts:38`) y, con ello, toda la [captura de eventos](../event-capture/README.md).
 
 ## Reglas del modelo de selección
 
-- El checkbox de una interfaz alterna todos los eventos de su subárbol; los checkboxes de eventos individuales conservan su propio estado (`src/presentation/ui/hooks/useEventSelection.ts:41-56`).
-- La casilla de interfaz muestra estado indeterminado cuando la selección es parcial (`src/presentation/ui/pages/Settings/InterfaceTree.tsx:125-133`).
-- El color del contador distingue los tres estados: verde si están todos los eventos de la rama, naranja suave si están algunos y gris si no hay ninguno (`src/presentation/ui/pages/Settings/InterfaceTree.tsx:10-13,150`).
+- El checkbox de una interfaz alterna todos los eventos de su subárbol; los checkboxes de eventos individuales conservan su propio estado (`src/features/panel/hooks/useEventSelection.ts:41-56`).
+- La casilla de interfaz muestra estado indeterminado cuando la selección es parcial (`src/features/panel/pages/Settings/InterfaceTree.tsx:125-133`).
+- El color del contador distingue los tres estados: verde si están todos los eventos de la rama, naranja suave si están algunos y gris si no hay ninguno (`src/features/panel/pages/Settings/InterfaceTree.tsx:10-13,150`).
 - Los mismos nombres alimentan el filtro de captura y la configuración guardada: no hay dos listas distintas (`AGENTS.md`, § One selection model).
-- Los identificadores de categoría heredados no se persisten: la configuración guarda nombres de evento (`src/infrastructure/store/ConfigStore.ts:103-106`).
+- Los identificadores de categoría heredados no se persisten: la configuración guarda nombres de evento (`src/features/configuration/ConfigStore.ts:103-106`).
 
 ## Ver también
 

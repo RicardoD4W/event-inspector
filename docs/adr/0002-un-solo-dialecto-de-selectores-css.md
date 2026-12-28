@@ -3,9 +3,9 @@ title: "0002 — Un solo dialecto de selectores CSS"
 owner: TBD
 sources:
   - AGENTS.md
-  - src/infrastructure/css-selector/CssSelector.ts
-  - src/infrastructure/event-capture/NativeEventCapture.ts
-  - src/presentation/ui/CaptureBridge.ts
+  - src/features/selectors/CssSelector.ts
+  - src/features/capture/NativeCapture.ts
+  - src/features/panel/CaptureBridge.ts
 verified: 556c5e3
 status: current
 ---
@@ -24,7 +24,7 @@ Hay dos caminos de captura que necesitan identificar el elemento que originó el
 
 ## Decisión
 
-Existe un único formateador, `formatSelector(descriptor)`, y es el único punto del producto que produce selectores CSS (`src/infrastructure/css-selector/CssSelector.ts:15`). La captura nativa construye el descriptor a partir del elemento y lo pasa por ese formateador (`getCssSelector`, `src/infrastructure/css-selector/CssSelector.ts:45`); la captura custom recibe descriptores del page hook y los convierte con el mismo formateador (`src/presentation/ui/CaptureBridge.ts:130-133`).
+Existe un único formateador, `formatSelector(descriptor)`, y es el único punto del producto que produce selectores CSS (`src/features/selectors/CssSelector.ts:15`). La captura nativa construye el descriptor a partir del elemento y lo pasa por ese formateador (`getCssSelector`, `src/features/selectors/CssSelector.ts:45`); la captura custom recibe descriptores del page hook y los convierte con el mismo formateador (`src/features/panel/CaptureBridge.ts:130-133`).
 
 Prioridad del formato: `#id` → `[data-testid="…"]` → `[data-test="…"]` → `tag.clase1.clase2` (máximo dos clases, descartando las que contengan `event-inspector`) → `tag`.
 
@@ -37,6 +37,6 @@ Prioridad del formato: `#id` → `[data-testid="…"]` → `[data-test="…"]` �
 
 ## Consecuencias
 
-- **A favor:** los selectores de la lista y del detalle son comparables y el elemento se resuelve siempre con la misma regla (`document.querySelector(formatSelector(...))`, `src/presentation/ui/CaptureBridge.ts:113`).
-- **En contra:** el dialecto es deliberadamente simple; puede no ser único en páginas con elementos repetidos, y entonces el elemento resuelto puede no ser el que originó el evento (`src/presentation/ui/CaptureBridge.ts:112-122`).
+- **A favor:** los selectores de la lista y del detalle son comparables y el elemento se resuelve siempre con la misma regla (`document.querySelector(formatSelector(...))`, `src/features/panel/CaptureBridge.ts:113`).
+- **En contra:** el dialecto es deliberadamente simple; puede no ser único en páginas con elementos repetidos, y entonces el elemento resuelto puede no ser el que originó el evento (`src/features/panel/CaptureBridge.ts:112-122`).
 - **Seguimiento:** la exclusividad del formateador la vigila la suite unitaria (`tests/unit/selector-format.test.ts`, `tests/unit/cssSelector.test.ts`).

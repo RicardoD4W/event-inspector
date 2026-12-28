@@ -10,10 +10,10 @@
  */
 
 import { build } from 'vite'
-import react from '@vitejs/plugin-react'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { copyFileSync, cpSync, mkdirSync, existsSync, unlinkSync, rmSync } from 'fs'
+import { preactAliases } from './preact-alias.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
@@ -28,6 +28,9 @@ const SHARED_BUILD_OPTIONS = {
     emptyOutDir: false,
   },
   define: PROCESS_ENV_DEFINES,
+  resolve: {
+    alias: preactAliases,
+  },
 }
 
 const BUILD_ARTIFACTS = [
@@ -99,10 +102,9 @@ async function buildContentScript() {
   console.log('Building content-script (IIFE)...')
 
   await buildLibrary({
-    entry: 'src/presentation/entry/content-script.tsx',
+    entry: 'src/composition/entry.tsx',
     name: 'EventInspector',
     fileName: 'content-script.js',
-    plugins: [react()],
   })
 
   console.log('✓ content-script.js built')

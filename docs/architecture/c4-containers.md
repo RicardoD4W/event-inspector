@@ -5,7 +5,7 @@ sources:
   - manifest.json
   - scripts/build.mjs
   - src/background.ts
-  - src/presentation/entry/content-script.tsx
+  - src/composition/entry.tsx
   - src/page-hook.js
   - src/bootstrap.ts
 verified: 93016bb
@@ -42,10 +42,10 @@ flowchart LR
 | Contenedor | Tecnología | Responsabilidad | Código | Se despliega como |
 |---|---|---|---|---|
 | Service worker | TypeScript → ES module | Escucha el clic en el icono, inyecta los guiones en la pestaña y notifica el toggle al panel | `src/background.ts` | `dist/background.js` |
-| Content script | TypeScript + React 19 → IIFE | Arranca el puente de captura, monta el panel y aplica el filtro de eventos habilitados | `src/presentation/entry/content-script.tsx` | `dist/content-script.js` |
+| Content script | TypeScript + Preact → IIFE | Arranca el puente de captura, monta el panel y aplica el filtro de eventos habilitados | `src/composition/entry.tsx` | `dist/content-script.js` |
 | Page hook | JavaScript plano, sin transpilar | Parchea `dispatchEvent` en el contexto MAIN y reenvía los `CustomEvent` como descriptores | `src/page-hook.js` | `dist/page-hook.js` |
 | Bootstrap | TypeScript → IIFE | Precarga la tipografía JetBrains Mono antes de que arranque el panel | `src/bootstrap.ts` | `dist/bootstrap.js` |
-| Almacén de configuración | API `chrome.storage.local` | Persiste `panelPosition`, `enabledEvents` y `highlightColor` | `src/infrastructure/store/ConfigStore.ts` | Almacenamiento del perfil de Chrome |
+| Almacén de configuración | API `chrome.storage.local` | Persiste `panelPosition`, `enabledEvents` y `highlightColor` | `src/features/configuration/ConfigStore.ts` | Almacenamiento del perfil de Chrome |
 
 ## Iconos
 
@@ -57,7 +57,7 @@ Los iconos de la extensión (`icons/`) son PNG raster estáticos generados desde
 2. El service worker responde al clic en el icono con `chrome.action.onClicked` (`src/background.ts:52`).
 3. `injectScripts` inyecta primero `page-hook.js` con `world: "MAIN"` y después `bootstrap.js` + `content-script.js` en el contexto aislado (`src/background.ts:21-32`).
 4. El service worker envía `{ action: 'toggle' }` al content script; si el script aún no está listo, reintenta a los 500 ms (`src/background.ts:61-71`).
-5. El content script alterna la visibilidad del panel (`togglePanel`, `src/presentation/entry/content-script.tsx:48`).
+5. El content script alterna la visibilidad del panel (`togglePanel`, `src/composition/entry.tsx:48`).
 
 ## Comunicación entre contenedores
 
@@ -65,9 +65,9 @@ Los iconos de la extensión (`icons/`) son PNG raster estáticos generados desde
 |---|---|---|---|
 | Service worker | Content script | `chrome.tabs.sendMessage` | `{ action: 'toggle' }` (`src/background.ts:61`) |
 | Page hook | Content script | `window.postMessage` | `{ type: "__EVENT_INSPECTOR_CUSTOM_EVENT__", … }` (`src/page-hook.js:53`) |
-| Content script | Page hook | `window.postMessage` | `{ type: "__EVENT_INSPECTOR_SET_CAPTURE__", enabled }` (`src/presentation/ui/CaptureBridge.ts:58`) |
-| Content script | Configuración | `chrome.storage.local` | clave `event-inspector-config` (`src/infrastructure/store/ConfigStore.ts:11`) |
-| Configuración | Content script | `chrome.storage.onChanged` | cambio de `enabledEvents` en otra pestaña (`src/infrastructure/store/ConfigStore.ts:119`) |
+| Content script | Page hook | `window.postMessage` | `{ type: "__EVENT_INSPECTOR_SET_CAPTURE__", enabled }` (`src/features/panel/CaptureBridge.ts:58`) |
+| Content script | Configuración | `chrome.storage.local` | clave `event-inspector-config` (`src/features/configuration/ConfigStore.ts:11`) |
+| Configuración | Content script | `chrome.storage.onChanged` | cambio de `enabledEvents` en otra pestaña (`src/features/configuration/ConfigStore.ts:119`) |
 
 ## Preguntas abiertas
 

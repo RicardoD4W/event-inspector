@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { settingsStyles } from "../../src/presentation/ui/styles/components";
-import { FOCUS_STYLE_TEXT } from "../../src/presentation/ui/styles/focus";
+import { settingsStyles } from "../../src/features/panel/styles/settingsStyles";
+import { FOCUS_STYLE_TEXT } from "../../src/features/panel/styles/focus";
 
 describe("panel styles", () => {
   it("does not suppress the focus ring on the settings search input", () => {

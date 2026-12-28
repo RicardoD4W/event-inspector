@@ -2,8 +2,8 @@
 title: Clasificación de datos
 owner: TBD
 sources:
-  - src/domain/entities/EventRecord.ts
-  - src/infrastructure/store/ConfigStore.ts
+  - src/shared/EventRecord.ts
+  - src/features/configuration/ConfigStore.ts
   - src/page-hook.js
 verified: 035211c
 status: current
@@ -15,7 +15,7 @@ Clases: pública · interna · personal (PII) · restringida (credenciales, fina
 
 | Dato | Clase | Dónde vive | Quién puede leerlo | Cifrado en reposo / en tránsito | Retención |
 |---|---|---|---|---|---|
-| Eventos capturados (nombre, objetivo, marca de tiempo) | interna | Memoria del content script (`globalEventStore`), nunca se persiste | El usuario en la pantalla, en su propia pestaña | no / no aplica | Hasta que se cierra el panel o se recarga la pestaña (`src/presentation/entry/content-script.tsx:33`) |
+| Eventos capturados (nombre, objetivo, marca de tiempo) | interna | Memoria del content script (`globalEventStore`), nunca se persiste | El usuario en la pantalla, en su propia pestaña | no / no aplica | Hasta que se cierra el panel o se recarga la pestaña (`src/composition/entry.tsx:33`) |
 | `detail` de un `CustomEvent` | personal o restringida, según lo que la página ponga en él | Memoria del content script; se muestra en claro en la vista de detalle | El usuario en la pantalla | no / no | Igual que los eventos capturados |
 | Referencia al elemento objetivo (`targetElement`) | interna | Memoria del content script (`EventRecord.targetElement`) | El usuario | no / no | Igual que los eventos capturados |
 | Configuración: `panelPosition`, `enabledEvents`, `highlightColor` | pública | `chrome.storage.local`, clave `event-inspector-config` | Cualquier contexto de la extensión; visible en la página de extensiones de Chrome | no / no | Persistente hasta que se borra la extensión |
