@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   formatSelector,
   getCssSelector,
-} from "../../src/infrastructure/css-selector/CssSelector";
+} from "../../src/features/selectors/CssSelector";
 
 describe("formatSelector", () => {
   it("prefers the id", () => {

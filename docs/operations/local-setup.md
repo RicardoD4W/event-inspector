@@ -39,7 +39,7 @@ pnpm build
 #    -> seleccionar la carpeta dist/
 ```
 
-Los iconos ya están en el repositorio (`icons/icon.svg` y los PNG derivados), así que el build no los regenera: solo los copia a `dist/icons/` (`scripts/build.mjs:146-154`). Si cambia el diseño del icono, se regeneran con `pnpm icons` (`package.json:15`), que necesita Chromium de Playwright.
+Los iconos son assets estáticos del repositorio: el build solo copia a `dist/icons/` los cuatro WebP que declara el manifiesto (`scripts/build.mjs`). Si cambia el diseño, se editan a mano los `icons/icon{tamaño}.webp`. La Chrome Web Store exige PNG, así que el icono de la ficha (`store/icon-128.png`) se exporta aparte a PNG.
 
 Para el ciclo de desarrollo con reconstrucción automática y servidor local de demo:
 
@@ -71,6 +71,6 @@ Los tres guiones de la tienda necesitan el bundle construido (`pnpm build`) y el
 |---|---|---|
 | El panel no aparece al pulsar el icono | El content script no está listo y el mensaje `toggle` se pierde | El service worker reintenta a los 500 ms (`src/background.ts:62-71`); si persiste, recargar la pestaña |
 | No se capturan `CustomEvent` | El page hook no está inyectado en el contexto MAIN | Comprobar que `dist/page-hook.js` existe (se copia en el build, `scripts/build.mjs:140-144`) y que la pestaña se ha recargado tras la inyección |
-| Los eventos del propio panel aparecen en la lista | El root del panel no está registrado como zona excluida | `setPanelRoot` se llama al montar (`src/presentation/ui/PanelHost.tsx:49`); solo falla si el panel se montó sin host |
+| Los eventos del propio panel aparecen en la lista | El root del panel no está registrado como zona excluida | `setPanelRoot` se llama al montar (`src/features/panel/PanelHost.tsx:49`); solo falla si el panel se montó sin host |
 | `pnpm test` falla antes de las pruebas | El build previo falló | Ejecutar `pnpm build` y leer el error del compilador |
 | La demo no carga | El puerto 8177 está ocupado | `PORT=8180 pnpm dev` |

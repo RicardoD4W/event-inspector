@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
-import { BackButton } from "../../src/presentation/ui/shared/BackButton";
+import { cleanup, render, screen } from "@testing-library/preact";
+import { BackButton } from "../../src/features/panel/shared/BackButton";
 
 afterEach(() => {
   cleanup();

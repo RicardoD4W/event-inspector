@@ -2,10 +2,10 @@
 title: Registro de CustomEvents — modelo de datos
 owner: TBD
 sources:
-  - src/domain/entities/EventRecord.ts
-  - src/infrastructure/css-selector/CssSelector.ts
-  - src/presentation/ui/CaptureBridge.ts
-  - src/infrastructure/store/StateStore.ts
+  - src/shared/EventRecord.ts
+  - src/features/selectors/CssSelector.ts
+  - src/features/panel/CaptureBridge.ts
+  - src/shared/EventStore.ts
 verified: 93016bb
 status: current
 ---
@@ -51,22 +51,22 @@ erDiagram
 | `ElementDescriptor.classes` | `string[]` | Clases CSS del elemento, sin filtrar `event-inspector` | cadena no vacía | — | `describeElement` (`src/page-hook.js:94-101`) |
 | `ElementDescriptor.dataTestid` | `string` | Atributo `data-testid` | cadena no vacía | — | `describeElement` (`src/page-hook.js:84-86`) |
 | `ElementDescriptor.dataTest` | `string` | Atributo `data-test` | cadena no vacía | — | `describeElement` (`src/page-hook.js:88-90`) |
-| `EventRecord.id` | `string` | Identificador del registro | `evt_<timestamp>_<aleatorio>` | — | `generateEventId` (`src/domain/entities/EventRecord.ts:31`) |
-| `EventRecord.name` | `string` | Tipo del evento custom (`event.type`) | cualquier nombre, no está en el catálogo | — | `toCustomEventRecord` (`src/presentation/ui/CaptureBridge.ts:137`) |
-| `EventRecord.eventType` | `'native' \| 'custom'` | Discriminante que separa los grupos del panel | `custom` en este camino | — | `toCustomEventRecord` (`src/presentation/ui/CaptureBridge.ts:138`) |
-| `EventRecord.target` | `string` | Selector CSS del primer descriptor (origen del evento) | selector del dialecto único | — | `toCustomEventRecord` (`src/presentation/ui/CaptureBridge.ts:139`) |
-| `EventRecord.targetElement` | `Element` | Referencia viva al elemento resuelto | `Element` conectado, o `document.body` como reserva | — | `resolveTargetElement` (`src/presentation/ui/CaptureBridge.ts:106-118`), reserva en `:133` |
-| `EventRecord.timestamp` | `number` | Momento de la captura | epoch en ms | milisegundos | `toCustomEventRecord` (`src/presentation/ui/CaptureBridge.ts:141`) |
-| `EventRecord.detail` | `unknown` | Payload del `CustomEvent` sin transformar ni validar | cualquiera que la página adjunte | — | La página (`src/page-hook.js:58`); se copia en `src/presentation/ui/CaptureBridge.ts:142` |
+| `EventRecord.id` | `string` | Identificador del registro | `evt_<timestamp>_<aleatorio>` | — | `generateEventId` (`src/shared/EventRecord.ts:31`) |
+| `EventRecord.name` | `string` | Tipo del evento custom (`event.type`) | cualquier nombre, no está en el catálogo | — | `toCustomEventRecord` (`src/features/panel/CaptureBridge.ts:137`) |
+| `EventRecord.eventType` | `'native' \| 'custom'` | Discriminante que separa los grupos del panel | `custom` en este camino | — | `toCustomEventRecord` (`src/features/panel/CaptureBridge.ts:138`) |
+| `EventRecord.target` | `string` | Selector CSS del primer descriptor (origen del evento) | selector del dialecto único | — | `toCustomEventRecord` (`src/features/panel/CaptureBridge.ts:139`) |
+| `EventRecord.targetElement` | `Element` | Referencia viva al elemento resuelto | `Element` conectado, o `document.body` como reserva | — | `resolveTargetElement` (`src/features/panel/CaptureBridge.ts:106-118`), reserva en `:133` |
+| `EventRecord.timestamp` | `number` | Momento de la captura | epoch en ms | milisegundos | `toCustomEventRecord` (`src/features/panel/CaptureBridge.ts:141`) |
+| `EventRecord.detail` | `unknown` | Payload del `CustomEvent` sin transformar ni validar | cualquiera que la página adjunte | — | La página (`src/page-hook.js:58`); se copia en `src/features/panel/CaptureBridge.ts:142` |
 | `EventRecord.bubbles` | `boolean` | `bubbles` del evento | `true` / `false` | — | La página (`src/page-hook.js:59`) |
 | `EventRecord.composed` | `boolean` | `composed` del evento | `true` / `false` | — | La página (`src/page-hook.js:60`) |
-| `EventRecord.composedPathSelectors` | `string[]` | Camino compuesto del evento convertido en selectores | 0..10 selectores | — | `toCustomEventRecord` (`src/presentation/ui/CaptureBridge.ts:143`) |
-| `AppState.events` | `EventRecord[]` | Lista del registro, los más recientes primero | — | sin tope de tamaño | `StateStore.addEvent` (`src/infrastructure/store/StateStore.ts:47-49`) |
-| `AppState.paused` | `boolean` | Flag de pausa del registro | `true` / `false` | — | `StateStore.togglePaused` (`src/infrastructure/store/StateStore.ts:67-69`) |
+| `EventRecord.composedPathSelectors` | `string[]` | Camino compuesto del evento convertido en selectores | 0..10 selectores | — | `toCustomEventRecord` (`src/features/panel/CaptureBridge.ts:143`) |
+| `AppState.events` | `EventRecord[]` | Lista del registro, los más recientes primero | — | sin tope de tamaño | `StateStore.addEvent` (`src/shared/EventStore.ts:47-49`) |
+| `AppState.paused` | `boolean` | Flag de pausa del registro | `true` / `false` | — | `StateStore.togglePaused` (`src/shared/EventStore.ts:67-69`) |
 
 ## Reglas de conversion de descriptor a selector
 
-El puente no inventa selectores: usa el dialecto único, con esta prioridad (`src/infrastructure/css-selector/CssSelector.ts:15-33`):
+El puente no inventa selectores: usa el dialecto único, con esta prioridad (`src/features/selectors/CssSelector.ts:15-33`):
 
 1. `#id` si hay `id`.
 2. `[data-testid="…"]` si hay `data-testid`.
@@ -74,7 +74,7 @@ El puente no inventa selectores: usa el dialecto único, con esta prioridad (`sr
 4. `tag.clase1.clase2` con las dos primeras clases (excluye las que contienen `event-inspector`).
 5. `tag` como último recurso.
 
-`window` y `document` se usan como etiquetas visibles pero se excluyen de la búsqueda del elemento vivo (`src/presentation/ui/CaptureBridge.ts:36,110`).
+`window` y `document` se usan como etiquetas visibles pero se excluyen de la búsqueda del elemento vivo (`src/features/panel/CaptureBridge.ts:36,110`).
 
 ## Reglas de dinero
 
@@ -82,7 +82,7 @@ No aplica: esta funcionalidad no maneja cantidades ni monedas.
 
 ## Retención
 
-Solo memoria. El registro no tiene tope de tamaño (`src/infrastructure/store/StateStore.ts:47-49`), se vacía al cerrar el panel (`src/presentation/entry/content-script.tsx:33`) y se pierde al recargar la página. `chrome.storage.local` solo guarda la configuración, nunca los eventos capturados (`src/infrastructure/store/ConfigStore.ts`).
+Solo memoria. El registro no tiene tope de tamaño (`src/shared/EventStore.ts:47-49`), se vacía al cerrar el panel (`src/composition/entry.tsx:33`) y se pierde al recargar la página. `chrome.storage.local` solo guarda la configuración, nunca los eventos capturados (`src/features/configuration/ConfigStore.ts`).
 
 ## Preguntas abiertas
 

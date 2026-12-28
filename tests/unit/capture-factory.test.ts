@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import {
   createCapture,
   type CaptureSink,
-} from "../../src/infrastructure/event-capture/NativeEventCapture";
-import { createEventStore } from "../../src/infrastructure/store/StateStore";
+} from "../../src/features/capture/NativeCapture";
+import { createEventStore } from "../../src/shared/EventStore";
 
 function recordingSink() {
   const added: string[] = [];

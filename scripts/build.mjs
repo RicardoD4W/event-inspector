@@ -6,14 +6,14 @@
  * 1. bootstrap.ts → Font preload (runs first)
  * 2. content-script.ts → IIFE (script clásico, tiene acceso a customElements)
  * 3. background.ts → ES module (service worker)
- * 4. Copy manifest.json and the icons to dist
+ * 4. page-hook.js → IIFE (hook in the PAGE context, minified)
+ * 5. Copy manifest.json and the icons to dist
  */
 
 import { build } from 'vite'
-import react from '@vitejs/plugin-react'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
-import { copyFileSync, cpSync, mkdirSync, existsSync, unlinkSync, rmSync } from 'fs'
+import { copyFileSync, mkdirSync, existsSync, unlinkSync, rmSync } from 'fs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
@@ -99,10 +99,9 @@ async function buildContentScript() {
   console.log('Building content-script (IIFE)...')
 
   await buildLibrary({
-    entry: 'src/presentation/entry/content-script.tsx',
+    entry: 'src/composition/entry.tsx',
     name: 'EventInspector',
     fileName: 'content-script.js',
-    plugins: [react()],
   })
 
   console.log('✓ content-script.js built')
@@ -137,11 +136,19 @@ function copyManifest() {
   copyToDist('manifest.json', 'manifest.json')
 }
 
-function copyPageHook() {
-  if (existsSync(resolve(ROOT, 'src/page-hook.js'))) {
-    copyToDist('src/page-hook.js', 'page-hook.js')
-  }
+async function buildPageHook() {
+  console.log('Building page-hook (IIFE)...')
+
+  await buildLibrary({
+    entry: 'src/page-hook.js',
+    name: 'EventInspectorPageHook',
+    fileName: 'page-hook.js',
+  })
+
+  console.log('✓ page-hook.js built')
 }
+
+const ICON_FILES = ['icon16.webp', 'icon32.webp', 'icon48.webp', 'icon128.webp']
 
 function copyIcons() {
   const iconsPath = resolve(ROOT, 'icons')
@@ -149,7 +156,18 @@ function copyIcons() {
     return
   }
 
-  cpSync(iconsPath, resolve(DIST, 'icons'), { recursive: true })
+  const target = resolve(DIST, 'icons')
+  mkdirSync(target, { recursive: true })
+
+  for (const file of ICON_FILES) {
+    const source = resolve(iconsPath, file)
+    if (!existsSync(source)) {
+      console.error(`✗ missing icon: icons/${file}`)
+      process.exit(1)
+    }
+    copyFileSync(source, resolve(target, file))
+  }
+
   console.log('✓ icons copied')
 }
 
@@ -162,7 +180,7 @@ async function main() {
     await buildContentScript()
     await buildBackground()
     copyManifest()
-    copyPageHook()
+    await buildPageHook()
     copyIcons()
 
     console.log('\n✅ Build complete!\n')

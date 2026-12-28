@@ -4,12 +4,12 @@ owner: TBD
 sources:
   - src/page-hook.js
   - src/background.ts
-  - src/presentation/ui/CaptureBridge.ts
-  - src/infrastructure/css-selector/CssSelector.ts
-  - src/infrastructure/store/StateStore.ts
-  - src/domain/entities/EventRecord.ts
-  - src/presentation/ui/pages/EventList/EventList.tsx
-  - src/presentation/ui/pages/EventDetail/EventDetail.tsx
+  - src/features/panel/CaptureBridge.ts
+  - src/features/selectors/CssSelector.ts
+  - src/shared/EventStore.ts
+  - src/shared/EventRecord.ts
+  - src/features/panel/pages/EventList/EventList.tsx
+  - src/features/panel/pages/EventDetail/EventDetail.tsx
 verified: 990e6ef
 status: current
 ---
@@ -18,7 +18,7 @@ status: current
 
 Registra los `CustomEvent` que dispara el JavaScript de una página y los muestra en el grupo «Custom» del panel. La detección ocurre en el contexto MAIN (donde vive el `dispatchEvent` original de la página) y el registro se escribe en el contexto del content script, que es donde está el panel.
 
-El «registro» no es un almacén independiente: los eventos custom y los nativos conviven en la misma lista en memoria de `globalEventStore` y solo se distinguen por `EventRecord.eventType` (`src/presentation/ui/Panel.tsx:38-39`). Esta funcionalidad documenta el camino custom completo: del `dispatchEvent` parcheado hasta la fila del panel.
+El «registro» no es un almacén independiente: los eventos custom y los nativos conviven en la misma lista en memoria de `globalEventStore` y solo se distinguen por `EventRecord.eventType` (`src/features/panel/Panel.tsx:38-39`). Esta funcionalidad documenta el camino custom completo: del `dispatchEvent` parcheado hasta la fila del panel.
 
 Casos de uso principales:
 
@@ -56,23 +56,23 @@ flowchart TB
 |---|---|---|
 | Inyección del page hook | Inyecta `page-hook.js` con `world: "MAIN"` una vez por pestaña y lo reinjecta tras una navegación | `src/background.ts:13-34` |
 | Page hook | Parchea `EventTarget.prototype.dispatchEvent`, filtra `CustomEvent`, convierte el camino del evento en descriptores serializables y los publica con `postMessage` | `src/page-hook.js:8-66` |
-| Puente de captura | Recibe el mensaje del hook, normaliza los descriptores, resuelve el elemento vivo y construye el `EventRecord` | `src/presentation/ui/CaptureBridge.ts:106-157` |
-| Dialecto de selectores | Convierte cada descriptor en un selector CSS; es el único formateador del producto | `src/infrastructure/css-selector/CssSelector.ts:15-33` |
-| Registro de eventos | Almacén en memoria de los eventos y del flag de pausa; notifica a los suscriptores | `src/infrastructure/store/StateStore.ts:26-57` |
-| Lista del panel | Separa los registros `custom` de los `native` y los muestra bajo la insignia «Custom» | `src/presentation/ui/Panel.tsx:38-39`, `src/presentation/ui/pages/EventList/EventList.tsx:33-38,84-90` |
-| Detalle del evento | Muestra `detail`, `bubbles`, `composed` y el camino compuesto | `src/presentation/ui/pages/EventDetail/EventDetail.tsx:24`, filas propias del custom en `:85-106` |
+| Puente de captura | Recibe el mensaje del hook, normaliza los descriptores, resuelve el elemento vivo y construye el `EventRecord` | `src/features/panel/CaptureBridge.ts:106-157` |
+| Dialecto de selectores | Convierte cada descriptor en un selector CSS; es el único formateador del producto | `src/features/selectors/CssSelector.ts:15-33` |
+| Registro de eventos | Almacén en memoria de los eventos y del flag de pausa; notifica a los suscriptores | `src/shared/EventStore.ts:26-57` |
+| Lista del panel | Separa los registros `custom` de los `native` y los muestra bajo la insignia «Custom» | `src/features/panel/Panel.tsx:38-39`, `src/features/panel/pages/EventList/EventList.tsx:33-38,84-90` |
+| Detalle del evento | Muestra `detail`, `bubbles`, `composed` y el camino compuesto | `src/features/panel/pages/EventDetail/EventDetail.tsx:24`, filas propias del custom en `:85-106` |
 
 ## Depende de / lo usan
 
 - Usa: el DOM de la página (para `composedPath()` y para resolver el objetivo), `chrome.scripting.executeScript` y `chrome.storage.local` (solo para la configuración general; los eventos custom no se configuran).
-- Lo usan: la vista de lista y la vista de detalle del panel (`src/presentation/ui/pages/EventList/EventList.tsx`, `src/presentation/ui/pages/EventDetail/EventDetail.tsx`).
-- No lo usan: la captura nativa, que es un camino independiente hasta el mismo registro (`src/infrastructure/event-capture/NativeEventCapture.ts`).
+- Lo usan: la vista de lista y la vista de detalle del panel (`src/features/panel/pages/EventList/EventList.tsx`, `src/features/panel/pages/EventDetail/EventDetail.tsx`).
+- No lo usan: la captura nativa, que es un camino independiente hasta el mismo registro (`src/features/capture/NativeCapture.ts`).
 
 ## Límites conocidos
 
-- El filtro de `enabledEvents` no aplica a los eventos custom: el filtro solo enlaza y retira escuchadores nativos (`src/infrastructure/event-capture/NativeEventCapture.ts:75-95`). Los `CustomEvent` se capturan siempre, sin lista blanca de nombres.
+- El filtro de `enabledEvents` no aplica a los eventos custom: el filtro solo enlaza y retira escuchadores nativos (`src/features/capture/NativeCapture.ts:75-95`). Los `CustomEvent` se capturan siempre, sin lista blanca de nombres.
 - Los eventos custom de un iframe no se capturan: el hook solo se inyecta en el frame principal.
-- El objetivo se resuelve «a lo mejor»: si el selector no coincide o el elemento ya no está conectado, el registro usa `document.body` como `targetElement` (`src/presentation/ui/CaptureBridge.ts:106-118,133`).
+- El objetivo se resuelve «a lo mejor»: si el selector no coincide o el elemento ya no está conectado, el registro usa `document.body` como `targetElement` (`src/features/panel/CaptureBridge.ts:106-118,133`).
 
 ## Ver también
 

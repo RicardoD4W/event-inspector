@@ -3,12 +3,12 @@ import {
   buildNativeInterfaceTree,
   collectSubtreeEvents,
   filterNativeInterfaceTree,
-} from "../../src/application/nativeInterfaces";
+} from "../../src/features/events/nativeInterfaceTree";
 import {
   NATIVE_INTERFACES,
   NATIVE_EVENT_TYPES,
-} from "../../src/domain/entities/NativeEventInterfaces";
-import { LEGACY_CATEGORY_EVENTS } from "../../src/domain/entities/LegacyEventCategories";
+} from "../../src/features/events/NativeEventInterfaces";
+import { LEGACY_CATEGORY_EVENTS } from "../../src/features/events/LegacyEventCategories";
 
 const legacyEventTypes = [
   ...new Set(Object.values(LEGACY_CATEGORY_EVENTS).flat()),

@@ -35,13 +35,12 @@ flowchart TB
 
 ## Flujo de despliegue
 
-1. `pnpm icons` — regenera los PNG de `icons/` desde el maestro `icons/icon.svg` con Chromium (Playwright). Solo hace falta si cambia el diseño del icono (`package.json:15`, `scripts/generate-icons.mjs:44-70`).
-2. `pnpm typecheck` — valida `src/` y `tests/` (`package.json:14`).
-3. `pnpm build` — `tsc -p tsconfig.json` y después `node scripts/build.mjs` (`package.json:8`).
-4. `pnpm test` — build + pruebas de bundle en jsdom + unitarias y de integración (`package.json:9`).
-5. `pnpm test:e2e` — build + Playwright en Chromium con la extensión desenpaquetada (`package.json:12`).
-6. Carga manual en `chrome://extensions` → «Load unpacked» → carpeta `dist/`.
-7. `pnpm package:store` — empaqueta el `dist/` en `store/package/event-inspector-<version>.zip` con el manifiesto en la raíz del archivo (`package.json:21`, `scripts/store/package-store-zip.mjs`). Es el artefacto que se sube a la Chrome Web Store.
+1. `pnpm typecheck` — valida `src/` y `tests/` (`package.json:14`).
+2. `pnpm build` — `tsc -p tsconfig.json` y después `node scripts/build.mjs` (`package.json:8`).
+3. `pnpm test` — build + pruebas de bundle en jsdom + unitarias y de integración (`package.json:9`).
+4. `pnpm test:e2e` — build + Playwright en Chromium con la extensión desenpaquetada (`package.json:12`).
+5. Carga manual en `chrome://extensions` → «Load unpacked» → carpeta `dist/`.
+6. `pnpm package:store` — empaqueta el `dist/` en `store/package/event-inspector-<version>.zip` con el manifiesto en la raíz del archivo (`package.json:21`, `scripts/store/package-store-zip.mjs`). Es el artefacto que se sube a la Chrome Web Store.
 
 El build es el único punto de entrada: `scripts/build.mjs` limpia los artefactos anteriores de `dist/` (incluida la carpeta `icons/`), compila cada guión y copia el manifiesto, el page hook y los iconos (`scripts/build.mjs:158-168`).
 

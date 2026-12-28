@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatDetail } from "../../src/presentation/ui/pages/EventDetail/formatDetail";
+import { formatDetail } from "../../src/features/panel/pages/EventDetail/formatDetail";
 
 describe("formatDetail", () => {
   it("pretty prints a JSON string payload with 2 spaces", () => {

@@ -4,7 +4,7 @@
  * Manages:
  * 1. Icon click → toggle panel
  * 2. Inject page hook (page context) for custom event capture
- * 3. Inject content script (content context) for React panel
+ * 3. Inject content script (content context) for the Preact panel
  */
 
 let pageHookInjectedTabs = new Set<number>();
@@ -25,7 +25,7 @@ async function injectScripts(tabId: number): Promise<void> {
     });
 
     // Inject content script into CONTENT context (default)
-    // This handles React panel and event capture in content script context
+    // This handles the Preact panel and event capture in content script context
     await chrome.scripting.executeScript({
       target: { tabId },
       files: ["bootstrap.js", "content-script.js"],

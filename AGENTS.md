@@ -58,19 +58,26 @@ deployed and each button fires an event with a different characteristic
 dist/
 ├── manifest.json       # Extension config (v3)
 ├── bootstrap.js        # Font preload (runs first)
-├── content-script.js   # React panel + event capture (IIFE, bundled)
+├── content-script.js   # Preact panel + event capture (IIFE, bundled)
 ├── page-hook.js        # Hook in PAGE context for custom events
 └── background.js       # Service worker (ES module)
 ```
 
 **Entry points in `src/`:**
 - `src/bootstrap.ts` — Font preload at `document_start`
-- `src/page-hook.js` — Hook in page context (NOT TypeScript, copied directly)
-- `src/presentation/entry/content-script.tsx` — Main entry (React + event capture)
+- `src/page-hook.js` — Hook in page context (NOT TypeScript): the build minifies it into an IIFE, the source stays readable
+- `src/composition/entry.tsx` — Composition root: wires the features and owns the lifecycle in the page
 - `src/background.ts` — Extension service worker
-- `src/presentation/ui/Panel.tsx` — React DevTools-style panel
-- `src/infrastructure/event-capture/` — Event capture logic
-- `src/infrastructure/css-selector/CssSelector.ts` — The single selector dialect (`formatSelector`) used by native and custom captures
+
+**Screaming architecture** (`src/features/<feature>/`, one folder per feature, each with an `index.ts` public API):
+- `src/features/capture/` — Native capture (`NativeCapture.ts`) and the page-hook bridge (`CaptureBridge.ts`)
+- `src/features/configuration/` — `AppConfig.ts` (entity) and `ConfigStore.ts` (`chrome.storage.local`)
+- `src/features/events/` — Native interface catalogue, legacy categories and the interface tree
+- `src/features/selectors/` — The single selector dialect (`formatSelector`) used by native and custom captures
+- `src/features/panel/` — The Preact panel: `Panel.tsx`, `PanelHost.tsx`, `pages/`, `shared/`, `hooks/`, `styles/`, `icons/`
+- `src/shared/` — `EventRecord.ts` (entity) and `EventStore.ts` (the store that owns the captured events)
+
+Cross-feature imports go through the public API of the other feature (`../configuration`, `../selectors`, `../events`); only the composition root knows every feature. The panel is written directly against Preact: hooks come from `preact/hooks`, the root is mounted with `render()` from `preact`, and `tsconfig.json` sets `jsxImportSource` to `preact`. There is no React and no `preact/compat` in the project.
 
 ## How to Test Custom Events
 
@@ -107,8 +114,8 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 - `store/video/event-inspector-demo.gif` — Animated GIF the README embeds (GitHub strips the `<video>` tag)
 - `VERSION.md` — Release history: version, date, features and published artifacts
 - `LICENSE` — Proprietary terms (all rights reserved), the repository is public but not reusable
-- `src/domain/entities/NativeEventInterfaces.ts` — Native event catalogue (interface → parent → events), the only source of truth for the Settings grouping
-- `src/application/nativeInterfaces.ts` — Pure tree builder, subtree collection and search filter over the catalogue
+- `src/features/events/NativeEventInterfaces.ts` — Native event catalogue (interface → parent → events), the only source of truth for the Settings grouping
+- `src/features/events/nativeInterfaceTree.ts` — Pure tree builder, subtree collection and search filter over the catalogue
 - `docs/architecture/**` — C4 context and containers, deployment and non-functional requirements
 - `docs/glossary.md` — Domain glossary
 - [.agents/model-assignments.md](./.agents/model-assignments.md) — Model assignments for SDD phases
@@ -123,7 +130,7 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 | --- | --- |
 | `store/listing.md` | Dashboard texts: descriptions, permissions justification, data disclosure, pre-publish checklist |
 | `store/privacy-policy.md` | Privacy policy text, published by `pages.yml` |
-| `store/icon-128.png` | Store icon, 128 × 128 (copy of `icons/icon128.png`) |
+| `store/icon-128.png` | Store icon, 128 × 128 (PNG exportado de `icons/icon128.webp`: la tienda exige PNG) |
 | `store/screenshots/` | Store screenshots, 1280 × 800, up to 5 |
 | `store/promo/` | Small promo tile (440 × 280) and marquee promo title (1400 × 560) |
 | `store/video/` | Demo video; the dashboard only accepts a YouTube URL, so the file has to be uploaded there |
@@ -157,15 +164,18 @@ Chrome Extension content scripts run in an **isolated JavaScript context** — t
 - The state store owns the captured events and the pause flag: `NativeEventCapture` publishes into it and never keeps its own copy.
 - The content context never hooks `dispatchEvent`: only the page hook does, and it is re-injected after a navigation.
 - One selector dialect: the page hook sends element descriptors, not selector strings, and `formatSelector()` is the only formatter.
-- One native event catalogue: `src/domain/entities/NativeEventInterfaces.ts` is the only source of truth for how the native events are grouped. The old functional categories (Document, Mouse Actions, Media…) are gone, and the legacy catalogue in `src/domain/entities/LegacyEventCategories.ts` survives only to migrate old configurations.
+- One native event catalogue: `src/features/events/NativeEventInterfaces.ts` is the only source of truth for how the native events are grouped. The old functional categories (Document, Mouse Actions, Media…) are gone, and the legacy catalogue in `src/features/events/LegacyEventCategories.ts` survives only to migrate old configurations.
 - The interface hierarchy drives the tree: each interface declares its parent (`parent`) and its events, and `buildNativeInterfaceTree()` hangs every node under that parent (`Event > UIEvent > MouseEvent > PointerEvent`). A new event belongs to the most specific interface MDN documents it under; never hand-group events in the UI.
 - The persisted configuration holds event names (`enabledEvents`), not group ids: a legacy configuration (`enabledCategories`) is migrated once, on load, by resolving every category id to its events. The legacy ids must not be reintroduced in the saved format.
 - One selection model: the checkbox of an interface row toggles every event of its subtree, and the individual event checkboxes keep their own state. The same names feed the capture filter and the saved configuration.
 - One highlight system: `highlightTarget()` is the only one, and it uses the configured highlight colour.
 - Custom section is expanded by default in the panel.
+- The panel re-renders at most once per frame: the store notifies on every capture and `PanelHost` coalesces those notifications with `scheduleFrame()` (`src/features/panel/shared/frame.ts`).
+- The event list is virtualized: `ScrollList` only renders the visible rows when it gets a `rowHeight`, and measures the real row height from the first rendered row. The DOM path tree has variable rows, so it renders them all.
+- The live region does not announce every capture: `useEventAnnouncement()` spaces the announcements and announces the newest event of the window. The store keeps the newest event first, so the newest event is `events[0]`.
 - `document.head` is null at `document_start` — use `document.documentElement` in bootstrap.
 - Every disclosure row (event groups, settings interfaces) is a single native `<button>` with `aria-expanded` + `aria-controls`: the chevron and the label live inside it, and any nested control (the settings interface checkbox) is rendered in the `headerControls` slot so it stays in the accessibility tree.
-- `window.__eventInspectorCaptureReady__` and `window.__eventInspectorPanelReady__` mark that the capture is armed and that the panel has subscribed to the event store. The bundle tests wait for them: in jsdom the React scheduler lands late, so a captured event can sit in the store without the panel ever rendering it.
+- `window.__eventInspectorCaptureReady__` and `window.__eventInspectorPanelReady__` mark that the capture is armed and that the panel has subscribed to the event store. The bundle tests wait for them: in jsdom the Preact scheduler lands late, so a captured event can sit in the store without the panel ever rendering it.
 - The repository is proprietary: `LICENSE` is "all rights reserved". Never add an open-source license (MIT, Apache…) to the README, `package.json` or a `LICENSE` file, and never invite reuse of the code.
 - There are no change trackers: `SPECS/` was removed on 2026-12-18 and `odd/` on 2026-12-27. Do not recreate them; the history is in git.
 - `store/package/` is gitignored on purpose: the ZIP is a build artifact, regenerated with `pnpm build && pnpm package:store`.

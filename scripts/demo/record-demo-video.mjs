@@ -51,8 +51,6 @@ try {
   await page.waitForTimeout(1200);
 
   await page.click('button[aria-controls="collapsible-group-native"]');
-  await page.waitForTimeout(600);
-  await page.click('button[aria-controls="collapsible-group-custom"]');
   await page.waitForTimeout(1200);
 
   await page

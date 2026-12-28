@@ -8,12 +8,11 @@ import {
   type MockInstance,
 } from "vitest";
 import {
-  clearEvents,
-  getEvents,
   startCapture,
   stopCapture,
-} from "../../src/infrastructure/event-capture/NativeEventCapture";
-import { DEFAULT_ENABLED_EVENTS } from "../../src/domain/entities/AppConfig";
+} from "../../src/features/capture/NativeCapture";
+import { globalEventStore } from "../../src/shared";
+import { DEFAULT_ENABLED_EVENTS } from "../../src/features/configuration";
 
 const LEGACY_NATIVE_EVENT_TYPES = [
   "click",
@@ -60,7 +59,7 @@ describe("native capture binding", () => {
 
   afterEach(() => {
     stopCapture();
-    clearEvents();
+    globalEventStore.clearEvents();
     vi.restoreAllMocks();
   });
 
@@ -106,6 +105,8 @@ describe("native capture binding", () => {
     document.body.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     document.body.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true }));
 
-    expect(getEvents().map((event) => event.name)).toEqual(["click"]);
+    expect(globalEventStore.getEvents().map((event) => event.name)).toEqual([
+      "click",
+    ]);
   });
 });

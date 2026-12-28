@@ -14,16 +14,16 @@ import { chromium } from "@playwright/test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const OUTPUT_DIR = path.join(ROOT, "store", "promo");
-const ICON = path.join(ROOT, "icons", "icon128.png");
+const ICON = path.join(ROOT, "icons", "icon128.webp");
 
 if (!fs.existsSync(ICON)) {
-  console.error(`icons/icon128.png not found at ${ICON}`);
+  console.error(`icons/icon128.webp not found at ${ICON}`);
   process.exit(1);
 }
 
 fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-const iconDataUri = `data:image/png;base64,${fs.readFileSync(ICON).toString("base64")}`;
+const iconDataUri = `data:image/webp;base64,${fs.readFileSync(ICON).toString("base64")}`;
 
 const page_ = (width, height) => `
 <!doctype html>

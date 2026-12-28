@@ -35,7 +35,7 @@ El hook no cruza referencias DOM: convierte cada nodo del camino del evento en u
 |---|---|
 | Parchear `dispatchEvent` en el content script | Solo captura lo que dispatcha la extensión: los `CustomEvent` de la página se pierden (`AGENTS.md`, § Context Isolation) |
 | Capturar los custom en el contexto MAIN sin_POSTMESSAGE, con una API de extensión | El page hook no puede usar `chrome.*`; exigiría un `runtime.connect` desde la página, ampliando la superficie de la frontera |
-| Enviar selectores CSS en lugar de descriptores | Un selector puede no ser único ni resoluble; el descriptor permite decidir en el content script (`src/presentation/ui/CaptureBridge.ts:106-123`) |
+| Enviar selectores CSS en lugar de descriptores | Un selector puede no ser único ni resoluble; el descriptor permite decidir en el content script (`src/features/panel/CaptureBridge.ts:106-123`) |
 
 ## Consecuencias
 

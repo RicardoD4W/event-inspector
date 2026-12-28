@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("../../src/infrastructure/store/ConfigStore", () => ({
+vi.mock("../../src/features/configuration/ConfigStore", () => ({
   getHighlightColor: vi.fn(() => "#123456"),
 }));
 
-import { highlightTarget } from "../../src/presentation/ui/shared/highlightTarget";
+import { highlightTarget } from "../../src/features/panel/shared/highlightTarget";
 
 function createVisibleElement(): HTMLElement {
   const element = document.createElement("div");

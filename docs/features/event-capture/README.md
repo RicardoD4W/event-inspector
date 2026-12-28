@@ -2,10 +2,10 @@
 title: Captura de eventos — propósito y componentes
 owner: TBD
 sources:
-  - src/infrastructure/event-capture/NativeEventCapture.ts
+  - src/features/capture/NativeCapture.ts
   - src/page-hook.js
-  - src/presentation/ui/CaptureBridge.ts
-  - src/infrastructure/store/StateStore.ts
+  - src/features/panel/CaptureBridge.ts
+  - src/shared/EventStore.ts
 verified: 93016bb
 status: current
 ---
@@ -44,15 +44,15 @@ flowchart TB
 | Componente | Responsabilidad | Código |
 |---|---|---|
 | Page hook | Parchea `EventTarget.prototype.dispatchEvent`, filtra `CustomEvent`, convierte el camino del evento en descriptores y los publica con `postMessage` | `src/page-hook.js` |
-| Puente de captura | Recibe el mensaje del hook, normaliza los descriptores, resuelve el elemento vivo y construye el `EventRecord` | `src/presentation/ui/CaptureBridge.ts` |
-| Captura nativa | Escucha en `window` un evento por cada nombre habilitado y publica un `EventRecord` por evento | `src/infrastructure/event-capture/NativeEventCapture.ts` |
-| Dialecto de selectores | Convierte un descriptor en un selector CSS; es el único formateador del producto | `src/infrastructure/css-selector/CssSelector.ts` |
-| Registro de eventos | Almacén en memoria de los eventos y del flag de pausa; notifica a los suscriptores | `src/infrastructure/store/StateStore.ts` |
+| Puente de captura | Recibe el mensaje del hook, normaliza los descriptores, resuelve el elemento vivo y construye el `EventRecord` | `src/features/panel/CaptureBridge.ts` |
+| Captura nativa | Escucha en `window` un evento por cada nombre habilitado y publica un `EventRecord` por evento | `src/features/capture/NativeCapture.ts` |
+| Dialecto de selectores | Convierte un descriptor en un selector CSS; es el único formateador del producto | `src/features/selectors/CssSelector.ts` |
+| Registro de eventos | Almacén en memoria de los eventos y del flag de pausa; notifica a los suscriptores | `src/shared/EventStore.ts` |
 
 ## Depende de / lo usan
 
 - Usa: `chrome.storage.local` (para saber qué eventos están habilitados) y el DOM de la página.
-- Lo usan: el panel de eventos (`src/presentation/ui/pages/EventList/EventList.tsx`) y la vista de detalle.
+- Lo usan: el panel de eventos (`src/features/panel/pages/EventList/EventList.tsx`) y la vista de detalle.
 
 ## Ver también
 

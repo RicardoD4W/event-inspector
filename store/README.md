@@ -8,7 +8,7 @@ fichero aquí.
 
 | Campo del panel | Fichero | Notas |
 | --- | --- | --- |
-| Store icon (128 × 128) | `icon-128.png` | Copia de `icons/icon128.png` |
+| Store icon (128 × 128) | `icon-128.png` | PNG exportado de `icons/icon128.webp`: la tienda exige PNG |
 | Screenshots (obligatorio) | `screenshots/01-event-list.png`, `screenshots/02-event-detail.png`, `screenshots/03-settings.png` | 1280 × 800, PNG de 24 bits sin alfa |
 | Small promo tile (440 × 280) | `promo/small-promo-tile.png` | Opcional, pero mejora la ficha |
 | Marquee promo title (1400 × 560) | `promo/marquee-promo-title.png` | Opcional, pero mejora la ficha |

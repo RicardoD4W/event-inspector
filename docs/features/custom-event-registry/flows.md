@@ -4,9 +4,9 @@ owner: TBD
 sources:
   - src/page-hook.js
   - src/background.ts
-  - src/presentation/ui/CaptureBridge.ts
-  - src/presentation/entry/content-script.tsx
-  - src/presentation/ui/pages/EventDetail/EventDetail.tsx
+  - src/features/panel/CaptureBridge.ts
+  - src/composition/entry.tsx
+  - src/features/panel/pages/EventDetail/EventDetail.tsx
 verified: 990e6ef
 status: current
 ---
@@ -24,7 +24,7 @@ sequenceDiagram
     participant Bridge as CaptureBridge
     participant Sel as formatSelector
     participant S as globalEventStore
-    participant P as Panel React
+    participant P as Panel Preact
 
     U->>Page: la página dispara un CustomEvent
     Page->>Hook: dispatchEvent parcheado
@@ -47,7 +47,7 @@ Detalles de implementación relevantes:
 
 - El hook se instala una sola vez por documento gracias a `window.__eventInspectorPageHook__` (`src/page-hook.js:2-3`).
 - El `dispatchEvent` parcheado devuelve siempre el resultado original, así que el comportamiento de la página no cambia (`src/page-hook.js:9,66`).
-- Los descriptores, no los selectores, cruzan la frontera entre contextos; el selector se reconstruye en el content script con el dialecto único (`src/page-hook.js:34-40`, `src/presentation/ui/CaptureBridge.ts:129-132`).
+- Los descriptores, no los selectores, cruzan la frontera entre contextos; el selector se reconstruye en el content script con el dialecto único (`src/page-hook.js:34-40`, `src/features/panel/CaptureBridge.ts:129-132`).
 - El `detail` cruza tal cual, sin validación ni copia profunda (`src/page-hook.js:58`).
 
 ## Inyección del hook en el contexto MAIN
@@ -95,7 +95,7 @@ sequenceDiagram
     Note over S,Hook: los eventos custom se descartan en el hook;<br/>el flag paused del store solo para los nativos
 ```
 
-Los dos caminos se pausan por mecanismos distintos: los nativos consultan `store.isPaused()` en cada evento (`src/infrastructure/event-capture/NativeEventCapture.ts:41`) y los custom dependen del mensaje al hook (`src/page-hook.js:70-74`). La pausa no se persiste y se reinicia al cerrar el panel (`src/presentation/entry/content-script.tsx:34`).
+Los dos caminos se pausan por mecanismos distintos: los nativos consultan `store.isPaused()` en cada evento (`src/features/capture/NativeCapture.ts:41`) y los custom dependen del mensaje al hook (`src/page-hook.js:70-74`). La pausa no se persiste y se reinicia al cerrar el panel (`src/composition/entry.tsx:34`).
 
 ## Consulta del detalle de un evento custom
 
@@ -119,20 +119,20 @@ sequenceDiagram
     Detail->>Detail: muestra ComposedPathTree con composedPathSelectors
 ```
 
-El resumen del evento (nombre, tipo e insignia) es un `<button>` nativo: al pulsarlo se resalta el objetivo (`src/presentation/ui/pages/EventDetail/EventDetail.tsx:48-72`). Antes era un `div` con `role="button"` y su propio manejador de teclado; el cambio es equivalente en comportamiento y accesible por teclado sin código extra.
+El resumen del evento (nombre, tipo e insignia) es un `<button>` nativo: al pulsarlo se resalta el objetivo (`src/features/panel/pages/EventDetail/EventDetail.tsx:48-72`). Antes era un `div` con `role="button"` y su propio manejador de teclado; el cambio es equivalente en comportamiento y accesible por teclado sin código extra.
 
-`formatDetail` reintenta interpretar como JSON las cadenas que lo parecen y, ante estructuras circulares, cae a `String(detail)` (`src/presentation/ui/pages/EventDetail/formatDetail.ts:6-25`).
+`formatDetail` reintenta interpretar como JSON las cadenas que lo parecen y, ante estructuras circulares, cae a `String(detail)` (`src/features/panel/pages/EventDetail/formatDetail.ts:6-25`).
 
 ## Navegación de la página
 
-Al navegar, la pestaña se elimina del conjunto de pestañas inyectadas (`src/background.ts:46-50`). Los guiones no se reinyectan automáticamente: el siguiente clic en el icono vuelve a inyectarlos. El content script vuelve a inicializarse en la nueva página gracias al guardián `window.__eventInspectorHooksReady__` (`src/presentation/entry/content-script.tsx:60-67`), pero el page hook del frame principal solo vuelve a estar disponible tras esa reinyección.
+Al navegar, la pestaña se elimina del conjunto de pestañas inyectadas (`src/background.ts:46-50`). Los guiones no se reinyectan automáticamente: el siguiente clic en el icono vuelve a inyectarlos. El content script vuelve a inicializarse en la nueva página gracias al guardián `window.__eventInspectorHooksReady__` (`src/composition/entry.tsx:60-67`), pero el page hook del frame principal solo vuelve a estar disponible tras esa reinyección.
 
 ## Fallos y degradaciones
 
 | Fallo | Comportamiento observado | Código |
 |---|---|---|
-| El selector del descriptor no coincide con ningún elemento | El registro usa `document.body` como `targetElement` y conserva el selector como `target` | `src/presentation/ui/CaptureBridge.ts:133` |
-| El elemento se desconecta entre la captura y la visualización | `highlightTarget` abandona si el elemento no está conectado o no tiene tamaño | `src/presentation/ui/shared/highlightTarget.ts:14,21` |
-| `detail` con referencias circulares | `formatDetail` cae a `String(detail)` | `src/presentation/ui/pages/EventDetail/formatDetail.ts:6-25` |
+| El selector del descriptor no coincide con ningún elemento | El registro usa `document.body` como `targetElement` y conserva el selector como `target` | `src/features/panel/CaptureBridge.ts:133` |
+| El elemento se desconecta entre la captura y la visualización | `highlightTarget` abandona si el elemento no está conectado o no tiene tamaño | `src/features/panel/shared/highlightTarget.ts:14,21` |
+| `detail` con referencias circulares | `formatDetail` cae a `String(detail)` | `src/features/panel/pages/EventDetail/formatDetail.ts:6-25` |
 | `detail` no es clonable por `postMessage` | > Inferido: la llamada a `postMessage` lanzaría dentro del `dispatchEvent` parcheado, lo que alteraría el comportamiento de la página. Sin cobertura de prueba ni documentación: `TBD (owner: TBD)` | `src/page-hook.js:53-63` |
 | Evento custom dentro de un iframe | No se captura: el hook solo se inyecta en el frame principal | `src/background.ts:21-25` |

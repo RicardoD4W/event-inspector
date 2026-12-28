@@ -2,10 +2,10 @@
 title: Captura de eventos — modelo de datos
 owner: TBD
 sources:
-  - src/domain/entities/EventRecord.ts
-  - src/infrastructure/store/StateStore.ts
-  - src/infrastructure/css-selector/CssSelector.ts
-  - src/presentation/ui/CaptureBridge.ts
+  - src/shared/EventRecord.ts
+  - src/shared/EventStore.ts
+  - src/features/selectors/CssSelector.ts
+  - src/features/panel/CaptureBridge.ts
 verified: 035211c
 status: current
 ---
@@ -47,19 +47,19 @@ erDiagram
 
 | Entidad.campo | Tipo | Significado | Valores válidos | Unidades / precisión | Quién lo escribe |
 |---|---|---|---|---|---|
-| `EventRecord.id` | `string` | Identificador único del evento capturado | `evt_<timestamp>_<aleatorio>` | — | `generateEventId` (`src/domain/entities/EventRecord.ts:30`) |
-| `EventRecord.name` | `string` | Nombre del evento (`event.type`) | Cualquier nombre de evento DOM o de `CustomEvent` | — | `NativeEventCapture.handleNativeEvent` (`src/infrastructure/event-capture/NativeEventCapture.ts:63`), `toCustomEventRecord` (`src/presentation/ui/CaptureBridge.ts:138`) |
+| `EventRecord.id` | `string` | Identificador único del evento capturado | `evt_<timestamp>_<aleatorio>` | — | `generateEventId` (`src/shared/EventRecord.ts:30`) |
+| `EventRecord.name` | `string` | Nombre del evento (`event.type`) | Cualquier nombre de evento DOM o de `CustomEvent` | — | `NativeEventCapture.handleNativeEvent` (`src/features/capture/NativeCapture.ts:63`), `toCustomEventRecord` (`src/features/panel/CaptureBridge.ts:138`) |
 | `EventRecord.eventType` | `'native' \| 'custom'` | Origen del evento | `native`, `custom` | — | Ídem |
-| `EventRecord.target` | `string` | Selector CSS del elemento que originó el evento | Salida de `formatSelector` | — | `getCssSelector` (`src/infrastructure/event-capture/NativeEventCapture.ts:65`), `CaptureBridge.ts:139` |
-| `EventRecord.targetElement` | `Element` | Referencia viva al elemento; en eventos custom cae a `document.body` si no se resuelve | — | — | `CaptureBridge.resolveTargetElement` (`src/presentation/ui/CaptureBridge.ts:106`) |
+| `EventRecord.target` | `string` | Selector CSS del elemento que originó el evento | Salida de `formatSelector` | — | `getCssSelector` (`src/features/capture/NativeCapture.ts:65`), `CaptureBridge.ts:139` |
+| `EventRecord.targetElement` | `Element` | Referencia viva al elemento; en eventos custom cae a `document.body` si no se resuelve | — | — | `CaptureBridge.resolveTargetElement` (`src/features/panel/CaptureBridge.ts:106`) |
 | `EventRecord.timestamp` | `number` | Momento de la captura | — | epoch en milisegundos (`Date.now()`) | `NativeEventCapture.ts:67`, `CaptureBridge.ts:142` |
 | `EventRecord.detail` | `unknown` | Carga útil del `CustomEvent`; solo en eventos custom | — | — | `page-hook.js:58` → `CaptureBridge.ts:141` |
 | `EventRecord.bubbles` | `boolean` | Si el evento custom burbujea; solo en eventos custom | `true`, `false`, `undefined` | — | `page-hook.js:59` → `CaptureBridge.ts:144` |
 | `EventRecord.composed` | `boolean` | Si el evento custom atraviesa shadow DOM; solo en eventos custom | `true`, `false`, `undefined` | — | `page-hook.js:60` → `CaptureBridge.ts:143` |
 | `EventRecord.composedPath` | `Element[]` | Camino de composición (target → window) de los eventos nativos, sin el panel | — | — | `NativeEventCapture.ts:68` |
 | `EventRecord.composedPathSelectors` | `string[]` | Camino como selectores CSS de los eventos custom | — | — | `CaptureBridge.ts:143` |
-| `AppState.events` | `EventRecord[]` | Eventos capturados, **más reciente primero** | — | — | `EventStore.addEvent` (`src/infrastructure/store/StateStore.ts:48`) |
-| `AppState.paused` | `boolean` | Pausa de la captura; no se persiste | `true`, `false` | — | `EventStore.togglePaused` (`src/infrastructure/store/StateStore.ts:67`) |
+| `AppState.events` | `EventRecord[]` | Eventos capturados, **más reciente primero** | — | — | `EventStore.addEvent` (`src/shared/EventStore.ts:48`) |
+| `AppState.paused` | `boolean` | Pausa de la captura; no se persiste | `true`, `false` | — | `EventStore.togglePaused` (`src/shared/EventStore.ts:67`) |
 | `ElementDescriptor.tag` | `string` | Nombre de la etiqueta en minúsculas | — | — | `page-hook.describeElement` (`src/page-hook.js:77`) |
 | `ElementDescriptor.id` | `string` | `id` del elemento | — | — | `page-hook.js:79` |
 | `ElementDescriptor.classes` | `string[]` | Clases del elemento | — | — | `page-hook.js:94` |
@@ -68,14 +68,14 @@ erDiagram
 
 ## Prioridad del selector
 
-`formatSelector` elige una sola forma, en este orden: `#id` → `[data-testid="…"]` → `[data-test="…"]` → `tag.clase1.clase2` (como máximo dos clases, y se descartan las que contengan `event-inspector`) → `tag` (`src/infrastructure/css-selector/CssSelector.ts:15-40`). Es el único dialecto de selectores del producto: lo usan la captura nativa y la captura custom.
+`formatSelector` elige una sola forma, en este orden: `#id` → `[data-testid="…"]` → `[data-test="…"]` → `tag.clase1.clase2` (como máximo dos clases, y se descartan las que contengan `event-inspector`) → `tag` (`src/features/selectors/CssSelector.ts:15-40`). Es el único dialecto de selectores del producto: lo usan la captura nativa y la captura custom.
 
 ## Retención
 
-Los eventos viven solo en memoria: no hay persistencia ni caducidad (`src/infrastructure/store/StateStore.ts:48`). Se pierden al cerrar el panel (`src/presentation/entry/content-script.tsx:33`), al recargar la pestaña o al cerrar el navegador. El registro no tiene tope de tamaño.
+Los eventos viven solo en memoria: no hay persistencia ni caducidad (`src/shared/EventStore.ts:48`). Se pierden al cerrar el panel (`src/composition/entry.tsx:33`), al recargar la pestaña o al cerrar el navegador. El registro no tiene tope de tamaño.
 
 ## Importes (dinero)
 
 No aplica: el producto no maneja cantidades monetarias.
 
-> Inferido: el `targetElement` se mantiene como referencia viva para poder resaltar el elemento en la página; si el elemento se desconecta, el resaltado no hace nada (`src/presentation/ui/shared/highlightTarget.ts:14`).
+> Inferido: el `targetElement` se mantiene como referencia viva para poder resaltar el elemento en la página; si el elemento se desconecta, el resaltado no hace nada (`src/features/panel/shared/highlightTarget.ts:14`).

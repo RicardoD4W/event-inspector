@@ -22,10 +22,10 @@ const FILES = [
   "bootstrap.js",
   "content-script.js",
   "page-hook.js",
-  "icons/icon16.png",
-  "icons/icon32.png",
-  "icons/icon48.png",
-  "icons/icon128.png",
+  "icons/icon16.webp",
+  "icons/icon32.webp",
+  "icons/icon48.webp",
+  "icons/icon128.webp",
 ];
 
 const DOS_TIME = 0;

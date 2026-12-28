@@ -15,7 +15,7 @@ markdown headings are only navigation.
 | Homepage URL | `https://github.com/RicardoD4W/event-inspector` |
 | Support URL | `https://github.com/RicardoD4W/event-inspector/issues` |
 | Privacy policy URL | `https://ricardod4w.github.io/event-inspector/privacy-policy.html` |
-| Icon | `icons/icon128.png` (128 × 128) |
+| Icon | `icons/icon128.webp` (128 × 128) |
 | Item ID | `idpkkomaoijnoajodladlghfidmfbgfj` |
 | Store URL | `https://chromewebstore.google.com/detail/event-inspector/idpkkomaoijnoajodladlghfidmfbgfj` |
 
@@ -130,3 +130,22 @@ material. See `store/README.md`.
 - [ ] The screenshots in `store/screenshots/` are the ones uploaded
 - [ ] The promo images in `store/promo/` are uploaded
 - [ ] The ZIP uploaded to the dashboard is the built extension from `store/package/`, not the repository
+
+## 8. Release notes
+
+Text to paste in the dashboard's release notes field, per version.
+
+### 1.1.0
+
+Rewritten on Preact: the extension no longer ships React, so the package drops
+from 90 KB to 23 KB.
+
+- New icon and a faster panel: only the visible rows re-render, the page
+  layout is no longer forced on every captured event, and the live region no
+  longer announces every event.
+- The source is now organised by feature instead of by technical layers.
+- Fixed: the store screenshots no longer hid the custom events.
+
+### 1.0.0
+
+First public release.

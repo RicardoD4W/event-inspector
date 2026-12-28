@@ -4,7 +4,7 @@ owner: TBD
 sources:
   - manifest.json
   - src/background.ts
-  - src/presentation/entry/content-script.tsx
+  - src/composition/entry.tsx
   - src/page-hook.js
 verified: 93016bb
 status: current
@@ -14,7 +14,7 @@ status: current
 
 Event Inspector es una extensión de Chrome (Manifest V3) que captura los eventos que se disparan en una página y los muestra en un panel superpuesto, en tiempo real. La activa el usuario pulsando el icono de la extensión en la barra del navegador; el resultado son dos salidas: la lista de eventos capturados y el resaltado del elemento que originó cada evento.
 
-No hay servidor, base de datos, cuenta de usuario ni API: todo ocurre en el navegador del usuario y el único estado persistente es la configuración en `chrome.storage.local` (`src/infrastructure/store/ConfigStore.ts:11`).
+No hay servidor, base de datos, cuenta de usuario ni API: todo ocurre en el navegador del usuario y el único estado persistente es la configuración en `chrome.storage.local` (`src/features/configuration/ConfigStore.ts:11`).
 
 ```mermaid
 flowchart LR
