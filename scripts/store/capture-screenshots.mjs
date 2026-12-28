@@ -53,7 +53,6 @@ try {
   );
 
   await page.click('button[aria-controls="collapsible-group-native"]');
-  await page.click('button[aria-controls="collapsible-group-custom"]');
   await page.waitForTimeout(400);
   await capture("01-event-list.png");
 
