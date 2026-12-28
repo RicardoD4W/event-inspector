@@ -9,7 +9,7 @@ markdown headings are only navigation.
 | Field | Value |
 | --- | --- |
 | Name | `Event Inspector` |
-| Version | `1.0.0` (must match `manifest.json`) |
+| Version | `1.1.0` (must match `manifest.json`) |
 | Category | `Developer Tools` |
 | Language | English |
 | Homepage URL | `https://github.com/RicardoD4W/event-inspector` |
@@ -138,7 +138,7 @@ Text to paste in the dashboard's release notes field, per version.
 ### 1.1.0
 
 Rewritten on Preact: the extension no longer ships React, so the package drops
-from 90 KB to 23 KB.
+from 90 KB to 24 KB.
 
 - New icon and a faster panel: only the visible rows re-render, the page
   layout is no longer forced on every captured event, and the live region no
