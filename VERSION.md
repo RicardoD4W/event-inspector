@@ -49,8 +49,8 @@ captura que alteren lo que el usuario ve.
 
 ### Riesgos
 
-- `preact/compat` cambia el runtime: hay que validar el comportamiento y la
-  instrumentación de pruebas (React Testing Library) sobre el bundle real.
+- El runtime es Preact sin la capa `compat`: hay que validar el comportamiento y
+  la instrumentación de pruebas (`@testing-library/preact`) sobre el bundle real.
 - Varios módulos no tienen prueba (`background.ts`, `ConfigStore.ts`,
   `page-hook.js`, `Header.tsx`, `usePanelPosition.ts`, `EventPath.tsx`), así que
   un cambio ahí no está protegido por la suite.
@@ -65,6 +65,11 @@ Corregidas en la v1.1.0:
   `events[0]`.
 - El grupo «Custom» arrancaba colapsado (`Panel.tsx:43-44`), en contra de lo que
   dice `AGENTS.md` («Custom section is expanded by default in the panel»).
+- Los scripts de captura (`scripts/store/capture-screenshots.mjs`) y de vídeo
+  (`scripts/demo/record-demo-video.mjs`) pulsaban el grupo «Custom» esperando
+  encontrarlo colapsado. Con el grupo ya expandido por defecto, ese clic lo
+  colapsaba y las capturas de la tienda salían sin los eventos custom. Ahora
+  solo se despliega el grupo «Native», que sí nace colapsado.
 
 ### Notas de implementación (T3)
 
@@ -92,6 +97,8 @@ estructura nueva y no hay que reescribirlo.
 | T1 | Bundle: `preact/compat` como runtime, retirada de `lit`, podado de exportaciones muertas | ZIP ≤ 45 KiB y `pnpm test` en verde | `32bb80d`, `1c16849` |
 | T2 | Arquitectura: Screaming Architecture (`src/features/**`), API pública por feature, raíz de composición, división de `styles/components.ts` | Sin imports entre features que no pasen por su `index.ts` | `560b444` |
 | T3 | Rendimiento: coalescencia por fotograma, solo filas visibles, anuncios espaciados | `pnpm test` y `pnpm test:e2e` en verde | `d0fe805` |
+| T4 | Runtime: Preact nativo, sin React ni `preact/compat` (imports a `preact`/`preact/hooks`, `jsxImportSource: preact`, mapa de alias retirado) | `pnpm test` y `pnpm test:e2e` en verde, sin `react` en el bundle | pendiente |
+| T5 | Presupuesto de render: memoización de filas, árbol de interfaces y detalle, medición de la fila solo cuando cambia el nodo, partición native/custom en una sola pasada | `pnpm test` en verde con el test de presupuesto de render | pendiente |
 
 ### Evidencia de las mejoras (medida)
 
@@ -103,14 +110,14 @@ toolchain (Node 24.21.0, pnpm 12.14.0). Para reproducir la base:
 
 | Métrica | Antes | Después | Mejora |
 | --- | --- | --- | --- |
-| `dist/content-script.js` | 235.168 B (229,7 KiB) | 65.040 B (63,5 KiB) | **−72,3 %** |
-| ZIP de tienda (`pnpm package:store`) | 90,0 KiB (línea base medida) | 41.607 B (40,6 KiB) | **−54,9 %** |
+| `dist/content-script.js` | 235.168 B (229,7 KiB) | 59.592 B (58,2 KiB) | **−74,6 %** |
+| ZIP de tienda (`pnpm package:store`) | 90,0 KiB (línea base medida) | 39.648 B (38,7 KiB) | **−57,0 %** |
 | Dependencias de runtime | `react` + `react-dom` | `preact` | 1 en vez de 2, y sin React |
-| `devDependencies` | 15 | 12 | −3 (`@rollup/plugin-node-resolve`, `@testing-library/dom`, `@vitejs/plugin-react`) |
+| `devDependencies` | 15 | 10 | −5 (`@rollup/plugin-node-resolve`, `@testing-library/dom`, `@vitejs/plugin-react`, `@types/react`, `@types/react-dom`) |
 
 El bundle propio del panel y de la captura no se ha recortado: antes React
 ocupaba ~215 KiB de los 229,7 KiB del script, así que el peso que queda
-(63,5 KiB) es código propio.
+(58,2 KiB) es código propio.
 
 #### Arquitectura
 
@@ -141,13 +148,14 @@ indirección por capas y los puertos.
 | --- | --- | --- |
 | `pnpm typecheck` | ✓ | ✓ |
 | Banco del bundle en jsdom (`pnpm test`) | 75/75 | 76/76 |
-| Vitest (unit + integration) | 128 en 21 ficheros | 133 en 22 ficheros |
+| Vitest (unit + integration) | 128 en 21 ficheros | 135 en 23 ficheros |
 | Playwright e2e | 2/6 (el resto no arrancó: el puerto 8177 da `EACCES` en esta máquina) | 6/6 con `PORT=3199` |
 
 ### Notas de implementación (T1)
 
-- El runtime es `preact/compat` 10.29.8 con un mapa de alias compartido entre
-  el build (`scripts/build.mjs`) y el runner (`vitest.config.ts`), en
+- El runtime es Preact 10.29.8 con la capa `compat` como intermediario (estado
+  intermedio, superado por T4), con un mapa de alias compartido entre el build
+  (`scripts/build.mjs`) y el runner (`vitest.config.ts`), en
   `scripts/preact-alias.mjs`. React y ReactDOM quedan como dependencias de
   desarrollo para que `@testing-library/react` resuelva sus pares.
 - Medida con el runtime nuevo: `dist/content-script.js` = 61,1 KiB y ZIP de
@@ -164,6 +172,49 @@ indirección por capas y los puertos.
      (`InterfaceTree.tsx`) se disparaba en el montaje y, con el efecto
      aplazado, llegaba después del clic y lo desexpandía. Ahora el reinicio solo
      ocurre cuando el término de búsqueda cambia de verdad.
+
+### Notas de implementación (T4)
+
+- El runtime es Preact nativo, sin React y sin la capa `compat`: los hooks
+  vienen de `preact/hooks`, el render de `preact` y `tsconfig.json` fija
+  `jsxImportSource: preact`. Se borra `scripts/preact-alias.mjs` (el mapa de
+  alias que redirigía `react` → `preact/compat`) y con él `@types/react` y
+  `@types/react-dom`; el build y el runner de pruebas ya no necesitan alias.
+- `PanelHost` monta el panel con `render(<PanelView />, contenedor)` de `preact`
+  en lugar de `createRoot` de `react-dom/client`.
+- Tipos: `CSSProperties` → `JSX.CSSProperties`, `ReactNode` → `ComponentChildren`
+  y los eventos sintéticos `MouseEvent`/`KeyboardEvent` → `JSX.TargetedMouseEvent`/
+  `JSX.TargetedKeyboardEvent`.
+- Semántica de eventos: sin `compat`, `onChange` es el evento nativo `change`,
+  que en un campo de texto solo se dispara al cerrar el campo. Los campos de
+  texto (búsqueda y color) escuchan `onInput`, el evento que sí salta con cada
+  pulsación. `@testing-library/preact` solo reescribe `fireEvent.change` a
+  `fireEvent.input` cuando detecta `preact/compat`, así que las pruebas de
+  integración disparan `fireEvent.input` para simular el tecleo.
+- Medida: `dist/content-script.js` = 57,9 KiB y ZIP de tienda = 38,6 KiB (con
+  `compat`: 63,5 KiB y 40,6 KiB).
+
+### Notas de implementación (T5)
+
+- Medición con un banco en jsdom (`tests/integration/render-budget.test.tsx`):
+  con 200 eventos capturados y 50 capturas nuevas, las filas visibles se
+  vuelven a formatear 17 veces por captura antes y 2,7 después, y el tiempo
+  total de esas 50 capturas baja de 120,2 ms a 45,0 ms.
+- La hora de cada fila (`formatTime`), su estilo y el payload del detalle
+  (`formatDetail`) se memoizan: dependen del evento, no del render.
+- El árbol de interfaces memoiza `collectSubtreeEvents(node)` y el recuento de
+  eventos seleccionados por nodo, de modo que la vista de ajustes ya no
+  recalcula el árbol entero en cada captura.
+- `useVirtualWindow` mide la altura de la fila cuando el nodo medido se monta
+  o cambia, no después de cada render: antes leía `offsetHeight` y
+  `getComputedStyle` en cada render, lo que forzaba un reflow de la página
+  forzaba un reflow de la página en cada fotograma.
+- El panel parte los eventos en native/custom en una sola pasada en vez de dos
+  `filter()`, y los callbacks de plegado son estables.
+- El coste real no está en el store: con 1000-2000 eventos almacenados, 1000
+  `addEvent` cuestan 19,0 ms en total (19 µs por captura), frente a los 0,9 ms
+  por captura del render. La copia O(n) del array no llega a ser el cuello de
+  botella.
 
 ## 1.0.0 — 27/12/2026
 
