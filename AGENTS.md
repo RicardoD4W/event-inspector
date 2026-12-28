@@ -112,7 +112,7 @@ The build correctly outputs Extension bundle (tested via Playwright). No config 
 - `store/README.md` — Maps every dashboard field to its file
 - `store/video/event-inspector-demo.mp4` — Demo video: the master for the store promo slot and the direct download
 - `store/video/event-inspector-demo.gif` — Animated GIF the README embeds (GitHub strips the `<video>` tag)
-- `VERSION.md` — Release history: version, date, features and published artifacts
+- `CHANGELOG.md` — Release history: version, date, features and published artifacts
 - `LICENSE` — Proprietary terms (all rights reserved), the repository is public but not reusable
 - `src/features/events/NativeEventInterfaces.ts` — Native event catalogue (interface → parent → events), the only source of truth for the Settings grouping
 - `src/features/events/nativeInterfaceTree.ts` — Pure tree builder, subtree collection and search filter over the catalogue
