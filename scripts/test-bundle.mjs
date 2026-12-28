@@ -144,7 +144,7 @@ async function run() {
 
   const container = window.document.getElementById("event-inspector-container");
   check("panel container is mounted", !!container);
-  check("panel renders a React root", !!container && !!container.firstChild);
+  check("panel renders a Preact root", !!container && !!container.firstChild);
 
   const panelText = () => (container ? container.textContent : "");
   const headerTitle = () =>

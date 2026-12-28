@@ -77,7 +77,7 @@ dist/
 - `src/features/panel/` — The Preact panel: `Panel.tsx`, `PanelHost.tsx`, `pages/`, `shared/`, `hooks/`, `styles/`, `icons/`
 - `src/shared/` — `EventRecord.ts` (entity) and `EventStore.ts` (the store that owns the captured events)
 
-Cross-feature imports go through the public API of the other feature (`../configuration`, `../selectors`, `../events`); only the composition root knows every feature. `scripts/preact-alias.mjs` holds the React → `preact/compat` alias map, shared by the build (`scripts/build.mjs`) and the test runner (`vitest.config.ts`).
+Cross-feature imports go through the public API of the other feature (`../configuration`, `../selectors`, `../events`); only the composition root knows every feature. The panel is written directly against Preact: hooks come from `preact/hooks`, the root is mounted with `render()` from `preact`, and `tsconfig.json` sets `jsxImportSource` to `preact`. There is no React and no `preact/compat` in the project.
 
 ## How to Test Custom Events
 

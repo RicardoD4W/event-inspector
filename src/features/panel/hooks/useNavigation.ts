@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState } from "preact/hooks";
 import type { EventRecord } from "../../../shared";
 
 export type View = "list" | "detail" | "settings";

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import type { NativeInterfaceTreeNode } from "../../../events";
 import { collectSubtreeEvents } from "../../../events";
 import { CollapsibleRow } from "../../shared/CollapsibleRow";
@@ -62,7 +62,7 @@ function InterfaceEventRow({
       <input
         type="checkbox"
         checked={selected}
-        onChange={(e) => handleChange(e.target.checked)}
+        onChange={(e) => handleChange(e.currentTarget.checked)}
         style={settingsStyles.eventCheckbox}
       />
       <span style={settingsStyles.eventName}>{eventName}</span>
@@ -132,7 +132,7 @@ function InterfaceGroup({
           ref={(el) => {
             if (el) el.indeterminate = isPartialSelected;
           }}
-          onChange={(e) => handleGroupChange(e.target.checked)}
+          onChange={(e) => handleGroupChange(e.currentTarget.checked)}
           style={settingsStyles.categoryCheckbox}
         />
       }

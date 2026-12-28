@@ -62,7 +62,7 @@ describe("SettingsPanel", () => {
     renderSettings();
 
     const search = screen.getByLabelText("Search events");
-    fireEvent.change(search, { target: { value: "mousedown" } });
+    fireEvent.input(search, { target: { value: "mousedown" } });
 
     expect(screen.getByText("mousedown")).toBeTruthy();
     expect(screen.getByRole("button", { name: /^MouseEvent/ })).toBeTruthy();
@@ -73,7 +73,7 @@ describe("SettingsPanel", () => {
     renderSettings();
 
     const search = screen.getByLabelText("Search events");
-    fireEvent.change(search, { target: { value: "mousedown" } });
+    fireEvent.input(search, { target: { value: "mousedown" } });
 
     expect(
       screen.getByRole("button", { name: /^MouseEvent/ }).getAttribute("aria-expanded"),
@@ -85,10 +85,10 @@ describe("SettingsPanel", () => {
     renderSettings();
 
     const search = screen.getByLabelText("Search events");
-    fireEvent.change(search, { target: { value: "mousedown" } });
+    fireEvent.input(search, { target: { value: "mousedown" } });
     expect(screen.queryByRole("button", { name: /^ClipboardEvent/ })).toBeNull();
 
-    fireEvent.change(search, { target: { value: "" } });
+    fireEvent.input(search, { target: { value: "" } });
 
     expect(screen.getByRole("button", { name: /^ClipboardEvent/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^UIEvent/ })).toBeTruthy();
@@ -111,7 +111,7 @@ describe("SettingsPanel", () => {
     renderSettings([]);
 
     const search = screen.getByLabelText("Search events");
-    fireEvent.change(search, { target: { value: "mousedown" } });
+    fireEvent.input(search, { target: { value: "mousedown" } });
 
     const checkbox = screen.getByRole("checkbox", { name: "mousedown" });
     fireEvent.click(checkbox);

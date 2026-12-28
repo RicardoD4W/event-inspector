@@ -24,7 +24,7 @@ sequenceDiagram
     participant Bridge as CaptureBridge
     participant Sel as formatSelector
     participant S as globalEventStore
-    participant P as Panel React
+    participant P as Panel Preact
 
     U->>Page: la página dispara un CustomEvent
     Page->>Hook: dispatchEvent parcheado

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import type { KeyboardEvent, MouseEvent } from "react";
+import { useCallback, useEffect, useState } from "preact/hooks";
+import type { JSX } from "preact";
 import { LAYOUT } from "../styles/layout";
 
 const MOVE_STEP = 24;
@@ -31,7 +31,7 @@ export function usePanelPosition() {
   const [statusMessage, setStatusMessage] = useState("");
 
   const handleMouseDown = useCallback(
-    (e: MouseEvent) => {
+    (e: JSX.TargetedMouseEvent<HTMLElement>) => {
       if ((e.target as HTMLElement).closest("button")) return;
       setIsDragging(true);
       setDragOffset({
@@ -94,7 +94,7 @@ export function usePanelPosition() {
   );
 
   const handleMoveKeyDown = useCallback(
-    (e: KeyboardEvent<HTMLButtonElement>) => {
+    (e: JSX.TargetedKeyboardEvent<HTMLButtonElement>) => {
       switch (e.key) {
         case "ArrowLeft":
           movePanel(-MOVE_STEP, 0);

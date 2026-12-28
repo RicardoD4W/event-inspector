@@ -2,7 +2,7 @@
  * Event styles - the captured event rows, their badges and the event groups.
  */
 
-import type { CSSProperties } from "react";
+import type { JSX } from "preact";
 import { THEME, TIMING, FONTS } from "../theme";
 
 // Event items
@@ -54,10 +54,10 @@ export const eventStyles = {
     opacity: 0.7,
     flexShrink: 0,
   },
-} satisfies Record<string, CSSProperties>;
+} satisfies Record<string, JSX.CSSProperties>;
 
 // Badges
-const badgeBase: CSSProperties = {
+const badgeBase: JSX.CSSProperties = {
   color: THEME.bgDark,
   padding: "2px 8px",
   borderRadius: "4px",
@@ -74,7 +74,7 @@ const badgeBase: CSSProperties = {
 export const badgeStyles = {
   badgeNative: { ...badgeBase, background: THEME.accentGreen },
   badgeCustom: { ...badgeBase, background: THEME.accentBlue },
-} satisfies Record<string, CSSProperties>;
+} satisfies Record<string, JSX.CSSProperties>;
 
 // Groups
 export const groupStyles = {
@@ -105,4 +105,4 @@ export const groupStyles = {
     padding: "2px 8px",
     borderRadius: "10px",
   },
-} satisfies Record<string, CSSProperties>;
+} satisfies Record<string, JSX.CSSProperties>;

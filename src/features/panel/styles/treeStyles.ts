@@ -2,10 +2,10 @@
  * Tree styles - the event path tree.
  */
 
-import type { CSSProperties } from "react";
+import type { JSX } from "preact";
 import { THEME, FONTS } from "../theme";
 
-const treeEmptyBase: CSSProperties = {
+const treeEmptyBase: JSX.CSSProperties = {
   color: THEME.fgDim,
   fontStyle: "italic",
   padding: "8px",
@@ -63,4 +63,4 @@ export const treeStyles = {
     fontWeight: 700,
     letterSpacing: "0.5px",
   },
-} satisfies Record<string, CSSProperties>;
+} satisfies Record<string, JSX.CSSProperties>;

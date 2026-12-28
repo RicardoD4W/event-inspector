@@ -1,5 +1,5 @@
-import { useState } from "react";
-import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from "react";
+import { useState } from "preact/hooks";
+import type { ComponentChildren, JSX } from "preact";
 import { ClearIcon } from "../icons/clear.icon";
 import { ExitIcon } from "../icons/exit.icon";
 import { ExpandIcon } from "../icons/expand.icon";
@@ -17,8 +17,8 @@ export interface HeaderProps {
   minimized: boolean;
   isPaused: boolean;
   isDragging?: boolean;
-  onMouseDown?: (e: MouseEvent) => void;
-  onMoveKeyDown?: (e: KeyboardEvent<HTMLButtonElement>) => void;
+  onMouseDown?: (e: JSX.TargetedMouseEvent<HTMLElement>) => void;
+  onMoveKeyDown?: (e: JSX.TargetedKeyboardEvent<HTMLButtonElement>) => void;
   onClear: () => void;
   onTogglePause: () => void;
   onToggleMinimize: () => void;
@@ -36,9 +36,9 @@ function getTitle(view: View): string {
 type FeedbackVariant = "icon" | "close" | "toggle";
 
 interface ActionButtonProps {
-  style: CSSProperties;
+  style: JSX.CSSProperties;
   variant: FeedbackVariant;
-  icon?: ReactNode;
+  icon?: ComponentChildren;
   label?: string;
   title?: string;
   isPressed?: boolean;
@@ -49,7 +49,7 @@ function feedbackStyles(
   variant: FeedbackVariant,
   hovered: boolean,
   pressed: boolean,
-): CSSProperties {
+): JSX.CSSProperties {
   const tokens = actionStyles[variant];
 
   if (pressed) {

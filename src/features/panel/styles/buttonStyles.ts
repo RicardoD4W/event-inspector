@@ -3,15 +3,15 @@
  * settings and detail views.
  */
 
-import type { CSSProperties } from "react";
+import type { JSX } from "preact";
 import { THEME, TIMING } from "../theme";
 
 // Common buttons
 interface ButtonStyles {
-  btn: CSSProperties;
-  btnClose: CSSProperties;
-  btnToggle: (active: boolean) => CSSProperties;
-  minimizeBtn: CSSProperties;
+  btn: JSX.CSSProperties;
+  btnClose: JSX.CSSProperties;
+  btnToggle: (active: boolean) => JSX.CSSProperties;
+  minimizeBtn: JSX.CSSProperties;
 }
 
 export const buttonStyles: ButtonStyles = {
@@ -77,10 +77,10 @@ export const buttonStyles: ButtonStyles = {
 
 // Back button (shared by the settings and detail views)
 interface BackButtonStyleGroup {
-  button: CSSProperties;
-  small: CSSProperties;
-  medium: CSSProperties;
-  inline: CSSProperties;
+  button: JSX.CSSProperties;
+  small: JSX.CSSProperties;
+  medium: JSX.CSSProperties;
+  inline: JSX.CSSProperties;
   hoverShadow: string;
 }
 

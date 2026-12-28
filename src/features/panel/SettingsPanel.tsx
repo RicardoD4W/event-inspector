@@ -7,7 +7,7 @@
  * - Auto-save on change
  */
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "preact/hooks";
 import { BackButton } from "./shared/BackButton";
 import { InterfaceTree } from "./pages/Settings/InterfaceTree";
 import { useViewTransition } from "./hooks/useViewTransition";
@@ -69,7 +69,7 @@ export function SettingsPanel({
         <input
           type="search"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onInput={(e) => setSearch(e.currentTarget.value)}
           placeholder="Search..."
           title="Search events"
           aria-label="Search events"
@@ -104,13 +104,13 @@ export function SettingsPanel({
           <input
             type="color"
             value={color}
-            onChange={(e) => handleSaveColor(e.target.value)}
+            onInput={(e) => handleSaveColor(e.currentTarget.value)}
             style={settingsStyles.colorPicker}
           />
           <input
             type="text"
             value={color}
-            onChange={(e) => handleSaveColor(e.target.value)}
+            onInput={(e) => handleSaveColor(e.currentTarget.value)}
             style={settingsStyles.colorText}
           />
         </div>

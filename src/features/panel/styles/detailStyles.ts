@@ -2,7 +2,7 @@
  * Detail styles - the event detail view: summary, metadata and payload.
  */
 
-import type { CSSProperties } from "react";
+import type { JSX } from "preact";
 import { THEME, TIMING, FONTS } from "../theme";
 
 export const detailStyles = {
@@ -96,4 +96,4 @@ export const detailStyles = {
     maxHeight: "180px",
     overflow: "auto",
   },
-} satisfies Record<string, CSSProperties>;
+} satisfies Record<string, JSX.CSSProperties>;

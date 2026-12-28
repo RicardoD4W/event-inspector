@@ -3,7 +3,7 @@
  * Style: Small blue icon button (same as Event Detail view)
  */
 
-import type { CSSProperties } from "react";
+import type { JSX } from "preact";
 import { BackIcon } from "../icons/back.icon";
 import { backButtonStyles } from "../styles/buttonStyles";
 import { iconStyles } from "../styles/iconStyles";
@@ -13,7 +13,7 @@ interface BackButtonProps {
   onClick: () => void;
   size?: "small" | "medium";
   inline?: boolean;
-  style?: CSSProperties;
+  style?: JSX.CSSProperties;
 }
 
 export function BackButton({ onClick, size = "small", inline = false, style }: BackButtonProps) {

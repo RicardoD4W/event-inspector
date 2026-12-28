@@ -5,8 +5,8 @@
  * that renders it.
  */
 
-import { createRoot, type Root } from "react-dom/client";
-import { useEffect, useState } from "react";
+import { render } from "preact";
+import { useEffect, useState } from "preact/hooks";
 import { Panel } from "./Panel";
 import { getState, subscribe } from "../../shared";
 import { scheduleFrame } from "./shared/frame";
@@ -65,11 +65,12 @@ export function mountPanel(actions: PanelActions): PanelHost {
     "position:fixed;top:0;left:0;width:0;height:0;z-index:99999;pointer-events:none;";
   document.body.appendChild(container);
 
-  const root: Root = createRoot(container);
-  root.render(<PanelView actions={actions} />);
+  render(<PanelView actions={actions} />, container);
 
   return {
     container,
-    unmount: () => root.unmount(),
+    unmount: () => {
+      render(null, container);
+    },
   };
 }

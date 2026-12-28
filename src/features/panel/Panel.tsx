@@ -5,7 +5,7 @@
  * and JetBrains Mono typography.
  */
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect } from "preact/hooks";
 import type { EventRecord } from "../../shared";
 import { SettingsPanel } from "./SettingsPanel";
 import { EventList } from "./pages/EventList/EventList";

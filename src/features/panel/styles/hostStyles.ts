@@ -2,7 +2,7 @@
  * Host styles - the floating container that anchors the panel to the page.
  */
 
-import type { CSSProperties } from "react";
+import type { JSX } from "preact";
 import { TIMING, FONTS } from "../theme";
 import { LAYOUT } from "./layout";
 
@@ -21,4 +21,4 @@ export const hostStyles = {
   hostExpanded: {
     width: `${LAYOUT.panelExpandedWidth}px`,
   },
-} satisfies Record<string, CSSProperties>;
+} satisfies Record<string, JSX.CSSProperties>;

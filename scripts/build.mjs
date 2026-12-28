@@ -13,7 +13,6 @@ import { build } from 'vite'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { copyFileSync, cpSync, mkdirSync, existsSync, unlinkSync, rmSync } from 'fs'
-import { preactAliases } from './preact-alias.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
@@ -28,9 +27,6 @@ const SHARED_BUILD_OPTIONS = {
     emptyOutDir: false,
   },
   define: PROCESS_ENV_DEFINES,
-  resolve: {
-    alias: preactAliases,
-  },
 }
 
 const BUILD_ARTIFACTS = [

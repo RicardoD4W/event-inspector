@@ -1,8 +1,8 @@
-import type { CSSProperties } from "react";
+import type { JSX } from "preact";
 
 interface IconProps {
   size?: number;
-  style?: CSSProperties;
+  style?: JSX.CSSProperties;
 }
 
 export function BackIcon({ size = 16, style }: IconProps) {

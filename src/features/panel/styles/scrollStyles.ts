@@ -3,7 +3,7 @@
  * detail view.
  */
 
-import type { CSSProperties } from "react";
+import type { JSX } from "preact";
 import { SCROLLBAR, VIEW_TRANSITION } from "../theme";
 import { LAYOUT } from "./layout";
 
@@ -33,4 +33,4 @@ export const scrollStyles = {
     scrollbarWidth: SCROLLBAR.width,
     scrollbarColor: SCROLLBAR.color,
   },
-} satisfies Record<string, CSSProperties>;
+} satisfies Record<string, JSX.CSSProperties>;

@@ -1,11 +1,11 @@
-import type { ReactNode } from "react";
+import type { ComponentChildren } from "preact";
 import { scrollStyles } from "../styles/scrollStyles";
 import { treeStyles } from "../styles/treeStyles";
 import { useVirtualWindow } from "../hooks/useVirtualWindow";
 
 interface ScrollListProps<T> {
   items: T[];
-  renderItem: (item: T, index: number) => ReactNode;
+  renderItem: (item: T, index: number) => ComponentChildren;
   emptyMessage?: string;
   maxHeight?: number;
   rowHeight?: number;

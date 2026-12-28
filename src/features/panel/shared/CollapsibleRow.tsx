@@ -1,4 +1,4 @@
-import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import type { ComponentChildren, JSX } from "preact";
 import { ChevronIcon } from "../icons/chevron.icon";
 import { collapsibleStyles } from "../styles/collapsibleStyles";
 
@@ -6,14 +6,14 @@ export interface CollapsibleRowProps {
   id: string;
   expanded: boolean;
   onToggle: () => void;
-  header: ReactNode;
-  headerControls?: ReactNode;
-  children?: ReactNode;
-  rowStyle?: CSSProperties;
-  headerStyle?: CSSProperties;
-  contentStyle?: CSSProperties;
-  onHeaderMouseEnter?: (e: MouseEvent<HTMLDivElement>) => void;
-  onHeaderMouseLeave?: (e: MouseEvent<HTMLDivElement>) => void;
+  header: ComponentChildren;
+  headerControls?: ComponentChildren;
+  children?: ComponentChildren;
+  rowStyle?: JSX.CSSProperties;
+  headerStyle?: JSX.CSSProperties;
+  contentStyle?: JSX.CSSProperties;
+  onHeaderMouseEnter?: (e: JSX.TargetedMouseEvent<HTMLDivElement>) => void;
+  onHeaderMouseLeave?: (e: JSX.TargetedMouseEvent<HTMLDivElement>) => void;
 }
 
 export function CollapsibleRow({

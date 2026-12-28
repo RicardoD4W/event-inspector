@@ -3,7 +3,7 @@
  * action buttons.
  */
 
-import type { CSSProperties } from "react";
+import type { JSX } from "preact";
 import { THEME, TIMING } from "../theme";
 
 export const headerStyles = {
@@ -40,7 +40,7 @@ export const headerStyles = {
     display: "flex",
     gap: "6px",
   },
-} satisfies Record<string, CSSProperties>;
+} satisfies Record<string, JSX.CSSProperties>;
 
 // Interaction feedback for header action buttons
 export const actionStyles = {

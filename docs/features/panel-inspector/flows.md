@@ -21,14 +21,14 @@ sequenceDiagram
     participant Host as PanelHost
     participant Cap as NativeEventCapture
     participant Store as globalEventStore
-    participant React as PanelView
+    participant Preact as PanelView
 
     CS->>Host: mountPanel()
     Host->>Host: crea #event-inspector-container (fixed, 0x0, pointer-events none)
     Host->>Cap: setPanelRoot(contenedor)
-    Host->>React: createRoot(contenedor).render(<PanelView />)
-    React->>Store: getState() y subscribe()
-    React->>React: marca window.__eventInspectorPanelReady__
+    Host->>Preact: render(<PanelView />, contenedor)
+    Preact->>Store: getState() y subscribe()
+    Preact->>Preact: marca window.__eventInspectorPanelReady__
 ```
 
 El root del panel se registra como zona excluida para que los clics dentro del panel no se capturen como eventos de la página (`src/features/panel/PanelHost.tsx:49`, `src/features/capture/NativeCapture.ts:48-53`).
@@ -40,14 +40,14 @@ sequenceDiagram
     autonumber
     participant Cap as Captura
     participant Store as globalEventStore
-    participant React as PanelView
+    participant Preact as PanelView
     participant Panel as Panel
     participant List as EventList
     participant SR as Región viva aria-live
 
     Cap->>Store: addEvent(record)
-    Store-->>React: estado nuevo (notificación)
-    React->>Panel: props events y paused
+    Store-->>Preact: estado nuevo (notificación)
+    Preact->>Panel: props events y paused
     Panel->>Panel: separa native y custom
     Panel->>Panel: formatEventAnnouncement(events)
     Panel->>List: render de los dos grupos

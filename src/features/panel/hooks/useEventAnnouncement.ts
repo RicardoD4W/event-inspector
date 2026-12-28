@@ -6,7 +6,7 @@
  * announced, and the region stays quiet between announcements.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { EventRecord } from "../../../shared";
 import { formatEventAnnouncement } from "../shared/eventAnnouncement";
 

@@ -2,7 +2,7 @@
  * Settings styles - the settings view: toolbar, interface tree and controls.
  */
 
-import type { CSSProperties } from "react";
+import type { JSX } from "preact";
 import { THEME, TIMING, FONTS, SCROLLBAR } from "../theme";
 import { LAYOUT } from "./layout";
 
@@ -150,4 +150,4 @@ export const settingsStyles = {
     fontFamily: FONTS.mono,
     fontSize: "12px",
   },
-} satisfies Record<string, CSSProperties>;
+} satisfies Record<string, JSX.CSSProperties>;

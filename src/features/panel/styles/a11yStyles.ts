@@ -2,7 +2,7 @@
  * Accessibility styles - the visually hidden live region.
  */
 
-import type { CSSProperties } from "react";
+import type { JSX } from "preact";
 
 export const a11yStyles = {
   liveRegion: {
@@ -17,4 +17,4 @@ export const a11yStyles = {
     whiteSpace: "nowrap",
     border: 0,
   },
-} satisfies Record<string, CSSProperties>;
+} satisfies Record<string, JSX.CSSProperties>;

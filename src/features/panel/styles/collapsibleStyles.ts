@@ -3,7 +3,7 @@
  * the settings categories.
  */
 
-import type { CSSProperties } from "react";
+import type { JSX } from "preact";
 import { THEME, TIMING } from "../theme";
 
 export const collapsibleStyles = {
@@ -41,4 +41,4 @@ export const collapsibleStyles = {
     paddingLeft: "2%",
     paddingRight: "2%",
   },
-} satisfies Record<string, CSSProperties | ((expanded: boolean) => CSSProperties)>;
+} satisfies Record<string, JSX.CSSProperties | ((expanded: boolean) => JSX.CSSProperties)>;

@@ -1,7 +1,7 @@
-import type { CSSProperties } from "react";
+import type { JSX } from "preact";
 
 interface IconProps {
-  style?: CSSProperties;
+  style?: JSX.CSSProperties;
 }
 
 export function RightArrowIcon({ style }: IconProps) {

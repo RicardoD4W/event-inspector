@@ -21,7 +21,7 @@ sequenceDiagram
     participant W as Página (window)
     participant C as NativeEventCapture
     participant S as globalEventStore
-    participant P as Panel React
+    participant P as Panel Preact
 
     U->>W: interactúa con la página
     W->>C: evento DOM (listener por nombre habilitado)

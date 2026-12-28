@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "preact/hooks";
 import type { EventRecord } from "../../../../shared";
 import { badgeStyles } from "../../styles/eventStyles";
 import { detailStyles } from "../../styles/detailStyles";

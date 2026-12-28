@@ -1,10 +1,6 @@
 import { defineConfig } from "vitest/config";
-import { preactAliases } from "./scripts/preact-alias.mjs";
 
 export default defineConfig({
-  resolve: {
-    alias: preactAliases,
-  },
   test: {
     environment: "jsdom",
     globals: true,

@@ -6,7 +6,7 @@
  * so the estimate that starts the calculation gets corrected on the fly.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "preact/hooks";
 
 interface VirtualWindowOptions {
   itemCount: number;

@@ -2,7 +2,7 @@
  * Panel styles - the panel container: surface, shadow and collapse animation.
  */
 
-import type { CSSProperties } from "react";
+import type { JSX } from "preact";
 import { THEME, TIMING } from "../theme";
 import { LAYOUT } from "./layout";
 
@@ -28,4 +28,4 @@ export const panelStyles = {
     maxHeight: `${LAYOUT.panelExpandedMaxHeight}px`,
     transform: "scale(1)",
   },
-} satisfies Record<string, CSSProperties>;
+} satisfies Record<string, JSX.CSSProperties>;

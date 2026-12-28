@@ -49,7 +49,7 @@ stateDiagram-v2
 | `window.__eventInspectorHooksReady__` | El content script ya inicializó el puente de captura | `initHooks` (`src/composition/entry.tsx:60-67`) |
 | `window.__eventInspectorActive__` | Hay un panel montado y activo | `setPanelActive(true)` (`src/composition/entry.tsx:45`) |
 | `window.__eventInspectorCaptureReady__` | La captura nativa está armada con los eventos habilitados | `applyCaptureFilter` (`src/features/panel/CaptureBridge.ts:38-41`) |
-| `window.__eventInspectorPanelReady__` | El panel React se ha suscrito al registro | `PanelView` (`src/features/panel/PanelHost.tsx:26-30`) |
+| `window.__eventInspectorPanelReady__` | El panel Preact se ha suscrito al registro | `PanelView` (`src/features/panel/PanelHost.tsx:26-30`) |
 | `window.__eventInspectorPageHook__` | El page hook ya está instalado en el contexto MAIN | `src/page-hook.js:2-3` |
 
 Estas banderas son el contrato que usan las pruebas de bundle para esperar a que el sistema esté listo (`scripts/test-bundle.mjs`).

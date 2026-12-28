@@ -26,7 +26,7 @@ Casos de uso principales:
 
 ```mermaid
 flowchart TB
-    host["PanelHost<br/>contenedor y root React"]
+    host["PanelHost<br/>contenedor y root Preact"]
     panel["Panel<br/>estado y composición"]
     nav["useNavigation<br/>vista y evento seleccionado"]
     pos["usePanelPosition<br/>posición, arrastre y teclado"]
@@ -52,7 +52,7 @@ flowchart TB
 
 | Componente | Responsabilidad | Código |
 |---|---|---|
-| Host del panel | Crea `#event-inspector-container`, monta el root React, registra el root como zona excluida de captura y se suscribe al registro | `src/features/panel/PanelHost.tsx` |
+| Host del panel | Crea `#event-inspector-container`, monta el root Preact, registra el root como zona excluida de captura y se suscribe al registro | `src/features/panel/PanelHost.tsx` |
 | Panel | Compone cabecera y vista activa; carga la configuración y delega la posición | `src/features/panel/Panel.tsx:35` |
 | Posición del panel | Hook con la posición, el arrastre con ratón, el movimiento con teclado (flechas, 24 px por pulsación) y el mensaje de estado del movimiento | `src/features/panel/hooks/usePanelPosition.ts:22` |
 | Navegación | Mantiene la vista activa (`list`, `detail`, `settings`), el evento seleccionado y el estado minimizado | `src/features/panel/hooks/useNavigation.ts` |
