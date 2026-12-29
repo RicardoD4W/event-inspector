@@ -9,7 +9,7 @@ markdown headings are only navigation.
 | Field | Value |
 | --- | --- |
 | Name | `Event Inspector` |
-| Version | `1.1.0` (must match `manifest.json`) |
+| Version | `1.2.0` (must match `manifest.json`) |
 | Category | `Developer Tools` |
 | Language | English |
 | Homepage URL | `https://github.com/RicardoD4W/event-inspector` |

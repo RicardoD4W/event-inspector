@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Event Inspector",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Capture and display all events fired on a page (native + custom). Click icon to activate.",
   "icons": {
     "16": "icons/icon16.webp",

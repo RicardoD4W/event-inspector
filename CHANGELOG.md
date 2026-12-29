@@ -2,6 +2,14 @@
 
 Historial de las versiones publicadas de **Event Inspector**.
 
+## 1.2.0 — 29/12/2026
+
+En preparación: primer cambio de la versión 1.2.0.
+
+### Añadido
+
+- La lista de eventos ya no se mueve sola cuando entra un evento nuevo. Al desplazar la lista, la vista se queda quieta y el evento que estabas revisando sigue a la vista; al volver arriba, el comportamiento es el de siempre y cada evento nuevo aparece al principio.
+
 ## 1.1.0 — 28/12/2026
 
 Publicada en la Chrome Web Store:
