@@ -23,9 +23,12 @@ export interface ScrollAnchor {
 }
 
 export function countPrepended<T>(previous: T[], next: T[]): number {
-  if (previous.length === 0 || next.length <= previous.length) return 0;
-  const index = next.indexOf(previous[0]);
-  return Math.max(index, 0);
+  if (previous.length === 0) return 0;
+
+  const added = next.length - previous.length;
+  if (added <= 0) return 0;
+
+  return next[added] === previous[0] ? added : 0;
 }
 
 export function useScrollAnchor<T>({

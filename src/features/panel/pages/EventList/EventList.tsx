@@ -15,6 +15,8 @@ interface EventGroupProps {
   type: "native" | "custom";
 }
 
+const eventKey = (event: EventRecord): string => event.id;
+
 function EventGroup({
   events,
   collapsed,
@@ -52,6 +54,7 @@ function EventGroup({
           maxHeight={LAYOUT.groupScrollMaxHeight}
           rowHeight={LAYOUT.eventRowHeight}
           renderItem={renderItem}
+          getKey={eventKey}
           emptyMessage={`No ${type} events`}
         />
       ) : null}

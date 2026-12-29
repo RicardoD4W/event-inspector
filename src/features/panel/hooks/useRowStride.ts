@@ -6,7 +6,7 @@
  * starting estimate; the measurement corrects it on the fly.
  */
 
-import { useCallback, useState } from "preact/hooks";
+import { useCallback, useRef, useState } from "preact/hooks";
 
 interface RowStrideOptions {
   rowHeight?: number;
@@ -19,6 +19,8 @@ export interface RowStride {
 
 export function useRowStride({ rowHeight }: RowStrideOptions): RowStride {
   const [measuredRowHeight, setMeasuredRowHeight] = useState(0);
+  const measuredRef = useRef(0);
+  const marginRef = useRef<number | null>(null);
 
   const measureRow = useCallback(
     (element: HTMLDivElement | null) => {
@@ -27,12 +29,18 @@ export function useRowStride({ rowHeight }: RowStrideOptions): RowStride {
       const height = element.offsetHeight;
       if (height <= 0) return;
 
-      const margin = parseFloat(window.getComputedStyle(element).marginBottom) || 0;
-      const measured = height + margin;
+      if (marginRef.current === null) {
+        marginRef.current =
+          parseFloat(window.getComputedStyle(element).marginBottom) || 0;
+      }
 
-      setMeasuredRowHeight((previous) =>
-        Math.abs(measured - previous) > 1 ? measured : previous,
-      );
+      const measured = height + marginRef.current;
+
+      if (Math.abs(measured - measuredRef.current) <= 1) return;
+
+      measuredRef.current = measured;
+      marginRef.current = null;
+      setMeasuredRowHeight(measured);
     },
     [rowHeight],
   );

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render } from "@testing-library/preact";
+import { act, render } from "@testing-library/preact";
 import { EventList } from "../../src/features/panel/pages/EventList/EventList";
 import * as timeModule from "../../src/features/panel/shared/formatTime";
 import type { EventRecord } from "../../src/shared";
@@ -59,5 +59,36 @@ describe("presupuesto de render de la lista", () => {
     const rows = rendered.container.querySelectorAll("[role='listitem']");
     expect(rows.length).toBeLessThan(40);
     expect(events.length).toBe(250);
+  });
+
+  it("reutiliza las filas del DOM cuando entra un evento con la lista desplazada", () => {
+    const timeSpy = vi.spyOn(timeModule, "formatTime");
+
+    let events = makeEvents(200);
+    const rendered = render(list(events));
+
+    const scroll = rendered.container.querySelector(
+      ".event-inspector-scroll",
+    ) as HTMLElement;
+    let scrollValue = 640;
+    Object.defineProperty(scroll, "scrollTop", {
+      configurable: true,
+      get: () => scrollValue,
+      set: (next: number) => {
+        scrollValue = next;
+      },
+    });
+    act(() => {
+      scroll.dispatchEvent(new Event("scroll"));
+    });
+    timeSpy.mockClear();
+
+    events = [{ ...makeEvents(1)[0], id: "evt_fresh" }, ...events];
+    rendered.rerender(list(events));
+
+    const callsPerCapture = timeSpy.mock.calls.length;
+    timeSpy.mockRestore();
+
+    expect(callsPerCapture).toBeLessThan(6);
   });
 });

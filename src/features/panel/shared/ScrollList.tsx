@@ -12,6 +12,7 @@ interface ScrollListProps<T> {
   maxHeight?: number;
   rowHeight?: number;
   overscan?: number;
+  getKey?: (item: T, index: number) => string | number;
 }
 
 const DEFAULT_OVERSCAN = 6;
@@ -23,6 +24,7 @@ export function ScrollList<T>({
   maxHeight = 300,
   rowHeight,
   overscan = DEFAULT_OVERSCAN,
+  getKey,
 }: ScrollListProps<T>) {
   const { stride, measureRow } = useRowStride({ rowHeight });
   const { viewTop, scrollRef, handleScroll } = useScrollAnchor({ items, stride });
@@ -58,15 +60,20 @@ export function ScrollList<T>({
       {virtualized && firstIndex > 0 && (
         <div aria-hidden="true" style={{ height: firstIndex * stride }} />
       )}
-      {visible.map((item, index) => (
-        <div
-          key={firstIndex + index}
-          role="listitem"
-          ref={index === 0 ? measureRow : undefined}
-        >
-          {renderItem(item, firstIndex + index)}
-        </div>
-      ))}
+      {visible.map((item, index) => {
+        const absoluteIndex = firstIndex + index;
+        const key = getKey ? getKey(item, absoluteIndex) : absoluteIndex;
+
+        return (
+          <div
+            key={key}
+            role="listitem"
+            ref={index === 0 ? measureRow : undefined}
+          >
+            {renderItem(item, absoluteIndex)}
+          </div>
+        );
+      })}
       {virtualized && lastIndex < items.length && (
         <div
           aria-hidden="true"
