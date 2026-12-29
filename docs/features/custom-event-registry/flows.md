@@ -129,7 +129,7 @@ sequenceDiagram
 
 El resumen del evento (nombre, tipo e insignia) es un `<button>` nativo: al pulsarlo se resalta el objetivo (`src/features/panel/pages/EventDetail/EventDetail.tsx:53-63`). Antes era un `div` con `role="button"` y su propio manejador de teclado; el cambio es equivalente en comportamiento y accesible por teclado sin código extra.
 
-`formatDetail` reintenta interpretar como JSON las cadenas que lo parecen y, ante estructuras circulares, cae a `String(detail)` (`src/features/panel/pages/EventDetail/formatDetail.ts:6-25`).
+`formatDetail` reintenta interpretar como JSON las cadenas que lo parecen y, ante estructuras circulares, cae a `String(detail)` (`src/features/panel/pages/EventDetail/formatDetail.ts:7-25`).
 
 El árbol del camino usa `composedPathSelectors` cuando hay selectores y, si no, cae a `DomTree` con `composedPath` (`src/features/panel/pages/EventDetail/EventDetail.tsx:127-133`); en el camino custom `composedPath` no se rellena, así que el árbol queda vacío en ese caso.
 
@@ -143,7 +143,7 @@ Al navegar, la pestaña se elimina del conjunto de pestañas inyectadas (`src/ba
 |---|---|---|
 | El selector del descriptor no coincide con ningún elemento | El registro usa `document.body` como `targetElement` y conserva el selector como `target` | `src/features/capture/CaptureBridge.ts:133` |
 | El elemento se desconecta entre la captura y la visualización | `highlightTarget` abandona si el elemento no está conectado o no tiene tamaño | `src/features/panel/shared/highlightTarget.ts:14,21` |
-| `detail` con referencias circulares | `formatDetail` cae a `String(detail)` | `src/features/panel/pages/EventDetail/formatDetail.ts:6-25` |
+| `detail` con referencias circulares | `formatDetail` cae a `String(detail)` | `src/features/panel/pages/EventDetail/formatDetail.ts:7-25` |
 | `detail` no es clonable por `postMessage` | > Inferido: la llamada a `postMessage` lanzaría dentro del `dispatchEvent` parcheado, lo que alteraría el comportamiento de la página. Sin cobertura de prueba ni documentación: `TBD (owner: TBD)` | `src/page-hook.js:53-63` |
 | Evento custom dentro de un iframe | No se captura: el hook solo se inyecta en el frame principal | `src/background.ts:21-25` |
 | La pestaña no admite inyección | El service worker registra el error y reintenta una sola vez a los 500 ms | `src/background.ts:35-37,62-71` |

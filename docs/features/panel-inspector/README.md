@@ -88,7 +88,7 @@ flowchart TB
 
 ## Rendimiento
 
-- El panel se re-renderiza como máximo una vez por fotograma: `PanelView` se suscribe al registro y agrupa las notificaciones con `scheduleFrame` (`src/features/panel/PanelHost.tsx:34-40`, `src/features/panel/shared/frame.ts:8`). Si `requestAnimationFrame` no existe, la función recurre a `setTimeout(..., 0)` (`src/features/panel/shared/frame.ts:11-13`).
+- El panel se re-renderiza como máximo una vez por fotograma: `PanelView` se suscribe al registro y agrupa las notificaciones con `scheduleFrame` (`src/features/panel/PanelHost.tsx:34-40`, `src/features/panel/shared/frame.ts:8`). Si `requestAnimationFrame` no existe, la función recurre a `setTimeout(..., 0)` (`src/features/panel/shared/frame.ts:8-16`).
 - La lista de eventos está virtualizada: `ScrollList` solo renderiza las filas visibles cuando recibe `rowHeight` (`src/features/panel/shared/ScrollList.tsx:26-35`), y el alto real de la fila se mide sobre la primera fila renderizada (`src/features/panel/hooks/useVirtualWindow.ts:44-59`). La lista usa `LAYOUT.eventRowHeight` (32 px) y `LAYOUT.groupScrollMaxHeight` (120 px) (`src/features/panel/pages/EventList/EventList.tsx:50-53`, `src/features/panel/styles/layout.ts`), con un sobredibujo por defecto de 6 filas (`src/features/panel/shared/ScrollList.tsx:15`).
 - El árbol del camino de propagación no se virtualiza: sus filas tienen altura variable y `ScrollList` se usa sin `rowHeight`, de modo que se renderizan todas (`src/features/panel/pages/EventDetail/EventPath.tsx:41-47`).
 - El anuncio al lector de pantalla está espaciado: como máximo uno cada 700 ms (`src/features/panel/hooks/useEventAnnouncement.ts:13`).
@@ -100,7 +100,7 @@ flowchart TB
 - El checkbox de interfaz lleva `aria-label` con el nombre de la interfaz y marca `indeterminate` cuando la selección es parcial (`src/features/panel/pages/Settings/InterfaceTree.tsx:129-137`).
 - El campo de búsqueda tiene `aria-label` (`src/features/panel/SettingsPanel.tsx:75`).
 - El panel es una `region` con `aria-label="Event Inspector"` (`src/features/panel/Panel.tsx:193-194`) y contiene dos regiones vivas `aria-live="polite"`: una anuncia el último evento capturado (`src/features/panel/Panel.tsx:202-208`) y la otra el movimiento del panel, con `role="status"` (`src/features/panel/Panel.tsx:209-216`).
-- Las reglas de foco se inyectan como hoja de estilos acotada al contenedor `#event-inspector-container`, porque los componentes aplican estilos en línea y no pueden declarar pseudo-clases (`src/features/panel/styles/focus.ts:13-28`). La misma hoja desactiva transiciones y animaciones bajo `prefers-reduced-motion` (`src/features/panel/styles/focus.ts:19-27`).
+- Las reglas de foco se inyectan como hoja de estilos acotada al contenedor `#event-inspector-container`, porque los componentes aplican estilos en línea y no pueden declarar pseudo-clases (`src/features/panel/styles/focus.ts:14-28`). La misma hoja desactiva transiciones y animaciones bajo `prefers-reduced-motion` (`src/features/panel/styles/focus.ts:19-27`).
 - Las listas usan `role="list"` y `role="listitem"` (`src/features/panel/shared/ScrollList.tsx:45,58`).
 - El botón de volver es un `<button>` nativo con `aria-label="Back"` (`src/features/panel/shared/BackButton.tsx:23-30`).
 - El resumen del evento en el detalle es un `<button>` nativo (antes era un `div` con `role="button"`), así que ya no necesita `tabIndex` ni manejador de teclado propio (`src/features/panel/pages/EventDetail/EventDetail.tsx:53-88`).

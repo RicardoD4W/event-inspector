@@ -32,12 +32,12 @@ El tipo del objeto persistido es `AppConfig` (`src/features/configuration/AppCon
 
 ### Migración heredada
 
-Al leer la configuración, `normalizeConfig` prefiere `enabledEvents`; si no existe y sí hay `enabledCategories`, convierte cada id de categoría a sus eventos con `legacyCategoriesToEvents` y ordena el resultado (`src/features/configuration/ConfigStore.ts:20-37`). Los ids heredados viven en `src/features/events/LegacyEventCategories.ts` y solo sirven para esta migración: un id desconocido se ignora en silencio (`src/features/events/LegacyEventCategories.ts:136`).
+Al leer la configuración, `normalizeConfig` prefiere `enabledEvents`; si no existe y sí hay `enabledCategories`, convierte cada id de categoría a sus eventos con `legacyCategoriesToEvents` y ordena el resultado (`src/features/configuration/ConfigStore.ts:24-36`). Los ids heredados viven en `src/features/events/LegacyEventCategories.ts` y solo sirven para esta migración: un id desconocido se ignora en silencio (`src/features/events/LegacyEventCategories.ts:136`).
 
 ### Ciclo de vida en el almacenamiento
 
 1. La primera lectura que no encuentra la clave escribe `DEFAULT_CONFIG` y lo resuelve (`src/features/configuration/ConfigStore.ts:41-57`).
-2. `loadConfig()` cachea la promesa: solo hay una lectura por contexto (`src/features/configuration/ConfigStore.ts:63-70`).
+2. `loadConfig()` cachea la promesa: solo hay una lectura por contexto (`src/features/configuration/ConfigStore.ts:63-69`).
 3. `saveConfig()` normaliza antes de escribir, así que un valor inválido se corrige en el momento de guardarlo (`src/features/configuration/ConfigStore.ts:81-90`).
 4. `chrome.storage.onChanged` notifica a todos los contextos de la extensión cuando cambia la clave (`src/features/configuration/ConfigStore.ts:119-128`); el content script lo usa para volver a aplicar el filtro de captura (`src/composition/entry.tsx:82-85`).
 
@@ -63,7 +63,7 @@ La versión se declara a mano en `package.json:4` y en `manifest.json:4`, los do
 | `scripting` | `chrome.scripting.executeScript`, incluida la inyección del page hook con `world: "MAIN"` (`src/background.ts:21-32`) |
 | `storage` | Persistir la configuración en `chrome.storage.local` (`src/features/configuration/ConfigStore.ts:43`, `:86`) |
 
-El manifiesto publicado **no** declara `host_permissions` ni un bloque `content_scripts`: la inyección es imperativa (`manifest.json:1-26`). Las pruebas e2e añaden `host_permissions: ["<all_urls>"]` a una copia del `dist/` para poder inyectar en su fixture (`tests/e2e/extension.spec.ts:38-51`).
+El manifiesto publicado **no** declara `host_permissions` ni un bloque `content_scripts`: la inyección es imperativa (`manifest.json:1-26`). Las pruebas e2e añaden `host_permissions: ["<all_urls>"]` a una copia del `dist/` para poder inyectar en su fixture (`tests/e2e/extension.spec.ts:38-50`).
 
 ## Iconos
 

@@ -24,7 +24,7 @@ Objetivo: desde un clon recién hecho hasta una extensión cargable en Chrome en
 | Node.js | Compatible con ES2023; el proyecto no fija versión (no hay `.nvmrc` ni campo `engines`). La integración continua usa Node 24 | `tsconfig.json:5` (`"target": "es2023"`), `.github/workflows/ci.yml:28` (`node-version: "24"`) |
 | pnpm | Versión no fijada en el repositorio: usa el lockfile `pnpm-lock.yaml`. La integración continua usa 12.14.0 | `package.json`, `.github/workflows/ci.yml:25` |
 | Chrome | Versión con soporte de Manifest V3 y `chrome.scripting.executeScript` con `world: "MAIN"` | `manifest.json:2`, `src/background.ts:21-24` |
-| Chromium de Playwright | Solo para `pnpm test:e2e` y para los guiones de la tienda y del demo; la CI lo instala en su propio runner con `pnpm exec playwright install --with-deps chromium` (paso de la CI, no un guion del proyecto) | `.github/workflows/ci.yml:47`, `scripts/store/capture-screenshots.mjs:16` |
+| Chromium de Playwright | Solo para `pnpm test:e2e` y para los guiones de la tienda y del demo; la CI lo instala en su propio runner con `pnpm exec playwright install --with-deps chromium` (paso de la CI, no un guion del proyecto) | `.github/workflows/ci.yml:47`, `scripts/store/capture-screenshots.mjs:14` |
 | `ffmpeg` en el PATH | Solo para `pnpm demo:video` y `pnpm demo:gif` | `scripts/demo/record-demo-video.mjs:75-76`, `scripts/demo/convert-demo-gif.mjs:39-40` |
 
 ## Pasos

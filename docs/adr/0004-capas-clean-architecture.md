@@ -61,5 +61,5 @@ La entrada al producto son cuatro guiones que el build produce desde `src/` (`sc
 ## Consecuencias
 
 - **A favor:** la lógica de negocio se prueba sin DOM (árbol de interfaces, dialecto de selectores, geometría del resaltado).
-- **En contra:** el entidad de dominio depende del DOM (`EventRecord.targetElement`, `src/shared/EventRecord.ts:12`), lo que rompe la pureza del dominio; está asumido y documentado.
+- **En contra:** el entidad de dominio depende del DOM (`EventRecord.targetElement`, `src/shared/EventRecord.ts:13`), lo que rompe la pureza del dominio; está asumido y documentado.
 - **Seguimiento:** cualquier módulo nuevo debe colocarse en la capa correcta y no puede importar hacia fuera (tracker `odd/tasks/clean-architecture-ui-refactor.md`, T3, eliminado el 2026-12-27).

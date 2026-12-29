@@ -101,13 +101,13 @@ stateDiagram-v2
 | `Silencio` | `Anunciado` | Evento capturado | Han pasado 700 ms desde el último anuncio | `src/features/panel/hooks/useEventAnnouncement.ts:31-35` |
 | `Anunciado` | `Pendiente` | Evento capturado dentro de la ventana | — | `src/features/panel/hooks/useEventAnnouncement.ts:37-44` |
 | `Pendiente` | `Anunciado` | Vence el temporizador | Se anuncia el evento más reciente de la ventana | `src/features/panel/hooks/useEventAnnouncement.ts:40-43` |
-| cualquiera | `Silencio` | El registro queda vacío | — | `src/features/panel/hooks/useEventAnnouncement.ts:22-25` |
+| cualquiera | `Silencio` | El registro queda vacío | — | `src/features/panel/hooks/useEventAnnouncement.ts:23-26` |
 
-El texto se compone con el nombre, el tipo, el objetivo y el total de eventos capturados (`src/features/panel/shared/eventAnnouncement.ts:10-16`), y se publica en la región viva del panel (`src/features/panel/Panel.tsx:202-208`). El registro mantiene el evento más reciente en cabeza, así que el anuncio usa `events[0]` (`src/features/panel/shared/eventAnnouncement.ts:12`, `src/shared/EventStore.ts:47-49`).
+El texto se compone con el nombre, el tipo, el objetivo y el total de eventos capturados (`src/features/panel/shared/eventAnnouncement.ts:10-16`), y se publica en la región viva del panel (`src/features/panel/Panel.tsx:202-208`). El registro mantiene el evento más reciente en cabeza, así que el anuncio usa `events[0]` (`src/features/panel/shared/eventAnnouncement.ts:13`, `src/shared/EventStore.ts:47-49`).
 
 ## Hallazgos
 
-- **La animación de «volver» retrasa el cambio de vista**: `handleBack` espera `EXIT_DELAY_MS` antes de llamar a `goBack` (`src/features/panel/Panel.tsx:103-110`). `EXIT_DELAY_MS` es el tiempo de salida declarado en el tema, 200 ms (`src/features/panel/theme.ts:46,49`). Durante ese intervalo la vista sigue siendo `detail` o `settings` con la animación de salida aplicada.
+- **La animación de «volver» retrasa el cambio de vista**: `handleBack` espera `EXIT_DELAY_MS` antes de llamar a `goBack` (`src/features/panel/Panel.tsx:103-109`). `EXIT_DELAY_MS` es el tiempo de salida declarado en el tema, 200 ms (`src/features/panel/theme.ts:46,49`). Durante ese intervalo la vista sigue siendo `detail` o `settings` con la animación de salida aplicada.
 - **Minimizar no cancela la captura**: el contenido se oculta pero la captura sigue activa y el registro sigue creciendo (`src/features/panel/Panel.tsx:232`).
 - **`detail` sin evento seleccionado no renderiza nada**: `renderActiveView` devuelve `null` si `selectedEvent` es `null` (`src/features/panel/Panel.tsx:171`). El estado es alcanzable solo por una transición interna, no desde la UI.
 - **La posición del panel no se guarda al moverlo**: la posición vive en el hook `usePanelPosition` y solo se persiste al cerrar el panel (`savePanelPosition` en `handleClose`, `src/features/panel/Panel.tsx:87-89`).
@@ -117,4 +117,4 @@ El texto se compone con el nombre, el tipo, el objetivo y el total de eventos ca
 ## Preguntas abiertas
 
 - ¿Debe el estado plegado de los grupos conservarse entre aperturas del panel? Hoy no se guarda en la configuración (`src/features/panel/Panel.tsx:54-55`). `TBD (owner: producto)`.
-- ¿Debe el anuncio de eventos espaciado seguir al total de eventos capturados o al total de los ya anunciados? El texto usa el total del registro (`src/features/panel/shared/eventAnnouncement.ts:14`). `TBD (owner: producto)`.
+- ¿Debe el anuncio de eventos espaciado seguir al total de eventos capturados o al total de los ya anunciados? El texto usa el total del registro (`src/features/panel/shared/eventAnnouncement.ts:15`). `TBD (owner: producto)`.

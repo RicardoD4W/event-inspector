@@ -38,16 +38,18 @@ Publicada en la Chrome Web Store:
 | Paquete de la extensión (ZIP de la tienda) | 90,0 kB | 24,0 kB | **−73,4 %** |
 | Script del panel (`content-script.js`) | 229,7 kB | 58,2 kB | **−74,7 %** |
 | Iconos incluidos | 17,4 kB (PNG) | 2,5 kB (WebP) | **−85,4 %** |
-| Gancho de captura en la página | 3,0 kB | 1,4 kB | **−53,6 %** |
+| Gancho de captura en la página | 2,9 kB | 1,4 kB | **−51,8 %** |
 | Filas pintadas con 200 eventos | 200 | 17 | **−91,5 %** |
 | Formateos de hora por captura nueva | 225 | 3 | **−98,8 %** |
-| Tiempo para 50 capturas nuevas | 2.680 ms | 65 ms | **−97,6 %** |
+| Tiempo para 50 capturas nuevas * | 2.680 ms | 65 ms | **−97,6 %** |
 | Dependencias de desarrollo | 15 | 10 | **−33,3 %** |
-| Suite de pruebas (Vitest) | 11,3 s | 6,6 s | **−41,4 %** |
+| Suite de pruebas (Vitest) * | 11,3 s | 6,6 s | **−41,6 %** |
 | Pruebas | 128 (21 ficheros) | 135 (23 ficheros) | +5,5 % |
 
 Medido en la misma máquina (Node 24.21.0, pnpm 12.14.0), con la v1.0.0
-reconstruida desde su commit y el mismo orden de tablas en la prueba.
+reconstruida desde su commit y el mismo orden de tablas en la prueba. Los
+tamaños en bytes y los recuentos son exactos; los tiempos (*) dependen del
+equipo y de la carga, y pueden variar entre ejecuciones.
 
 ## 1.0.0 — 27/12/2026
 

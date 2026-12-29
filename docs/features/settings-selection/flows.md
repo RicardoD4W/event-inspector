@@ -83,7 +83,7 @@ El árbol completo se reconstruye y se filtra en memoria cada vez que cambia el 
 El cambio de la selección se guarda en `chrome.storage.local` y llega a la captura por el evento de cambio del almacenamiento, no por el retorno de la vista de Ajustes:
 
 - `chrome.storage.onChanged` lo recoge `subscribeToConfigChanges`, que normaliza el valor nuevo y lo entrega al suscriptor (`src/features/configuration/ConfigStore.ts:119-129`).
-- La raíz de composición es ese suscriptor: si hay un panel activo, aplica el filtro con la lista de eventos habilitados (`src/composition/entry.tsx:82-86`).
+- La raíz de composición es ese suscriptor: si hay un panel activo, aplica el filtro con la lista de eventos habilitados (`src/composition/entry.tsx:82-85`).
 - `applyCaptureFilter` pasa la lista a `startCapture`, que retira los escuchadores de los nombres que ya no están seleccionados y añade los nuevos (`src/features/capture/CaptureBridge.ts:38-41`, `src/features/capture/NativeCapture.ts:75-92`).
 
 Como el evento de almacenamiento lo reciben todos los contextos de la extensión, cambiar los ajustes en una pestaña afecta a las demás pestañas **con el panel abierto**; en una pestaña sin panel activo la suscripción se detiene antes de aplicar el filtro (`src/composition/entry.tsx:83`). El filtro también se aplica al crear el panel, con los eventos habilitados que hay en ese momento (`resolveEnabledEvents`, `src/features/capture/CaptureBridge.ts:43-50`; `src/composition/entry.tsx:54`).
@@ -122,4 +122,4 @@ sequenceDiagram
 
 ## Cambio del color de resaltado
 
-El selector de color guarda el valor en cada cambio (`handleSaveColor`, `src/features/panel/SettingsPanel.tsx:45-52`), que llega al panel y al almacén (`handleSaveHighlightColor`, `src/features/panel/Panel.tsx:115-118`; `saveHighlightColor`, `src/features/configuration/ConfigStore.ts:111-114`). El resaltado lo lee con `getHighlightColor` (`src/features/panel/shared/highlightTarget.ts:33`), que devuelve el color de la configuración en memoria (`src/features/configuration/ConfigStore.ts:74-76`).
+El selector de color guarda el valor en cada cambio (`handleSaveColor`, `src/features/panel/SettingsPanel.tsx:45-51`), que llega al panel y al almacén (`handleSaveHighlightColor`, `src/features/panel/Panel.tsx:115-118`; `saveHighlightColor`, `src/features/configuration/ConfigStore.ts:111-114`). El resaltado lo lee con `getHighlightColor` (`src/features/panel/shared/highlightTarget.ts:33`), que devuelve el color de la configuración en memoria (`src/features/configuration/ConfigStore.ts:74-76`).

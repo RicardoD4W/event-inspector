@@ -83,7 +83,7 @@ Los tres últimos campos del `EventRecord` (`detail`, `bubbles`, `composed`) y `
 
 Los eventos viven solo en memoria: no hay persistencia ni caducidad (`src/shared/EventStore.ts:47-57`). Se pierden al cerrar el panel (`src/composition/entry.tsx:44`), al recargar la pestaña o al cerrar el navegador. El registro no tiene tope de tamaño: `addEvent` antepone cada evento sin truncar la lista (`src/shared/EventStore.ts:47-49`) y el panel solo virtualiza el renderizado (`src/features/panel/shared/ScrollList.tsx:39`).
 
-> Inferred: el `targetElement` se mantiene como referencia viva para poder resaltar el elemento en la página; si el elemento se desconecta, el resaltado no hace nada (`src/features/panel/shared/highlightTarget.ts:15`).
+> Inferred: el `targetElement` se mantiene como referencia viva para poder resaltar el elemento en la página; si el elemento se desconecta, el resaltado no hace nada (`src/features/panel/shared/highlightTarget.ts:14`).
 
 ## Importes (dinero)
 

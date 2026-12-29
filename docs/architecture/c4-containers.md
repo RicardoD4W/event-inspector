@@ -96,7 +96,7 @@ La Chrome Web Store exige PNG, así que el icono de la ficha (`store/icon-128.pn
 
 ## Orden de arranque
 
-1. `scripts/build.mjs` limpia los artefactos anteriores de `dist/` (los cinco ficheros y la carpeta `icons/`; `scripts/build.mjs:33-61`) y después compila en este orden: `bootstrap.js` → `content-script.js` → `background.js` → copia `manifest.json` → compila `page-hook.js` → copia `icons/` (`scripts/build.mjs:176-186`). El page hook **se compila** (IIFE minificado), no se copia tal cual.
+1. `scripts/build.mjs` limpia los artefactos anteriores de `dist/` (los cinco ficheros y la carpeta `icons/`; `scripts/build.mjs:33-61`) y después compila en este orden: `bootstrap.js` → `content-script.js` → `background.js` → copia `manifest.json` → compila `page-hook.js` → copia `icons/` (`scripts/build.mjs:174-188`). El page hook **se compila** (IIFE minificado), no se copia tal cual.
 2. El service worker responde al clic en el icono con `chrome.action.onClicked` (`src/background.ts:52`).
 3. `injectScripts` inyecta primero `page-hook.js` con `world: "MAIN"` y después `bootstrap.js` + `content-script.js` en el contexto aislado (`src/background.ts:15-38`).
 4. El service worker envía `{ action: 'toggle' }` al content script; si el script aún no está listo, reintenta a los 500 ms (`src/background.ts:52-73`).

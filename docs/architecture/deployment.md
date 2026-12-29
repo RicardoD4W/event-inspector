@@ -44,7 +44,7 @@ La versión publicada está en tres sitios y se suben a mano: `manifest.json:4`,
 ## Flujo de despliegue
 
 1. `pnpm typecheck` — valida `src/` y `tests/` con `tsc` (`package.json:15`).
-2. `pnpm build` — `tsc -p tsconfig.json` y después `node scripts/build.mjs` (`package.json:8`). El build limpia los artefactos anteriores de `dist/` (los cinco ficheros y la carpeta `icons/`; `scripts/build.mjs:33-61`) y compila en este orden: `bootstrap.js` → `content-script.js` → `background.js` → copia `manifest.json` → compila `page-hook.js` → copia `icons/` (`scripts/build.mjs:176-186`). El page hook se compila a IIFE minificado, no se copia tal cual.
+2. `pnpm build` — `tsc -p tsconfig.json` y después `node scripts/build.mjs` (`package.json:8`). El build limpia los artefactos anteriores de `dist/` (los cinco ficheros y la carpeta `icons/`; `scripts/build.mjs:33-61`) y compila en este orden: `bootstrap.js` → `content-script.js` → `background.js` → copia `manifest.json` → compila `page-hook.js` → copia `icons/` (`scripts/build.mjs:174-188`). El page hook se compila a IIFE minificado, no se copia tal cual.
 3. `pnpm test` — build + pruebas de bundle en jsdom + unitarias y de integración (`package.json:9`).
 4. `pnpm test:e2e` — build + Playwright en Chromium con la extensión desenpaquetada (`package.json:12`).
 5. Carga manual en `chrome://extensions` → «Load unpacked» → carpeta `dist/`.
