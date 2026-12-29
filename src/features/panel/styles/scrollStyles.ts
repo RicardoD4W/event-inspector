@@ -10,6 +10,7 @@ import { LAYOUT } from "./layout";
 export const scrollStyles = {
   scrollList: {
     overflowY: "auto",
+    overflowAnchor: "none",
     scrollbarWidth: SCROLLBAR.width,
     scrollbarColor: SCROLLBAR.color,
     paddingRight: "4px",

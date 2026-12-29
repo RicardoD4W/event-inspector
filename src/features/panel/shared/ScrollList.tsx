@@ -1,6 +1,8 @@
 import type { ComponentChildren } from "preact";
 import { scrollStyles } from "../styles/scrollStyles";
 import { treeStyles } from "../styles/treeStyles";
+import { useRowStride } from "../hooks/useRowStride";
+import { useScrollAnchor } from "../hooks/useScrollAnchor";
 import { useVirtualWindow } from "../hooks/useVirtualWindow";
 
 interface ScrollListProps<T> {
@@ -22,9 +24,12 @@ export function ScrollList<T>({
   rowHeight,
   overscan = DEFAULT_OVERSCAN,
 }: ScrollListProps<T>) {
-  const window = useVirtualWindow({
+  const { stride, measureRow } = useRowStride({ rowHeight });
+  const { viewTop, scrollRef, handleScroll } = useScrollAnchor({ items, stride });
+  const { firstIndex, lastIndex } = useVirtualWindow({
     itemCount: items.length,
-    rowHeight,
+    viewTop,
+    stride,
     maxHeight,
     overscan,
   });
@@ -36,35 +41,36 @@ export function ScrollList<T>({
   }
 
   const virtualized = rowHeight !== undefined;
-  const visible = items.slice(window.firstIndex, window.lastIndex);
+  const visible = items.slice(firstIndex, lastIndex);
 
   return (
     <div
       style={{ ...scrollStyles.scrollList, maxHeight: `${maxHeight}px` }}
       className="event-inspector-scroll"
       role="list"
+      ref={scrollRef}
       onScroll={
         virtualized
-          ? (event) => window.handleScroll(event.currentTarget.scrollTop)
+          ? (event) => handleScroll(event.currentTarget.scrollTop)
           : undefined
       }
     >
-      {virtualized && window.firstIndex > 0 && (
-        <div aria-hidden="true" style={{ height: window.firstIndex * window.stride }} />
+      {virtualized && firstIndex > 0 && (
+        <div aria-hidden="true" style={{ height: firstIndex * stride }} />
       )}
       {visible.map((item, index) => (
         <div
-          key={window.firstIndex + index}
+          key={firstIndex + index}
           role="listitem"
-          ref={index === 0 ? window.measureRow : undefined}
+          ref={index === 0 ? measureRow : undefined}
         >
-          {renderItem(item, window.firstIndex + index)}
+          {renderItem(item, firstIndex + index)}
         </div>
       ))}
-      {virtualized && window.lastIndex < items.length && (
+      {virtualized && lastIndex < items.length && (
         <div
           aria-hidden="true"
-          style={{ height: (items.length - window.lastIndex) * window.stride }}
+          style={{ height: (items.length - lastIndex) * stride }}
         />
       )}
     </div>

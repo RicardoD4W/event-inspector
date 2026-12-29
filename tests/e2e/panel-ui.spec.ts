@@ -115,3 +115,72 @@ test("renders the event detail payload behind an icon back control", async ({ pa
   await back.click();
   await expect(panel.getByRole("heading", { name: "Event Inspector" })).toBeVisible();
 });
+
+test("keeps the event list still when new events arrive while it is scrolled", async ({
+  page,
+}) => {
+  const panel = await openPanel(page);
+
+  await page.evaluate(() => {
+    for (let index = 0; index < 20; index += 1) {
+      document.body.dispatchEvent(
+        new CustomEvent(`esc-${index}`, { bubbles: true, composed: true }),
+      );
+    }
+  });
+
+  const list = panel.locator(".event-inspector-scroll").last();
+  await list.waitFor({ state: "attached" });
+
+  const readState = (target?: string) =>
+    list.evaluate((element, name) => {
+      const rows = Array.from(element.querySelectorAll('[role="listitem"]'));
+      const box = element.getBoundingClientRect();
+      const middle = rows[Math.floor(rows.length / 2)];
+      const reference = name
+        ? rows.find((node) => node.querySelector("span")?.textContent === name)
+        : middle;
+      return {
+        scrollTop: element.scrollTop,
+        scrollHeight: element.scrollHeight,
+        name: middle?.querySelector("span")?.textContent ?? null,
+        offset: reference ? reference.getBoundingClientRect().top - box.top : null,
+      };
+    }, target);
+
+  await expect
+    .poll(async () => {
+      const height = (await readState()).scrollHeight;
+      await page.waitForTimeout(150);
+      return height === (await readState()).scrollHeight;
+    })
+    .toBe(true);
+
+  await list.evaluate((element) => {
+    element.scrollTop = element.scrollHeight / 2;
+  });
+  await page.waitForTimeout(200);
+
+  const before = await readState();
+  expect(before.name).not.toBeNull();
+  const target = before.name;
+  const offset = before.offset;
+  expect(offset).not.toBeNull();
+
+  for (const index of [1, 2, 3]) {
+    const scrollBefore = before.scrollTop;
+
+    await page.evaluate((eventIndex) => {
+      document.body.dispatchEvent(
+        new CustomEvent(`extra-${eventIndex}`, { bubbles: true, composed: true }),
+      );
+    }, index);
+
+    await expect
+      .poll(async () => (await readState()).scrollTop)
+      .toBeGreaterThan(scrollBefore);
+
+    const after = await readState(target ?? undefined);
+    expect(after.offset).toBeCloseTo(offset!, 0);
+  }
+});
