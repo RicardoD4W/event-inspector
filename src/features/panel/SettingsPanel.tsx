@@ -63,7 +63,6 @@ export function SettingsPanel({
       <div style={settingsStyles.toolbar}>
         <BackButton
           onClick={onBack}
-          size="medium"
           inline
           style={{ alignSelf: "center" }}
         />

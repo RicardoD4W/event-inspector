@@ -309,6 +309,42 @@ describe("Panel accessibility", () => {
   });
 });
 
+describe("Panel header", () => {
+  it("gives every header action the same box", () => {
+    renderPanel([makeEvent()]);
+
+    const iconButtons = [
+      screen.getByRole("button", { name: "Clear events" }),
+      screen.getByRole("button", { name: "Minimize" }),
+      screen.getByRole("button", { name: "Close" }),
+    ];
+
+    for (const button of iconButtons) {
+      expect(button.style.width).toBe(`${LAYOUT.headerActionSize}px`);
+      expect(button.style.height).toBe(`${LAYOUT.headerActionSize}px`);
+    }
+
+    const toggle = screen.getByRole("button", { name: "On" });
+    expect(toggle.style.height).toBe(`${LAYOUT.headerActionSize}px`);
+    expect(toggle.style.width).toBe(`${LAYOUT.headerToggleWidth}px`);
+  });
+
+  it("gives the back button the same box as the header actions", () => {
+    render(
+      <EventDetail
+        event={makeEvent()}
+        onBack={vi.fn()}
+        onTargetClick={vi.fn()}
+      />,
+    );
+
+    const back = screen.getByRole("button", { name: "Back" });
+
+    expect(back.style.width).toBe(`${LAYOUT.headerActionSize}px`);
+    expect(back.style.height).toBe(`${LAYOUT.headerActionSize}px`);
+  });
+});
+
 describe("Panel motion", () => {
   function renderCustomEvent() {
     return renderPanel([
@@ -328,7 +364,7 @@ describe("Panel motion", () => {
     expect(host.style.transition).toContain("left");
     expect(host.style.transition).toContain("top");
 
-    const headerTitle = container.querySelector("h3") as HTMLElement;
+    const headerTitle = container.querySelector("h3 button") as HTMLElement;
 
     fireEvent.mouseDown(headerTitle);
 

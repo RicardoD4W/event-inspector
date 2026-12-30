@@ -14,6 +14,7 @@ Ciclo abierto: la versión se publica cuando terminen las features pendientes.
 
 - La lista ya no rehace las filas visibles cuando entra un evento: con 200 eventos, entrar uno baja el trabajo del navegador de 3,5 ms a 2,6 ms con la lista arriba del todo, y de 2,9 ms a 2,3 ms con la lista desplazada.
 - El inspector se desliza en lugar de saltar: al abrir un evento o volver a la lista, el panel se mueve y cambia de tamaño con una transición continua, y las vistas entran y salen fundidas.
+- La cabecera del inspector es igual en todas las vistas: todos sus botones miden lo mismo, con el mismo icono, y el título hace de asa para arrastrar el panel.
 
 ### Corregido
 

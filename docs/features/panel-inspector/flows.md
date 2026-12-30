@@ -84,7 +84,7 @@ sequenceDiagram
     Hook-->>SR: mensaje de estado anunciado
 ```
 
-El arrastre con ratón y el movimiento con teclado comparten el mismo estado de posición (`src/features/panel/hooks/usePanelPosition.ts:22-31`). El movimiento con ratón se inicia sobre la cabecera, excepto sobre un botón (`src/features/panel/hooks/usePanelPosition.ts:33-43`), y sigue al puntero mientras `isDragging` está activo (`src/features/panel/hooks/usePanelPosition.ts:45-64`, con los escuchadores en `src/features/panel/hooks/usePanelPosition.ts:70-86`).
+El arrastre con ratón y el movimiento con teclado comparten el mismo estado de posición (`src/features/panel/hooks/usePanelPosition.ts:22-31`). El movimiento con ratón se inicia sobre el título de la cabecera, que hace de asa del panel (`src/features/panel/hooks/usePanelPosition.ts:247-255`), y sigue al puntero mientras `isDragging` está activo (`src/features/panel/hooks/usePanelPosition.ts:258-272`, con los escuchadores en `src/features/panel/hooks/usePanelPosition.ts:275-283`).
 
 ## Abrir el detalle y resaltar el objetivo
 

@@ -144,17 +144,19 @@ export function Header({
       role="presentation"
       style={{
         ...headerStyles.header,
-        cursor: isDragging ? "grabbing" : "grab",
         borderBottom: minimized ? "none" : headerStyles.header.borderBottom,
       }}
-      onMouseDown={onMouseDown}
     >
       <h3 style={headerStyles.title}>
         <button
           type="button"
-          style={headerStyles.titleButton}
+          style={{
+            ...headerStyles.titleButton,
+            cursor: isDragging ? "grabbing" : "grab",
+          }}
+          onMouseDown={onMouseDown}
           onKeyDown={onMoveKeyDown}
-          aria-label={`${title} panel header. Use the arrow keys to move the panel.`}
+          aria-label={`${title} panel header. Drag to move the panel, or use the arrow keys.`}
         >
           {title}
         </button>
@@ -183,9 +185,9 @@ export function Header({
           variant="icon"
           icon={
             minimized ? (
-              <ExpandIcon style={iconStyles.iconSmall} />
+              <ExpandIcon style={iconStyles.icon} />
             ) : (
-              <ContractIcon style={iconStyles.iconSmall} />
+              <ContractIcon style={iconStyles.icon} />
             )
           }
           title={minimized ? "Expand" : "Minimize"}
@@ -196,7 +198,7 @@ export function Header({
           <ActionButton
             style={buttonStyles.minimizeBtn}
             variant="icon"
-            icon={<GearIcon style={iconStyles.iconSmall} />}
+            icon={<GearIcon style={iconStyles.icon} />}
             title="Settings"
             onClick={onOpenSettings}
           />
@@ -206,7 +208,7 @@ export function Header({
           <ActionButton
             style={buttonStyles.minimizeBtn}
             variant="icon"
-            icon={<HomeIcon style={iconStyles.iconSmall} />}
+            icon={<HomeIcon style={iconStyles.icon} />}
             title="Back to events"
             onClick={onGoHome}
           />

@@ -11,14 +11,11 @@ import { pointerOutside } from "./hover";
 
 interface BackButtonProps {
   onClick: () => void;
-  size?: "small" | "medium";
   inline?: boolean;
   style?: JSX.CSSProperties;
 }
 
-export function BackButton({ onClick, size = "small", inline = false, style }: BackButtonProps) {
-  const isSmall = size === "small";
-
+export function BackButton({ onClick, inline = false, style }: BackButtonProps) {
   return (
     <button
       type="button"
@@ -27,7 +24,7 @@ export function BackButton({ onClick, size = "small", inline = false, style }: B
       aria-label="Back"
       style={{
         ...backButtonStyles.button,
-        ...(isSmall ? backButtonStyles.small : backButtonStyles.medium),
+        ...backButtonStyles.small,
         ...(inline ? backButtonStyles.inline : {}),
         ...style,
       }}
@@ -50,7 +47,7 @@ export function BackButton({ onClick, size = "small", inline = false, style }: B
         e.currentTarget.style.boxShadow = "none";
       }}
     >
-      <BackIcon style={isSmall ? iconStyles.iconSmall : iconStyles.iconMedium} />
+      <BackIcon style={iconStyles.icon} />
     </button>
   );
 }

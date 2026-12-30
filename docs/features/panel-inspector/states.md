@@ -75,7 +75,7 @@ stateDiagram-v2
     [*] --> ConFoco
     ConFoco --> Moviendo: flecha en el título (24 px)
     Moviendo --> ConFoco: fin del manejador
-    ConFoco --> Arrastrando: mousedown sobre la cabecera
+    ConFoco --> Arrastrando: mousedown sobre el título
     Arrastrando --> ConFoco: mouseup
 ```
 

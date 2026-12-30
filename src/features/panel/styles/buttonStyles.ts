@@ -5,6 +5,7 @@
 
 import type { JSX } from "preact";
 import { THEME, TIMING } from "../theme";
+import { LAYOUT } from "./layout";
 
 // Common buttons
 interface ButtonStyles {
@@ -14,64 +15,52 @@ interface ButtonStyles {
   minimizeBtn: JSX.CSSProperties;
 }
 
+const actionBox: JSX.CSSProperties = {
+  padding: 0,
+  width: `${LAYOUT.headerActionSize}px`,
+  height: `${LAYOUT.headerActionSize}px`,
+  borderRadius: "6px",
+  border: "none",
+  cursor: "pointer",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+};
+
 export const buttonStyles: ButtonStyles = {
   btn: {
+    ...actionBox,
     background: THEME.bgLight,
-    border: "none",
     color: THEME.fgMuted,
-    padding: "6px 8px",
-    borderRadius: "6px",
-    cursor: "pointer",
     fontSize: "11px",
     fontWeight: 500,
     transition: `all ${TIMING.fast} ease`,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
   },
   btnClose: {
+    ...actionBox,
     background: THEME.accentRed,
-    border: "none",
     color: THEME.fg,
-    padding: "4px 8px",
-    borderRadius: "6px",
-    cursor: "pointer",
     fontSize: "14px",
     fontWeight: 600,
     transition: `all ${TIMING.fast} ease`,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
   },
   btnToggle: (active: boolean) => ({
+    ...actionBox,
     background: active ? THEME.accentGreen : THEME.accentOrange,
-    border: "none",
     color: THEME.bgDark,
-    padding: "0 8px",
-    borderRadius: "6px",
-    cursor: "pointer",
-    fontSize: "11px",
+    fontSize: "12px",
     fontWeight: 600,
     transition: `all ${TIMING.fast} ease`,
-    width: "44px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
+    width: `${LAYOUT.headerToggleWidth}px`,
     lineHeight: 1,
   }),
   minimizeBtn: {
+    ...actionBox,
     background: THEME.bgLight,
-    border: "none",
     color: THEME.fgMuted,
-    padding: "4px 8px",
-    borderRadius: "6px",
-    cursor: "pointer",
     fontSize: "14px",
     fontWeight: 600,
     transition: `all ${TIMING.fast} ${TIMING.easing}`,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
   },
 };
 
@@ -79,7 +68,6 @@ export const buttonStyles: ButtonStyles = {
 interface BackButtonStyleGroup {
   button: JSX.CSSProperties;
   small: JSX.CSSProperties;
-  medium: JSX.CSSProperties;
   inline: JSX.CSSProperties;
   hoverShadow: string;
 }
@@ -102,13 +90,8 @@ export const backButtonStyles: BackButtonStyleGroup = {
     alignSelf: "center",
   },
   small: {
-    width: 30,
-    height: 30,
-    fontSize: 11,
-  },
-  medium: {
-    width: 36,
-    height: 36,
+    width: `${LAYOUT.headerActionSize}px`,
+    height: `${LAYOUT.headerActionSize}px`,
     fontSize: 12,
   },
   inline: {

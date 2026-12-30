@@ -90,6 +90,25 @@ test("keeps every header action button at the same height", async ({ page }) => 
   expect(new Set(heights).size).toBe(1);
 });
 
+test("keeps the header the same size in the list and the event detail", async ({
+  page,
+}) => {
+  const panel = await openPanel(page);
+  const header = panel.locator('[role="presentation"]');
+
+  const listBox = await header.boundingBox();
+  expect(listBox).not.toBeNull();
+
+  await page.getByRole("button", { name: /Con payload detail/ }).click();
+  await panel.getByText("esc-detail", { exact: true }).click();
+  await expect(panel.getByRole("heading", { name: "Event Detail" })).toBeVisible();
+  await page.waitForTimeout(700);
+
+  const detailBox = await header.boundingBox();
+  expect(detailBox).not.toBeNull();
+  expect(Math.round(detailBox!.height)).toBe(Math.round(listBox!.height));
+});
+
 test("renders the event detail payload behind an icon back control", async ({ page }) => {
   const panel = await openPanel(page);
 

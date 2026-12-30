@@ -68,7 +68,7 @@ flowchart TB
 | Panel | Compone cabecera y vista activa; carga la configuración y delega la posición | `src/features/panel/Panel.tsx:37` |
 | Posición del panel | Hook con la posición, el arrastre con ratón, el movimiento con teclado (flechas, 24 px por pulsación) y el mensaje de estado del movimiento | `src/features/panel/hooks/usePanelPosition.ts:22` |
 | Navegación | Mantiene la vista activa (`list`, `detail`, `settings`), el evento seleccionado y el estado minimizado | `src/features/panel/hooks/useNavigation.ts:6` |
-| Cabecera | Acciones: limpiar, pausar/reanudar, minimizar, ajustes, inicio y cerrar; el título es un botón que mueve el panel con las flechas | `src/features/panel/shared/Header.tsx:123` |
+| Cabecera | Acciones: limpiar, pausar/reanudar, minimizar, ajustes, inicio y cerrar; todas miden lo mismo y el título es el asa del panel: se arrastra con él y se mueve con las flechas | `src/features/panel/shared/Header.tsx:123` |
 | Lista de eventos | Dos grupos colapsables (native y custom) con desplazamiento; al abrir, native está plegado y custom desplegado (ver [Estados](states.md)) | `src/features/panel/pages/EventList/EventList.tsx:72` |
 | Lista desplazable | Lista genérica que, si recibe `rowHeight`, renderiza solo las filas visibles; `getKey` permite mantener el nodo de cada fila cuando la ventana se desplaza | `src/features/panel/shared/ScrollList.tsx:19` |
 | Altura de fila | Hook que mide el alto real de la primera fila renderizada y lo usa como paso de la ventana | `src/features/panel/hooks/useRowStride.ts:20` |

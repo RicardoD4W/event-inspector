@@ -13,6 +13,8 @@ export const LAYOUT = {
   rightMargin: 30,
   detailMaxHeight: 540,
   eventListMaxHeight: 340,
+  headerActionSize: 34,
+  headerToggleWidth: 44,
   eventRowHeight: 32,
   groupScrollMaxHeight: 120,
   treeScrollMaxHeight: 200,

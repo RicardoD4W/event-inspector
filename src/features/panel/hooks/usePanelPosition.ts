@@ -246,7 +246,6 @@ export function usePanelPosition(view: PanelViewSize): PanelPositionController {
 
   const handleMouseDown = useCallback(
     (e: JSX.TargetedMouseEvent<HTMLElement>) => {
-      if ((e.target as HTMLElement).closest("button")) return;
       setIsDragging(true);
       setDragOffset({
         x: e.clientX - position.x,

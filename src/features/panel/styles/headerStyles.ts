@@ -15,7 +15,7 @@ export const headerStyles = {
     background: THEME.bgDark,
     borderBottom: `1px solid ${THEME.border}`,
     flexShrink: 0,
-    cursor: "grab",
+    cursor: "default",
     userSelect: "none" as const,
   },
   title: {
@@ -33,7 +33,6 @@ export const headerStyles = {
     font: "inherit",
     color: "inherit",
     letterSpacing: "inherit",
-    cursor: "grab",
     textAlign: "left",
   },
   actions: {
