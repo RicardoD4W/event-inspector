@@ -2,9 +2,9 @@
 
 Historial de las versiones publicadas de **Event Inspector**.
 
-## 1.2.0 — 29/12/2026
+## 1.2.0 — en desarrollo
 
-En preparación: primer cambio de la versión 1.2.0.
+Ciclo abierto: la versión se publica cuando terminen las features pendientes.
 
 ### Añadido
 
