@@ -4,6 +4,7 @@ import { Panel } from "../../src/features/panel/Panel";
 import { EventDetail } from "../../src/features/panel/pages/EventDetail/EventDetail";
 import { EventList } from "../../src/features/panel/pages/EventList/EventList";
 import type { EventRecord } from "../../src/shared/EventRecord";
+import { LAYOUT } from "../../src/features/panel/styles/layout";
 
 vi.mock("../../src/features/configuration/ConfigStore", async (importOriginal) => {
   const actual = await importOriginal<
@@ -184,6 +185,59 @@ describe("Panel accessibility", () => {
     renderPanel([makeEvent()]);
 
     expect(screen.getByRole("region", { name: "Event Inspector" })).toBeTruthy();
+  });
+
+  it("keeps the expanded panel inside the viewport", async () => {
+    const originalWidth = window.innerWidth;
+    const originalHeight = window.innerHeight;
+    Object.defineProperty(window, "innerWidth", {
+      value: 500,
+      configurable: true,
+    });
+    Object.defineProperty(window, "innerHeight", {
+      value: 420,
+      configurable: true,
+    });
+
+    try {
+      const { container } = renderPanel([
+        makeEvent({
+          id: "evt_custom",
+          name: "custom-tap",
+          eventType: "custom",
+          target: "div#root",
+        }),
+      ]);
+      const host = container.firstElementChild as HTMLElement;
+      const panel = container.querySelector('[role="region"]') as HTMLElement;
+
+      fireEvent.click(screen.getByRole("button", { name: /custom-tap/ }));
+
+      await waitFor(() => {
+        expect(
+          parseFloat(host.style.left) + LAYOUT.panelExpandedWidth,
+        ).toBeLessThanOrEqual(window.innerWidth - LAYOUT.rightMargin);
+      });
+
+      await waitFor(() => {
+        expect(
+          parseFloat(host.style.top) + parseFloat(panel.style.maxHeight),
+        ).toBeLessThanOrEqual(window.innerHeight - LAYOUT.edgeMargin);
+      });
+
+      expect(parseFloat(panel.style.maxHeight)).toBeLessThanOrEqual(
+        window.innerHeight - 2 * LAYOUT.edgeMargin,
+      );
+    } finally {
+      Object.defineProperty(window, "innerWidth", {
+        value: originalWidth,
+        configurable: true,
+      });
+      Object.defineProperty(window, "innerHeight", {
+        value: originalHeight,
+        configurable: true,
+      });
+    }
   });
 
   it("keeps the panel inside the viewport on narrow windows", () => {

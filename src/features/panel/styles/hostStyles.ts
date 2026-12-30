@@ -10,8 +10,7 @@ export const hostStyles = {
   host: {
     position: "fixed",
     top: LAYOUT.edgeMargin,
-    right: LAYOUT.edgeMargin,
-    width: `${LAYOUT.panelWidth}px`,
+    width: `min(${LAYOUT.panelWidth}px, calc(100vw - ${LAYOUT.edgeMargin * 2}px))`,
     zIndex: "2147483647",
     fontFamily: FONTS.ui,
     fontSize: "13px",
@@ -19,6 +18,6 @@ export const hostStyles = {
     transition: `width ${TIMING.slow} ${TIMING.easing}`,
   },
   hostExpanded: {
-    width: `${LAYOUT.panelExpandedWidth}px`,
+    width: `min(${LAYOUT.panelExpandedWidth}px, calc(100vw - ${LAYOUT.edgeMargin * 2}px))`,
   },
 } satisfies Record<string, JSX.CSSProperties>;

@@ -14,6 +14,10 @@ Ciclo abierto: la versión se publica cuando terminen las features pendientes.
 
 - La lista ya no rehace las filas visibles cuando entra un evento: con 200 eventos, entrar uno baja el trabajo del navegador de 3,5 ms a 2,6 ms con la lista arriba del todo, y de 2,9 ms a 2,3 ms con la lista desplazada.
 
+### Corregido
+
+- El inspector ya no se sale de la pantalla al abrir el detalle de un evento: el panel se recoloca solo, su ancho y su alto se limitan al de la ventana y el detalle se desplaza dentro del panel.
+
 ## 1.1.0 — 28/12/2026
 
 Publicada en la Chrome Web Store:

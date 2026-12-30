@@ -24,6 +24,7 @@ import { EXIT_DELAY_MS } from "./theme";
 import { a11yStyles } from "./styles/a11yStyles";
 import { hostStyles } from "./styles/hostStyles";
 import { panelStyles } from "./styles/panelStyles";
+import { LAYOUT } from "./styles/layout";
 import { FOCUS_STYLE_TEXT } from "./styles/focus";
 import { useEventAnnouncement } from "./hooks/useEventAnnouncement";
 
@@ -32,6 +33,25 @@ export interface PanelProps {
   onClear: () => void;
   onPauseToggle: () => void;
   paused?: boolean;
+}
+
+function resolveViewSize(isDetail: boolean): {
+  width: number;
+  maxHeight: number;
+} {
+  if (isDetail) {
+    return {
+      width: LAYOUT.panelExpandedWidth,
+      maxHeight: LAYOUT.panelExpandedMaxHeight,
+    };
+  }
+
+  return { width: LAYOUT.panelWidth, maxHeight: LAYOUT.panelMaxHeight };
+}
+
+function resolveMaxHeight(isExiting: boolean, maxHeight: number): number {
+  if (isExiting) return Math.min(LAYOUT.panelMaxHeight, maxHeight);
+  return maxHeight;
 }
 
 export function Panel(props: PanelProps) {
@@ -75,14 +95,18 @@ export function Panel(props: PanelProps) {
     DEFAULT_HIGHLIGHT_COLOR,
   );
 
+  const viewSize = resolveViewSize(isDetail);
+
   const {
     position,
     setPosition,
     isDragging,
     statusMessage,
+    maxHeight,
+    hostRef,
     handleMouseDown,
     handleMoveKeyDown,
-  } = usePanelPosition();
+  } = usePanelPosition(viewSize);
 
   const handleClose = useCallback(async () => {
     await savePanelPosition(position);
@@ -182,6 +206,7 @@ export function Panel(props: PanelProps) {
 
   return (
     <div
+      ref={hostRef}
       style={{
         ...hostStyles.host,
         left: position.x,
@@ -196,6 +221,7 @@ export function Panel(props: PanelProps) {
           ...panelStyles.panel,
           ...(isDetail && !isExiting ? panelStyles.panelExpanded : {}),
           ...(isExiting ? panelStyles.panelCollapsingResize : {}),
+          maxHeight: `${resolveMaxHeight(isExiting, maxHeight)}px`,
         }}
       >
         <style>{FOCUS_STYLE_TEXT}</style>

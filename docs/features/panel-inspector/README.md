@@ -99,6 +99,12 @@ flowchart TB
 - El anuncio al lector de pantalla está espaciado: como máximo uno cada 700 ms (`src/features/panel/hooks/useEventAnnouncement.ts:13`).
 - El registro no recorta: `addEvent` antepone el registro sin ningún límite de tamaño (`src/shared/EventStore.ts:47-49`). Límite de retención: `TBD (owner: producto)`.
 
+## Tamaño y posición
+
+- El panel se ancla por su esquina superior izquierda (`left`/`top` en línea) y nunca se sale de la pantalla: la posición se recorta contra el tamaño actual del panel y contra el viewport (`src/features/panel/hooks/usePanelPosition.ts:49-76`).
+- El ancho del host se limita a `min(400 px | 440 px, 100vw - 40 px)` y el alto máximo del panel a `min(600 px | 620 px, 100vh - 40 px)`, de modo que en una ventana pequeña el contenido se desplaza dentro del panel en vez de quedar cortado (`src/features/panel/styles/hostStyles.ts:13`, `src/features/panel/Panel.tsx:224`).
+- El alto real del panel se mide con un `ResizeObserver` sobre el host (`src/features/panel/hooks/usePanelPosition.ts:81-107`): al crecer, cambiar de vista o redimensionar la ventana, el panel se desliza a la izquierda o hacia arriba hasta caber entero.
+
 ## Accesibilidad
 
 - Cada fila desplegable es un `<button>` nativo con `aria-expanded` y `aria-controls`; el control anidado se renderiza en `headerControls` para que siga en el árbol de accesibilidad (`src/features/panel/shared/CollapsibleRow.tsx:46-51`).

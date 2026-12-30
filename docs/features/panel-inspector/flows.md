@@ -108,6 +108,8 @@ sequenceDiagram
     HL->>HL: elimina el overlay
 ```
 
+Al abrir el detalle el panel crece (de 400 a 440 px de ancho, con un alto máximo de 620 px) y se recoloca para seguir dentro de la pantalla: se desliza a la izquierda o hacia arriba si no cabe, y su alto se limita al de la ventana, de modo que el detalle se desplaza dentro del panel en vez de quedar cortado (`src/features/panel/hooks/usePanelPosition.ts:62-107`).
+
 El overlay es un `div` fijo con el borde del color configurado (`src/features/panel/shared/highlightTarget.ts:26-40`) y la geometría se recalcula en cada fotograma para seguir al elemento si se desplaza (`src/features/panel/shared/highlightTarget.ts:46-47`). Las tres fases de la animación tienen duraciones fijas en el código: 400 ms de contracción, 500 ms de mantenimiento y 300 ms de desvanecimiento (`src/features/panel/shared/highlightTarget.ts:8-10`).
 
 ## Cerrar el panel

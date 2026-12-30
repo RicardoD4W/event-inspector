@@ -17,9 +17,10 @@ export const scrollStyles = {
   },
   eventList: {
     maxHeight: `${LAYOUT.eventListMaxHeight}px`,
-    overflowY: "visible",
+    overflowY: "auto",
     padding: "12px",
-    flex: 1,
+    flex: "1 1 auto",
+    minHeight: 0,
     display: "flex",
     flexDirection: "column",
     gap: "8px",
@@ -33,5 +34,7 @@ export const scrollStyles = {
     overflowY: "auto",
     scrollbarWidth: SCROLLBAR.width,
     scrollbarColor: SCROLLBAR.color,
+    flex: "1 1 auto",
+    minHeight: 0,
   },
 } satisfies Record<string, JSX.CSSProperties>;

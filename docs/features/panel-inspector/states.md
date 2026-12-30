@@ -79,7 +79,9 @@ stateDiagram-v2
     Arrastrando --> ConFoco: mouseup
 ```
 
-El movimiento con teclado solo está disponible con el título de la cabecera enfocado: el título es un `<button>` cuyo `onKeyDown` llama a `handleMoveKeyDown` (`src/features/panel/shared/Header.tsx:152-160`, `src/features/panel/Panel.tsx:223`). Cada flecha mueve el panel 24 px (`MOVE_STEP`, `src/features/panel/hooks/usePanelPosition.ts:5`) y escribe un mensaje de estado («Panel moved to x, y.») en la región viva del panel (`src/features/panel/hooks/usePanelPosition.ts:81-94`).
+El movimiento con teclado solo está disponible con el título de la cabecera enfocado: el título es un `<button>` cuyo `onKeyDown` llama a `handleMoveKeyDown` (`src/features/panel/shared/Header.tsx:152-160`, `src/features/panel/Panel.tsx:223`). Cada flecha mueve el panel 24 px (`MOVE_STEP`, `src/features/panel/hooks/usePanelPosition.ts:12`) y escribe un mensaje de estado («Panel moved to x, y.») en la región viva del panel (`src/features/panel/hooks/usePanelPosition.ts:237`).
+
+El panel nunca se sale de la pantalla. La posición se recorta contra el tamaño **actual** del panel —el ancho de la vista abierta (400 px en la lista, 440 px en el detalle) y el alto medido del host con un `ResizeObserver` (`src/features/panel/hooks/usePanelPosition.ts:81-107`)—, dejando 20 px de margen a la izquierda y arriba y 30 px a la derecha (`LAYOUT.edgeMargin`, `LAYOUT.rightMargin`). Cuando el panel crece, cambia de vista o se redimensiona la ventana, se recorta solo y se desliza a la izquierda o hacia arriba hasta caber entero (`clampTo`, `src/features/panel/hooks/usePanelPosition.ts:62-76`). El ancho y el alto máximos se limitan además al viewport (`computeMetrics`, `src/features/panel/hooks/usePanelPosition.ts:49-60`), así que en una ventana pequeña el detalle se desplaza dentro del panel en lugar de quedar cortado.
 
 ## Anuncio de eventos
 

@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useState } from "preact/hooks";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "preact/hooks";
 import type { JSX } from "preact";
 import { LAYOUT } from "../styles/layout";
 
@@ -9,9 +16,57 @@ export interface PanelPosition {
   y: number;
 }
 
-function clampPosition(position: PanelPosition): PanelPosition {
-  const maxX = window.innerWidth - LAYOUT.panelWidth - LAYOUT.rightMargin;
-  const maxY = window.innerHeight - LAYOUT.panelMinHeight - LAYOUT.edgeMargin;
+export interface PanelViewSize {
+  width: number;
+  maxHeight: number;
+}
+
+export interface PanelPositionController {
+  position: PanelPosition;
+  setPosition: (next: PanelPosition) => void;
+  isDragging: boolean;
+  statusMessage: string;
+  maxHeight: number;
+  hostRef: (element: HTMLElement | null) => void;
+  handleMouseDown: (e: JSX.TargetedMouseEvent<HTMLElement>) => void;
+  handleMoveKeyDown: (e: JSX.TargetedKeyboardEvent<HTMLButtonElement>) => void;
+}
+
+interface PanelViewport {
+  width: number;
+  height: number;
+}
+
+interface PanelMetrics {
+  width: number;
+  maxHeight: number;
+}
+
+function readViewport(): PanelViewport {
+  return { width: window.innerWidth, height: window.innerHeight };
+}
+
+function computeMetrics(
+  view: PanelViewSize,
+  viewport: PanelViewport,
+): PanelMetrics {
+  return {
+    width: Math.min(view.width, viewport.width - 2 * LAYOUT.edgeMargin),
+    maxHeight: Math.max(
+      LAYOUT.panelMinHeight,
+      Math.min(view.maxHeight, viewport.height - 2 * LAYOUT.edgeMargin),
+    ),
+  };
+}
+
+function clampTo(
+  position: PanelPosition,
+  metrics: PanelMetrics,
+  height: number,
+  viewport: PanelViewport,
+): PanelPosition {
+  const maxX = viewport.width - metrics.width - LAYOUT.rightMargin;
+  const maxY = viewport.height - height - LAYOUT.edgeMargin;
 
   return {
     x: Math.max(LAYOUT.edgeMargin, Math.min(maxX, position.x)),
@@ -19,16 +74,113 @@ function clampPosition(position: PanelPosition): PanelPosition {
   };
 }
 
-export function usePanelPosition() {
-  const [position, setPosition] = useState<PanelPosition>(() =>
-    clampPosition({
-      x: window.innerWidth - LAYOUT.panelInitialOffset - LAYOUT.rightMargin,
-      y: LAYOUT.edgeMargin,
-    }),
+function samePosition(a: PanelPosition, b: PanelPosition): boolean {
+  return a.x === b.x && a.y === b.y;
+}
+
+function useHostMeasurement(): {
+  measuredHeight: number | null;
+  hostRef: (element: HTMLElement | null) => void;
+} {
+  const [measuredHeight, setMeasuredHeight] = useState<number | null>(null);
+  const observerRef = useRef<ResizeObserver | null>(null);
+
+  const hostRef = useCallback((element: HTMLElement | null) => {
+    observerRef.current?.disconnect();
+    observerRef.current = null;
+
+    if (!element || typeof ResizeObserver === "undefined") return;
+
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (!entry) return;
+
+      const next = entry.contentRect.height;
+      setMeasuredHeight((current) =>
+        current !== null && Math.abs(current - next) < 0.5 ? current : next,
+      );
+    });
+
+    observer.observe(element);
+    observerRef.current = observer;
+  }, []);
+
+  useEffect(
+    () => () => {
+      observerRef.current?.disconnect();
+      observerRef.current = null;
+    },
+    [],
   );
+
+  return { measuredHeight, hostRef };
+}
+
+function resolveMoveDelta(key: string): PanelPosition | null {
+  switch (key) {
+    case "ArrowLeft":
+      return { x: -MOVE_STEP, y: 0 };
+    case "ArrowRight":
+      return { x: MOVE_STEP, y: 0 };
+    case "ArrowUp":
+      return { x: 0, y: -MOVE_STEP };
+    case "ArrowDown":
+      return { x: 0, y: MOVE_STEP };
+    default:
+      return null;
+  }
+}
+
+export function usePanelPosition(view: PanelViewSize): PanelPositionController {
+  const [viewport, setViewport] = useState<PanelViewport>(readViewport);
+  const { measuredHeight, hostRef } = useHostMeasurement();
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [statusMessage, setStatusMessage] = useState("");
+
+  const metrics = useMemo(
+    () => computeMetrics(view, viewport),
+    [view.width, view.maxHeight, viewport.width, viewport.height],
+  );
+  const height = measuredHeight ?? metrics.maxHeight;
+
+  const [position, setPositionState] = useState<PanelPosition>(() => {
+    const initialViewport = readViewport();
+    const initialMetrics = computeMetrics(view, initialViewport);
+
+    return clampTo(
+      {
+        x:
+          initialViewport.width -
+          LAYOUT.panelInitialOffset -
+          LAYOUT.rightMargin,
+        y: LAYOUT.edgeMargin,
+      },
+      initialMetrics,
+      initialMetrics.maxHeight,
+      initialViewport,
+    );
+  });
+
+  const applyClamped = useCallback(
+    (candidate: PanelPosition) => {
+      setPositionState((current) => {
+        const next = clampTo(candidate, metrics, height, viewport);
+        return samePosition(next, current) ? current : next;
+      });
+    },
+    [metrics, height, viewport],
+  );
+
+  useLayoutEffect(() => {
+    applyClamped(position);
+  }, [applyClamped, position]);
+
+  useEffect(() => {
+    const handleResize = () => setViewport(readViewport());
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const handleMouseDown = useCallback(
     (e: JSX.TargetedMouseEvent<HTMLElement>) => {
@@ -46,21 +198,12 @@ export function usePanelPosition() {
     (e: globalThis.MouseEvent) => {
       if (!isDragging) return;
 
-      const maxX = window.innerWidth - LAYOUT.panelWidth - LAYOUT.rightMargin;
-      const maxY = window.innerHeight - LAYOUT.panelMinHeight - LAYOUT.edgeMargin;
-
-      setPosition({
-        x: Math.max(
-          LAYOUT.edgeMargin,
-          Math.min(maxX, e.clientX - dragOffset.x),
-        ),
-        y: Math.max(
-          LAYOUT.edgeMargin,
-          Math.min(maxY, e.clientY - dragOffset.y),
-        ),
+      applyClamped({
+        x: e.clientX - dragOffset.x,
+        y: e.clientY - dragOffset.y,
       });
     },
-    [isDragging, dragOffset],
+    [isDragging, dragOffset, applyClamped],
   );
 
   const handleMouseUp = useCallback(() => {
@@ -80,57 +223,41 @@ export function usePanelPosition() {
 
   const movePanel = useCallback(
     (deltaX: number, deltaY: number) => {
-      const next = clampPosition({
-        x: position.x + deltaX,
-        y: position.y + deltaY,
-      });
+      const next = clampTo(
+        { x: position.x + deltaX, y: position.y + deltaY },
+        metrics,
+        height,
+        viewport,
+      );
 
-      setPosition(next);
+      setPositionState((current) =>
+        samePosition(next, current) ? current : next,
+      );
       setStatusMessage(
         `Panel moved to ${Math.round(next.x)}, ${Math.round(next.y)}.`,
       );
     },
-    [position],
+    [position, metrics, height, viewport],
   );
 
   const handleMoveKeyDown = useCallback(
     (e: JSX.TargetedKeyboardEvent<HTMLButtonElement>) => {
-      switch (e.key) {
-        case "ArrowLeft":
-          movePanel(-MOVE_STEP, 0);
-          break;
-        case "ArrowRight":
-          movePanel(MOVE_STEP, 0);
-          break;
-        case "ArrowUp":
-          movePanel(0, -MOVE_STEP);
-          break;
-        case "ArrowDown":
-          movePanel(0, MOVE_STEP);
-          break;
-        default:
-          return;
-      }
+      const delta = resolveMoveDelta(e.key);
+      if (!delta) return;
 
+      movePanel(delta.x, delta.y);
       e.preventDefault();
     },
     [movePanel],
   );
 
-  useEffect(() => {
-    const handleResize = () => {
-      setPosition((current) => clampPosition(current));
-    };
-
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
   return {
     position,
-    setPosition,
+    setPosition: applyClamped,
     isDragging,
     statusMessage,
+    maxHeight: metrics.maxHeight,
+    hostRef,
     handleMouseDown,
     handleMoveKeyDown,
   };

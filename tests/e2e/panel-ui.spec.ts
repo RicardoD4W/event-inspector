@@ -116,6 +116,33 @@ test("renders the event detail payload behind an icon back control", async ({ pa
   await expect(panel.getByRole("heading", { name: "Event Inspector" })).toBeVisible();
 });
 
+test("keeps the panel inside the viewport when the event detail opens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 520, height: 430 });
+
+  const panel = await openPanel(page);
+
+  await page.getByRole("button", { name: /Con payload detail/ }).click();
+
+  await panel.getByText("esc-detail", { exact: true }).click();
+
+  await expect(panel.getByRole("heading", { name: "Event Detail" })).toBeVisible();
+
+  await page.waitForTimeout(700);
+
+  const host = page.locator("#event-inspector-container > div").first();
+  const box = await host.boundingBox();
+  const viewport = page.viewportSize();
+
+  expect(box).not.toBeNull();
+  expect(viewport).not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(viewport!.width);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(viewport!.height);
+});
+
 test("keeps the event list still when new events arrive while it is scrolled", async ({
   page,
 }) => {
