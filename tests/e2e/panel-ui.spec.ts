@@ -143,6 +143,43 @@ test("keeps the panel inside the viewport when the event detail opens", async ({
   expect(box!.y + box!.height).toBeLessThanOrEqual(viewport!.height);
 });
 
+test("restores the panel position when the event detail is closed", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 520, height: 430 });
+
+  const panel = await openPanel(page);
+  const host = page.locator("#event-inspector-container > div").first();
+
+  await expect
+    .poll(async () => (await host.boundingBox())?.x)
+    .toBeGreaterThan(0);
+
+  const before = await host.boundingBox();
+  expect(before).not.toBeNull();
+
+  await page.getByRole("button", { name: /Con payload detail/ }).click();
+
+  await panel.getByText("esc-detail", { exact: true }).click();
+
+  await expect(panel.getByRole("heading", { name: "Event Detail" })).toBeVisible();
+
+  await expect
+    .poll(async () => (await host.boundingBox())?.x)
+    .not.toBe(Math.round(before!.x));
+
+  await panel.getByRole("button", { name: "Back" }).click();
+
+  await expect(panel.getByRole("heading", { name: "Event Inspector" })).toBeVisible();
+
+  await expect
+    .poll(async () => {
+      const box = await host.boundingBox();
+      return { x: Math.round(box?.x ?? -1), y: Math.round(box?.y ?? -1) };
+    })
+    .toEqual({ x: Math.round(before!.x), y: Math.round(before!.y) });
+});
+
 test("keeps the event list still when new events arrive while it is scrolled", async ({
   page,
 }) => {

@@ -16,7 +16,7 @@ Ciclo abierto: la versión se publica cuando terminen las features pendientes.
 
 ### Corregido
 
-- El inspector ya no se sale de la pantalla al abrir el detalle de un evento: el panel se recoloca solo, su ancho y su alto se limitan al de la ventana y el detalle se desplaza dentro del panel.
+- El inspector ya no se sale de la pantalla al abrir el detalle de un evento: el panel se recoloca solo, su ancho y su alto se limitan al de la ventana y el detalle se desplaza dentro del panel. Al volver a la lista, el panel recupera la posición que tenía.
 
 ## 1.1.0 — 28/12/2026
 

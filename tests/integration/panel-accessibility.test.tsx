@@ -240,6 +240,54 @@ describe("Panel accessibility", () => {
     }
   });
 
+  it("restores the list position when the event detail is closed", async () => {
+    const originalWidth = window.innerWidth;
+    const originalHeight = window.innerHeight;
+    Object.defineProperty(window, "innerWidth", {
+      value: 500,
+      configurable: true,
+    });
+    Object.defineProperty(window, "innerHeight", {
+      value: 650,
+      configurable: true,
+    });
+
+    try {
+      const { container } = renderPanel([
+        makeEvent({
+          id: "evt_custom",
+          name: "custom-tap",
+          eventType: "custom",
+          target: "div#root",
+        }),
+      ]);
+      const host = container.firstElementChild as HTMLElement;
+      const before = { left: host.style.left, top: host.style.top };
+
+      fireEvent.click(screen.getByRole("button", { name: /custom-tap/ }));
+
+      await waitFor(() => {
+        expect(host.style.left).not.toBe(before.left);
+      });
+
+      fireEvent.click(screen.getByRole("button", { name: "Back" }));
+
+      await waitFor(() => {
+        expect(host.style.left).toBe(before.left);
+        expect(host.style.top).toBe(before.top);
+      });
+    } finally {
+      Object.defineProperty(window, "innerWidth", {
+        value: originalWidth,
+        configurable: true,
+      });
+      Object.defineProperty(window, "innerHeight", {
+        value: originalHeight,
+        configurable: true,
+      });
+    }
+  });
+
   it("keeps the panel inside the viewport on narrow windows", () => {
     const originalWidth = window.innerWidth;
     Object.defineProperty(window, "innerWidth", {

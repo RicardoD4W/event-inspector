@@ -42,6 +42,16 @@ interface PanelMetrics {
   maxHeight: number;
 }
 
+interface PanelPlacement {
+  position: PanelPosition;
+  height: number;
+}
+
+interface PanelPositionState {
+  position: PanelPosition;
+  viewKey: string;
+}
+
 function readViewport(): PanelViewport {
   return { width: window.innerWidth, height: window.innerHeight };
 }
@@ -78,7 +88,14 @@ function samePosition(a: PanelPosition, b: PanelPosition): boolean {
   return a.x === b.x && a.y === b.y;
 }
 
-function useHostMeasurement(): {
+function viewKeyOf(view: PanelViewSize): string {
+  return `${view.width}x${view.maxHeight}`;
+}
+
+function useHostMeasurement(
+  renderedKeyRef: { current: string },
+  heightsRef: { current: Map<string, number> },
+): {
   measuredHeight: number | null;
   hostRef: (element: HTMLElement | null) => void;
 } {
@@ -96,6 +113,7 @@ function useHostMeasurement(): {
       if (!entry) return;
 
       const next = entry.contentRect.height;
+      heightsRef.current.set(renderedKeyRef.current, next);
       setMeasuredHeight((current) =>
         current !== null && Math.abs(current - next) < 0.5 ? current : next,
       );
@@ -133,10 +151,20 @@ function resolveMoveDelta(key: string): PanelPosition | null {
 
 export function usePanelPosition(view: PanelViewSize): PanelPositionController {
   const [viewport, setViewport] = useState<PanelViewport>(readViewport);
-  const { measuredHeight, hostRef } = useHostMeasurement();
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [statusMessage, setStatusMessage] = useState("");
+
+  const viewKey = viewKeyOf(view);
+
+  const renderedKeyRef = useRef(viewKey);
+  const heightsRef = useRef(new Map<string, number>());
+  const placementsRef = useRef(new Map<string, PanelPlacement>());
+
+  const { measuredHeight, hostRef } = useHostMeasurement(
+    renderedKeyRef,
+    heightsRef,
+  );
 
   const metrics = useMemo(
     () => computeMetrics(view, viewport),
@@ -144,37 +172,71 @@ export function usePanelPosition(view: PanelViewSize): PanelPositionController {
   );
   const height = measuredHeight ?? metrics.maxHeight;
 
-  const [position, setPositionState] = useState<PanelPosition>(() => {
+  const [state, setState] = useState<PanelPositionState>(() => {
     const initialViewport = readViewport();
     const initialMetrics = computeMetrics(view, initialViewport);
 
-    return clampTo(
-      {
-        x:
-          initialViewport.width -
-          LAYOUT.panelInitialOffset -
-          LAYOUT.rightMargin,
-        y: LAYOUT.edgeMargin,
-      },
-      initialMetrics,
-      initialMetrics.maxHeight,
-      initialViewport,
-    );
+    return {
+      position: clampTo(
+        {
+          x:
+            initialViewport.width -
+            LAYOUT.panelInitialOffset -
+            LAYOUT.rightMargin,
+          y: LAYOUT.edgeMargin,
+        },
+        initialMetrics,
+        initialMetrics.maxHeight,
+        initialViewport,
+      ),
+      viewKey: viewKeyOf(view),
+    };
   });
+
+  const position = state.position;
+
+  useLayoutEffect(() => {
+    renderedKeyRef.current = viewKey;
+  }, [viewKey]);
+
+  useLayoutEffect(() => {
+    setState((current) => {
+      if (current.viewKey === viewKey) {
+        const next = clampTo(current.position, metrics, height, viewport);
+
+        return samePosition(next, current.position)
+          ? current
+          : { ...current, position: next };
+      }
+
+      placementsRef.current.set(current.viewKey, {
+        position: current.position,
+        height: heightsRef.current.get(current.viewKey) ?? height,
+      });
+
+      const remembered = placementsRef.current.get(viewKey);
+      const candidate = remembered ? remembered.position : current.position;
+      const targetHeight = remembered
+        ? remembered.height
+        : metrics.maxHeight;
+      const next = clampTo(candidate, metrics, targetHeight, viewport);
+
+      return { position: next, viewKey };
+    });
+  }, [metrics, height, viewport, viewKey]);
 
   const applyClamped = useCallback(
     (candidate: PanelPosition) => {
-      setPositionState((current) => {
+      setState((current) => {
         const next = clampTo(candidate, metrics, height, viewport);
-        return samePosition(next, current) ? current : next;
+
+        return samePosition(next, current.position)
+          ? current
+          : { ...current, position: next };
       });
     },
     [metrics, height, viewport],
   );
-
-  useLayoutEffect(() => {
-    applyClamped(position);
-  }, [applyClamped, position]);
 
   useEffect(() => {
     const handleResize = () => setViewport(readViewport());
@@ -230,8 +292,10 @@ export function usePanelPosition(view: PanelViewSize): PanelPositionController {
         viewport,
       );
 
-      setPositionState((current) =>
-        samePosition(next, current) ? current : next,
+      setState((current) =>
+        samePosition(next, current.position)
+          ? current
+          : { ...current, position: next },
       );
       setStatusMessage(
         `Panel moved to ${Math.round(next.x)}, ${Math.round(next.y)}.`,
