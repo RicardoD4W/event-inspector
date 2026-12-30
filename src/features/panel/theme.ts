@@ -43,7 +43,7 @@ export const TIMING = {
   normal: "250ms",
   slow: "400ms",
   easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-  exit: "200ms",
+  exit: "150ms",
 };
 
 export const EXIT_DELAY_MS = Number.parseInt(TIMING.exit, 10);

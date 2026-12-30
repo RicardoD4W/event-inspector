@@ -15,9 +15,12 @@ export const hostStyles = {
     fontFamily: FONTS.ui,
     fontSize: "13px",
     pointerEvents: "auto",
-    transition: `width ${TIMING.slow} ${TIMING.easing}`,
+    transition: `width ${TIMING.normal} ${TIMING.easing}, left ${TIMING.normal} ${TIMING.easing}, top ${TIMING.normal} ${TIMING.easing}`,
   },
   hostExpanded: {
     width: `min(${LAYOUT.panelExpandedWidth}px, calc(100vw - ${LAYOUT.edgeMargin * 2}px))`,
+  },
+  hostDragging: {
+    transition: `width ${TIMING.normal} ${TIMING.easing}`,
   },
 } satisfies Record<string, JSX.CSSProperties>;

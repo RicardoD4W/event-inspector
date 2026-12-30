@@ -6,7 +6,7 @@ import { TIMING, VIEW_TRANSITION } from "../theme";
 
 export const viewStyles = {
   transition: VIEW_TRANSITION,
-  exitTransition: `opacity ${TIMING.fast} ease, transform ${TIMING.fast} ease`,
+  exitTransition: `opacity ${TIMING.exit} ease, transform ${TIMING.exit} ease`,
   enter: {
     opacity: 0,
     transform: "translateY(-12px)",

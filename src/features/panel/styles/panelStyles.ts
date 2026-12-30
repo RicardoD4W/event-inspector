@@ -22,7 +22,6 @@ export const panelStyles = {
   },
   panelCollapsingResize: {
     maxHeight: `${LAYOUT.panelMaxHeight}px`,
-    transform: "scale(0.95)",
   },
   panelExpanded: {
     maxHeight: `${LAYOUT.panelExpandedMaxHeight}px`,

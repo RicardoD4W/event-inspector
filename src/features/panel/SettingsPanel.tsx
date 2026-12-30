@@ -52,9 +52,10 @@ export function SettingsPanel({
 
   return (
     <div
+      data-view="settings"
       style={{
         ...settingsStyles.view,
-        transition: viewStyles.transition,
+        transition: isExiting ? viewStyles.exitTransition : viewStyles.transition,
         ...(visible && !isExiting ? viewStyles.visible : viewStyles.enter),
         ...(isExiting ? viewStyles.exiting : {}),
       }}

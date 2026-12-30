@@ -2,9 +2,11 @@ import { useCallback } from "preact/hooks";
 import type { EventRecord } from "../../../../shared";
 import { badgeStyles, groupStyles } from "../../styles/eventStyles";
 import { scrollStyles } from "../../styles/scrollStyles";
+import { viewStyles } from "../../styles/viewStyles";
 import { LAYOUT } from "../../styles/layout";
 import { CollapsibleRow } from "../../shared/CollapsibleRow";
 import { ScrollList } from "../../shared/ScrollList";
+import { useViewTransition } from "../../hooks/useViewTransition";
 import { EventListItem } from "./EventListItem";
 
 interface EventGroupProps {
@@ -81,8 +83,17 @@ export function EventList({
   onToggleCustom,
   onEventClick,
 }: EventListProps) {
+  const visible = useViewTransition();
+
   return (
-    <div style={scrollStyles.eventList}>
+    <div
+      data-view="event-list"
+      style={{
+        ...scrollStyles.eventList,
+        transition: viewStyles.transition,
+        ...(visible ? viewStyles.visible : viewStyles.enter),
+      }}
+    >
       <EventGroup
         events={nativeEvents}
         collapsed={nativeCollapsed}

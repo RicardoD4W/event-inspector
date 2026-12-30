@@ -308,3 +308,79 @@ describe("Panel accessibility", () => {
     }
   });
 });
+
+describe("Panel motion", () => {
+  function renderCustomEvent() {
+    return renderPanel([
+      makeEvent({
+        id: "evt_custom",
+        name: "custom-tap",
+        eventType: "custom",
+        target: "div#root",
+      }),
+    ]);
+  }
+
+  it("transitions the panel position and stops transitioning it while dragging", async () => {
+    const { container } = renderCustomEvent();
+    const host = container.firstElementChild as HTMLElement;
+
+    expect(host.style.transition).toContain("left");
+    expect(host.style.transition).toContain("top");
+
+    const headerTitle = container.querySelector("h3") as HTMLElement;
+
+    fireEvent.mouseDown(headerTitle);
+
+    await waitFor(() => {
+      expect(host.style.transition).not.toContain("left");
+      expect(host.style.transition).not.toContain("top");
+    });
+  });
+
+  it("animates the event list into view", async () => {
+    const { container } = renderCustomEvent();
+    const list = container.querySelector(
+      '[data-view="event-list"]',
+    ) as HTMLElement;
+
+    expect(list).not.toBeNull();
+    expect(list.style.opacity).toBe("0");
+
+    await waitFor(() => {
+      expect(list.style.opacity).toBe("1");
+    });
+  });
+
+  it("animates the settings view into view", async () => {
+    const { container } = renderCustomEvent();
+
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+
+    const settings = container.querySelector(
+      '[data-view="settings"]',
+    ) as HTMLElement;
+
+    expect(settings).not.toBeNull();
+    expect(settings.style.opacity).toBe("0");
+
+    await waitFor(() => {
+      expect(settings.style.opacity).toBe("1");
+    });
+  });
+
+  it("collapses the panel without scaling it down", async () => {
+    const { container } = renderCustomEvent();
+    const panel = container.querySelector('[role="region"]') as HTMLElement;
+
+    fireEvent.click(screen.getByRole("button", { name: /custom-tap/ }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Back" })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+
+    expect(panel.style.transform).not.toBe("scale(0.95)");
+  });
+});

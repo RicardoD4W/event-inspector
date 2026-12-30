@@ -116,6 +116,68 @@ test("renders the event detail payload behind an icon back control", async ({ pa
   await expect(panel.getByRole("heading", { name: "Event Inspector" })).toBeVisible();
 });
 
+test("glides the panel into the event detail instead of jumping", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 520, height: 430 });
+
+  const panel = await openPanel(page);
+  const host = page.locator("#event-inspector-container > div").first();
+
+  await expect.poll(async () => (await host.boundingBox())?.x).toBeGreaterThan(0);
+
+  const before = await host.boundingBox();
+  expect(before).not.toBeNull();
+
+  await page.evaluate(() => {
+    const element = document.querySelector(
+      "#event-inspector-container > div",
+    ) as HTMLElement | null;
+    const samples: number[] = [];
+    (window as unknown as { __eventInspectorX?: number[] }).__eventInspectorX =
+      samples;
+    if (!element) return;
+    const sample = () => {
+      samples.push(element.getBoundingClientRect().x);
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+
+  await page.getByRole("button", { name: /Con payload detail/ }).click();
+
+  await panel.getByText("esc-detail", { exact: true }).click();
+
+  await expect(panel.getByRole("heading", { name: "Event Detail" })).toBeVisible();
+
+  const immediate = (await host.boundingBox())!.x;
+
+  await page.waitForTimeout(800);
+
+  const finalBox = (await host.boundingBox())!;
+  const finalX = finalBox.x;
+  const samples = await page.evaluate(
+    () =>
+      (window as unknown as { __eventInspectorX?: number[] }).__eventInspectorX ??
+      [],
+  );
+
+  const lower = Math.min(before!.x, finalX);
+  const upper = Math.max(before!.x, finalX);
+
+  expect(upper - lower).toBeGreaterThan(1);
+  expect(immediate).toBeGreaterThanOrEqual(lower - 0.5);
+  expect(immediate).toBeLessThanOrEqual(upper + 0.5);
+  expect(samples.some((x) => x > lower + 0.5 && x < upper - 0.5)).toBe(true);
+
+  const viewport = page.viewportSize();
+  expect(viewport).not.toBeNull();
+  expect(finalBox.x).toBeGreaterThanOrEqual(0);
+  expect(finalBox.y).toBeGreaterThanOrEqual(0);
+  expect(finalBox.x + finalBox.width).toBeLessThanOrEqual(viewport!.width);
+  expect(finalBox.y + finalBox.height).toBeLessThanOrEqual(viewport!.height);
+});
+
 test("keeps the panel inside the viewport when the event detail opens", async ({
   page,
 }) => {
@@ -171,6 +233,8 @@ test("restores the panel position when the event detail is closed", async ({
   await panel.getByRole("button", { name: "Back" }).click();
 
   await expect(panel.getByRole("heading", { name: "Event Inspector" })).toBeVisible();
+
+  await page.waitForTimeout(800);
 
   await expect
     .poll(async () => {

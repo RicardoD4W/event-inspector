@@ -212,6 +212,7 @@ export function Panel(props: PanelProps) {
         left: position.x,
         top: position.y,
         ...(isDetail ? hostStyles.hostExpanded : {}),
+        ...(isDragging ? hostStyles.hostDragging : {}),
       }}
     >
       <div
