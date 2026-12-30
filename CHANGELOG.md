@@ -12,7 +12,7 @@ Ciclo abierto: la versión se publica cuando terminen las features pendientes.
 
 ### Modificado
 
-- La lista ya no rehace las filas visibles cuando entra un evento: con 200 eventos, entrar uno pasa de 3,2 ms a 0,9 ms.
+- La lista ya no rehace las filas visibles cuando entra un evento: con 200 eventos, entrar uno baja el trabajo del navegador de 3,5 ms a 2,6 ms con la lista arriba del todo, y de 2,9 ms a 2,3 ms con la lista desplazada.
 
 ## 1.1.0 — 28/12/2026
 
