@@ -157,12 +157,13 @@ Chrome Extension content scripts run in an **isolated JavaScript context** — t
 
 ## Branches and Releases
 
-The branch flow is `master` → `release/x.x.x` → `feature/nombreFeature`:
+The branch flow is `master` → `release/x.x.x` → `feature/nombreFeature`, for example `master → release/1.0.0 → feature/nombreFeature`:
 
 - Every new feature gets its own branch named after the feature (no version in the name), created **from the open release branch**, never from `master`.
 - The feature merges back into the release branch, and the release branch merges into `master`.
 - The release branch stays open while its version is in development.
 - If no release branch is open, **ask the user** whether to open one. A release cycle is started deliberately, never implicitly.
+- Before asking, work out which release came last: the last published version is the newest tag (`git tag --list 'v*'`) and the last release branch is the one in the merge history (`git log --merges --oneline` names the merged `release/x.y.z`). Use both to propose the version to open.
 
 ## Gotchas
 
