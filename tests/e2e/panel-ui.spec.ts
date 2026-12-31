@@ -263,6 +263,130 @@ test("restores the panel position when the event detail is closed", async ({
     .toEqual({ x: Math.round(before!.x), y: Math.round(before!.y) });
 });
 
+test("keeps the panel in place when the event detail opens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  const panel = await openPanel(page);
+  const host = page.locator("#event-inspector-container > div").first();
+  const handle = page.getByRole("button", { name: /Drag to move the panel/ });
+
+  await handle.focus();
+  for (let step = 0; step < 12; step += 1) {
+    await handle.press("ArrowLeft");
+  }
+  for (let step = 0; step < 4; step += 1) {
+    await handle.press("ArrowDown");
+  }
+
+  await page.waitForTimeout(400);
+
+  const before = await host.boundingBox();
+  expect(before).not.toBeNull();
+
+  await page.getByRole("button", { name: /Con payload detail/ }).click();
+  await panel.getByText("esc-detail", { exact: true }).click();
+  await expect(panel.getByRole("heading", { name: "Event Detail" })).toBeVisible();
+
+  await page.waitForTimeout(800);
+
+  const after = await host.boundingBox();
+  expect(after).not.toBeNull();
+
+  expect(Math.abs(after!.x - before!.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(after!.y - before!.y)).toBeLessThanOrEqual(1);
+  expect(after!.x + after!.width).toBeLessThanOrEqual(1280);
+  expect(after!.y + after!.height).toBeLessThanOrEqual(800);
+});
+
+test("shifts the panel left only as much as the event detail needs", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  const panel = await openPanel(page);
+  const host = page.locator("#event-inspector-container > div").first();
+  const handle = page.getByRole("button", { name: /Drag to move the panel/ });
+
+  await handle.focus();
+  for (let step = 0; step < 20; step += 1) {
+    await handle.press("ArrowRight");
+  }
+
+  await page.waitForTimeout(400);
+
+  const before = await host.boundingBox();
+  expect(before).not.toBeNull();
+
+  await page.getByRole("button", { name: /Con payload detail/ }).click();
+  await panel.getByText("esc-detail", { exact: true }).click();
+  await expect(panel.getByRole("heading", { name: "Event Detail" })).toBeVisible();
+
+  await page.waitForTimeout(800);
+
+  const detail = await host.boundingBox();
+  expect(detail).not.toBeNull();
+
+  expect(Math.round(before!.x - detail!.x)).toBe(40);
+  expect(detail!.x + detail!.width).toBeLessThanOrEqual(1280 - 30 + 1);
+
+  await panel.getByRole("button", { name: "Back" }).click();
+  await expect(panel.getByRole("heading", { name: "Event Inspector" })).toBeVisible();
+
+  await page.waitForTimeout(800);
+
+  const restored = await host.boundingBox();
+  expect(restored).not.toBeNull();
+  expect(Math.abs(restored!.x - before!.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(restored!.y - before!.y)).toBeLessThanOrEqual(1);
+});
+
+test("keeps the panel where the user moved it after a detail was opened", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  const panel = await openPanel(page);
+  const host = page.locator("#event-inspector-container > div").first();
+
+  await page.getByRole("button", { name: /Con payload detail/ }).click();
+  await panel.getByText("esc-detail", { exact: true }).first().click();
+  await expect(panel.getByRole("heading", { name: "Event Detail" })).toBeVisible();
+
+  await panel.getByRole("button", { name: "Back" }).click();
+  await expect(panel.getByRole("heading", { name: "Event Inspector" })).toBeVisible();
+  await page.waitForTimeout(600);
+
+  const handle = page.getByRole("button", { name: /Drag to move the panel/ });
+  const handleBox = await handle.boundingBox();
+  expect(handleBox).not.toBeNull();
+
+  await page.mouse.move(
+    handleBox!.x + handleBox!.width / 2,
+    handleBox!.y + handleBox!.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(600, 160, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForTimeout(600);
+
+  const moved = await host.boundingBox();
+  expect(moved).not.toBeNull();
+
+  await page.getByRole("button", { name: /Con payload detail/ }).click();
+  await panel.getByText("esc-detail", { exact: true }).first().click();
+  await expect(panel.getByRole("heading", { name: "Event Detail" })).toBeVisible();
+
+  await page.waitForTimeout(800);
+
+  const detail = await host.boundingBox();
+  expect(detail).not.toBeNull();
+
+  expect(Math.abs(detail!.x - moved!.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(detail!.y - moved!.y)).toBeLessThanOrEqual(1);
+});
+
 test("keeps the event list still when new events arrive while it is scrolled", async ({
   page,
 }) => {

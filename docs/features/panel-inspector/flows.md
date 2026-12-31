@@ -79,12 +79,12 @@ sequenceDiagram
 
     U->>Title: enfoca el título y pulsa una flecha
     Title->>Hook: onKeyDown (ArrowLeft/Right/Up/Down)
-    Hook->>Hook: movePanel(±24 px) y clampPosition()
+    Hook->>Hook: movePanel(±24 px) y clampToViewport()
     Hook->>Hook: setStatusMessage("Panel moved to x, y.")
     Hook-->>SR: mensaje de estado anunciado
 ```
 
-El arrastre con ratón y el movimiento con teclado comparten el mismo estado de posición (`src/features/panel/hooks/usePanelPosition.ts:22-31`). El movimiento con ratón se inicia sobre el título de la cabecera, que hace de asa del panel (`src/features/panel/hooks/usePanelPosition.ts:247-255`), y sigue al puntero mientras `isDragging` está activo (`src/features/panel/hooks/usePanelPosition.ts:258-272`, con los escuchadores en `src/features/panel/hooks/usePanelPosition.ts:275-283`).
+El arrastre con ratón y el movimiento con teclado comparten el mismo estado de posición (`src/features/panel/hooks/usePanelPosition.ts:108-140`). El movimiento con ratón se inicia sobre el título de la cabecera, que hace de asa del panel (`src/features/panel/hooks/usePanelPosition.ts:159-168`), y sigue al puntero mientras `isDragging` está activo (`src/features/panel/hooks/usePanelPosition.ts:170-180`, con los escuchadores en `src/features/panel/hooks/usePanelPosition.ts:186-195`).
 
 ## Abrir el detalle y resaltar el objetivo
 
@@ -108,7 +108,7 @@ sequenceDiagram
     HL->>HL: elimina el overlay
 ```
 
-Al abrir el detalle el panel crece (de 400 a 440 px de ancho, con un alto máximo de 620 px) y se recoloca para seguir dentro de la pantalla: se desliza a la izquierda o hacia arriba si no cabe, y su alto se limita al de la ventana, de modo que el detalle se desplaza dentro del panel en vez de quedar cortado (`src/features/panel/hooks/usePanelPosition.ts:62-107`).
+Al abrir el detalle el panel crece (de 400 a 440 px de ancho, con un alto máximo de 620 px) y solo se recoloca si no cabe: se desliza a la izquierda o hacia arriba lo justo, y su alto se limita al de la ventana, de modo que el detalle se desplaza dentro del panel en vez de quedar cortado (`fitToViewport`, `src/features/panel/geometry.ts:33-52`). Si cabe, el panel se queda exactamente donde lo dejaste: no hay una posición recordada por vista que lo pueda devolver a un sitio antiguo.
 
 El overlay es un `div` fijo con el borde del color configurado (`src/features/panel/shared/highlightTarget.ts:26-40`) y la geometría se recalcula en cada fotograma para seguir al elemento si se desplaza (`src/features/panel/shared/highlightTarget.ts:46-47`). Las tres fases de la animación tienen duraciones fijas en el código: 400 ms de contracción, 500 ms de mantenimiento y 300 ms de desvanecimiento (`src/features/panel/shared/highlightTarget.ts:8-10`).
 
@@ -125,7 +125,7 @@ sequenceDiagram
     participant Store as globalEventStore
 
     U->>Panel: pulsa el botón de cerrar
-    Panel->>Cfg: savePanelPosition(posición)
+    Panel->>Cfg: savePanelPosition(base)
     Panel->>CS: dispatchEvent("event-inspector-close")
     CS->>CS: panelHost.unmount()
     CS->>Store: clearEvents()
@@ -134,6 +134,6 @@ sequenceDiagram
     CS->>Cap: stopCapture()
 ```
 
-El cierre vacía el registro, reinicia la pausa y retira los escuchadores nativos (`src/composition/entry.tsx:41-52`). La posición se persiste justo antes de cerrar, con la posición vigente del hook (`src/features/panel/Panel.tsx:87-89`).
+El cierre vacía el registro, reinicia la pausa y retira los escuchadores nativos (`src/composition/entry.tsx:41-52`). La posición se persiste justo antes de cerrar, con la posición base del hook (`src/features/panel/Panel.tsx:112-115`).
 
 Los guiones inyectados siguen en la página: la siguiente pulsación del icono vuelve a montar el panel (`togglePanel`, `src/composition/entry.tsx:59-69`). El page hook y el content script se inyectan una sola vez por pestaña y se vuelven a inyectar tras una navegación, porque el service worker borra la pestaña del registro al empezar la carga (`src/background.ts:10,46-50`, inyección en `src/background.ts:52-62`).

@@ -99,6 +99,7 @@ export function Panel(props: PanelProps) {
 
   const {
     position,
+    basePosition,
     setPosition,
     isDragging,
     statusMessage,
@@ -109,9 +110,9 @@ export function Panel(props: PanelProps) {
   } = usePanelPosition(viewSize);
 
   const handleClose = useCallback(async () => {
-    await savePanelPosition(position);
+    await savePanelPosition(basePosition);
     window.dispatchEvent(new CustomEvent("event-inspector-close"));
-  }, [position]);
+  }, [basePosition]);
 
   const handleToggleCapture = useCallback(() => {
     onPauseToggle();
