@@ -11,7 +11,7 @@ import { LAYOUT } from "../styles/layout";
 
 const MOVE_STEP = 24;
 
-export interface PanelPosition {
+interface PanelPosition {
   x: number;
   y: number;
 }

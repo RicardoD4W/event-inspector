@@ -155,6 +155,15 @@ Chrome Extension content scripts run in an **isolated JavaScript context** — t
 
 **Solution:** Use `chrome.scripting.executeScript` with `world: "MAIN"` to inject `page-hook.js` into the page context. Communication via `window.postMessage`.
 
+## Branches and Releases
+
+The branch flow is `master` → `release/x.x.x` → `feature/nombreFeature`:
+
+- Every new feature gets its own branch named after the feature (no version in the name), created **from the open release branch**, never from `master`.
+- The feature merges back into the release branch, and the release branch merges into `master`.
+- The release branch stays open while its version is in development.
+- If no release branch is open, **ask the user** whether to open one. A release cycle is started deliberately, never implicitly.
+
 ## Gotchas
 
 - **Extension loads via Chrome**, not browser. Dev server useless for extension testing.
